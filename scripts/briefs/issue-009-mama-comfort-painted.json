@@ -1,7 +1,7 @@
 {
   "number": 9,
   "subject": "She has her gold",
-  "preheader": "The first painted sample of Mama Comfort, two of your walls, and the last day of the Collector's Trio.",
+  "preheader": "The first painted sample of Mama Comfort, a new print called Celebration, and the last day of the Collector's Trio.",
   "hero": {
     "image": "images/newsletter/mama-comfort-progress/turntable.gif",
     "link": "https://folaadeleke.com/products/mama-comfort",
@@ -11,7 +11,7 @@
   },
   "headline": "She has her gold",
   "intro": "When I told you about Mama Comfort she was a render. Since then she has been cast, assembled and painted, and the first sample has been turning on a stand in front of me.",
-  "intro2": "Here is where she is, what comes next, and, because it ends tonight, a last word on the Collector's Trio.",
+  "intro2": "Here is where she is and what comes next, a new print on the wall, and, because it ends tonight, a last word on the Collector's Trio.",
   "items": [
     {
       "label": "Progress",
@@ -28,6 +28,13 @@
       "copy": "Next I sign off the sample, then the full run of twenty is made to match it. Dispatch is still estimated for January 2027, and if you have pre-ordered I'll email you at sign-off and again when your figure ships. Numbers go out in order of purchase, so the earlier you reserve, the lower your number. She is £150, paid in full at checkout and refundable any time before dispatch.",
       "link": "https://folaadeleke.com/products/mama-comfort",
       "linkText": "Reserve your number"
+    },
+    {
+      "work": "celebration",
+      "label": "New print",
+      "headline": "Celebration",
+      "copy": "No. 53, now on the wall. Six hands raise six glasses, with gold on every wrist, seen from below as the toast lands. It is a tribute to Black Excellence: a milestone is always better when it is shared with the people who saw you through the journey. Edition of 15, in A1, A2 and A3, and it counts towards the Collector's Trio.",
+      "linkText": "Acquire Celebration"
     },
     {
       "label": "On your walls",
