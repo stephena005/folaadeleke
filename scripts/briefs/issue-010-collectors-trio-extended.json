@@ -1,0 +1,38 @@
+{
+  "number": 10,
+  "subject": "We said Monday. It's now Friday.",
+  "preheader": "The Collector's Trio is back on until Friday 4 December: choose three prints and the third is on us.",
+  "hero": {
+    "image": "images/newsletter/collectors-trio/hero.jpg",
+    "link": "https://folaadeleke.com/prints",
+    "title": "The Collector's Trio",
+    "meta": "Extended · Until Fri 4 Dec, 23:59",
+    "alt": "Three framed Fola Adeleke prints hung in a row on a pale wall"
+  },
+  "headline": "We said Monday",
+  "intro": "The Collector's Trio was meant to close last night at midnight. Since then my inbox has filled with people who missed it, were halfway through choosing, or wanted one more look before deciding.",
+  "intro2": "So it's back on, until this Friday. Same offer, nothing added: choose any three prints and the third is on us.",
+  "items": [
+    {
+      "label": "How it works",
+      "headline": "Three prints, any sizes",
+      "copy": "Add any three prints to your basket, in any mix of A1, A2 and A3. The lowest-priced of the three comes off automatically at checkout. There is no code to remember.",
+      "link": "https://folaadeleke.com/prints",
+      "linkText": "See the full wall"
+    },
+    {
+      "label": "The fine print",
+      "headline": "Until Friday, 23:59",
+      "copy": "The offer now ends Friday 4 December at 23:59 (UK time), and it will not be extended again. One free print per order. Editions with three or fewer prints left are not included. Delivery is charged as normal, with nothing added for the third print.",
+      "link": "https://folaadeleke.com/terms#collectors-trio",
+      "linkText": "Read the offer terms"
+    }
+  ],
+  "band": {
+    "label": "Extended to Friday",
+    "headline": "Three prints. One on us.",
+    "copy": "Every one is from an edition of 15, numbered, with its own certificate. Ends Friday 4 December at 23:59 (UK time).",
+    "link": "https://folaadeleke.com/prints",
+    "button": "Choose your three"
+  }
+}

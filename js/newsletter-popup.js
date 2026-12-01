@@ -106,7 +106,7 @@
   // A shop-wide offer is running: the 25% first-order prompt pauses so the
   // two offers are never shown together. Keep in step with OFFER_START /
   // OFFER_END in index.html. The prompt returns by itself after the end.
-  var OFFER_PAUSE = [Date.parse('2026-11-27T00:00:00Z'), Date.parse('2026-11-30T23:59:00Z')]; // The Collector's Trio
+  var OFFER_PAUSE = [Date.parse('2026-11-27T00:00:00Z'), Date.parse('2026-12-04T23:59:00Z')]; // The Collector's Trio (extended)
 
   function offerPaused() {
     var now = Date.now();
