@@ -388,7 +388,7 @@ alternate columns running up and down. It replaced the hero, statement,
 featured strip and email band. The brief was conversion, so the wall is
 the shop, not a backdrop.
 
-**Every card is a product.** Title and "From £200" under each print, the
+**Every card is a product.** Title and "From £150" under each print, the
 New / Sold out flag on it, and a click opens a quick view — size picker
 with prices, a Buy button straight to the Shopify product, "See it on the
 wall" to `/prints#slug`. Cmd/Ctrl-click still opens the print page. The
