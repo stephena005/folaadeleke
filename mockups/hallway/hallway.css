@@ -1,0 +1,45 @@
+:root { --mono: 'Courier New', Courier, monospace; --soft: #6f6f6f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#viewport { position: fixed; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+#viewport::-webkit-scrollbar { display: none; }
+#scene { position: relative; height: 100%; }
+.wall, .front { position: absolute; inset: 0; }
+.wall { background: var(--paper); }
+.front { pointer-events: none; }
+.front > * { position: absolute; }
+.wall > * { position: absolute; }
+
+/* Floor band: a plane tipped away from you, meeting the skirting. */
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 560); }
+.floor svg { display: block; }
+.floor::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.45), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 70%, rgba(0,0,0,.35)); }
+
+/* Framed print */
+.framed { display: block; background: var(--moulding); filter: drop-shadow(0 calc(var(--u) * 14) calc(var(--u) * 16) rgba(0,0,0,.42)); transition: opacity .15s; }
+.framed:hover { opacity: .9; }
+.framed .mat { width: 100%; height: 100%; background: var(--mat); box-shadow: inset 0 0 0 calc(var(--u) * 3) rgba(0,0,0,.08), inset calc(var(--u) * 4) calc(var(--u) * 5) calc(var(--u) * 6) rgba(0,0,0,.22); }
+.framed img { display: block; width: 100%; height: 100%; object-fit: cover; box-shadow: 0 0 0 calc(var(--u) * 1.5) rgba(0,0,0,.18); }
+.framed .glass { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.10) 42%, rgba(255,255,255,0) 52%, rgba(255,255,255,0) 70%, rgba(255,255,255,.05) 78%, rgba(255,255,255,0) 86%); }
+
+/* Picture lights */
+.plight { background: linear-gradient(to bottom, #d8c59a, #8a7442 55%, #4c3e20); border-radius: calc(var(--u) * 16) calc(var(--u) * 16) calc(var(--u) * 4) calc(var(--u) * 4); filter: drop-shadow(0 calc(var(--u) * 8) calc(var(--u) * 8) rgba(0,0,0,.4)); }
+.plight-arm { background: linear-gradient(to right, #6b5a33, #c9b47f, #6b5a33); }
+.pool { background: radial-gradient(ellipse 50% 38% at 50% 38%, rgba(255,236,200,.38), rgba(255,236,200,.1) 55%, rgba(255,236,200,0) 100%); mix-blend-mode: screen; pointer-events: none; }
+
+/* Picture rail cords */
+.cord { width: calc(var(--u) * 3); background: linear-gradient(to right, #6b5a33, #d8c59a, #6b5a33); }
+.hook { background: linear-gradient(to right, #6b5a33, #d8c59a, #6b5a33); clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%); }
+
+/* Furniture */
+.furn svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.contact { background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,.55), rgba(0,0,0,0) 70%); }
+
+/* Room light: falls off toward the ceiling and the far ends. */
+.vignette { position: fixed; inset: 0; pointer-events: none; background:
+  radial-gradient(ellipse 80% 70% at 50% 55%, rgba(0,0,0,0) 45%, rgba(0,0,0,.38) 100%),
+  linear-gradient(to bottom, rgba(0,0,0,.28), rgba(0,0,0,0) 22%); z-index: 5; }
+
+/* Label */
+.tag { position: fixed; left: 16px; top: 14px; z-index: 6; font-family: var(--mono); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: #fff; background: #000; padding: 7px 10px; }
+.hint { position: fixed; right: 16px; bottom: 14px; z-index: 6; font-family: var(--mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #fff; background: #000; padding: 6px 9px; }

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Hallway B — Gallery corridor</title>
+<link rel="stylesheet" href="hallway.css" />
+<style>
+  :root {
+    --mat: #fbfaf7;
+    --moulding: linear-gradient(135deg, #c9a878, #a9875a 35%, #c2a072 55%, #8f6f45);
+  }
+  /* Grasscloth: fine vertical fibres, the odd slub, and a seam every 914 mm roll. */
+  .wall {
+    --paper: #e4ddd0;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 2px, transparent 2px calc(var(--u) * 914)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .012' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / calc(var(--u) * 420) calc(var(--u) * 420),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .05' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23m)'/%3E%3C/svg%3E") 0 0 / calc(var(--u) * 1200) calc(var(--u) * 900),
+      linear-gradient(to bottom, #d9d1c2, #e7e0d3 40%, #e2dbcd);
+  }
+  .ceiling { background: linear-gradient(to bottom, #f2f0eb, #e3e0d9); }
+  .cornice { background: linear-gradient(to bottom, #faf8f4 0 25%, #e2ded6 25% 38%, #fbfaf6 38% 70%, #cfcac0 70% 100%); filter: drop-shadow(0 calc(var(--u) * 8) calc(var(--u) * 8) rgba(60,45,25,.25)); }
+  .prail { background: linear-gradient(to bottom, #fbfaf6, #e6e2da 45%, #fdfcf8 60%, #c9c3b8); filter: drop-shadow(0 calc(var(--u) * 6) calc(var(--u) * 6) rgba(60,45,25,.3)); }
+  .skirting { background: linear-gradient(to bottom, #fdfcf9 0 6%, #e9e5dd 6% 14%, #f8f6f1 14% 100%); box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+  .arch { background: #2a2622; border-radius: 9999px 9999px 0 0; box-shadow: inset 0 0 calc(var(--u) * 160) rgba(0,0,0,.9); }
+  .arch-trim { border: calc(var(--u) * 70) solid #f6f4ef; border-bottom: 0; border-radius: 9999px 9999px 0 0; box-shadow: 0 0 calc(var(--u) * 14) rgba(60,45,25,.25); }
+  .beyond { background: linear-gradient(to bottom, #1f1b17, #2c2620 55%, #5b4d3c); border-radius: 9999px 9999px 0 0; overflow: hidden; }
+  .lampglow { background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,214,150,.45), rgba(255,214,150,.15) 45%, rgba(255,214,150,0) 72%); mix-blend-mode: soft-light; }
+  .vignette { background: radial-gradient(ellipse 85% 75% at 50% 55%, rgba(0,0,0,0) 50%, rgba(40,28,15,.28) 100%), linear-gradient(to bottom, rgba(40,28,15,.12), rgba(0,0,0,0) 20%); }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="scene"></div></div>
+<div class="vignette"></div>
+<div class="tag">B — Gallery corridor</div>
+<div class="hint">Scroll to walk the hallway &rarr;</div>
+<script src="hallway.js"></script>
+<script>
+  var L = 8200, RAIL = 2330;
+  var oak = '<linearGradient id="OAKID" x1="0" x2="1"><stop offset="0" stop-color="#b8915e"/><stop offset=".3" stop-color="#cba574"/><stop offset=".6" stop-color="#ad8653"/><stop offset="1" stop-color="#c39c6a"/></linearGradient>';
+  function wood(id) { return '<defs>' + oak.replace('OAKID', id) + '</defs>'; }
+  Hallway({
+    length: L, mat: 95, moulding: 30, light: true, cord: RAIL,
+    floor: { base: '#b89a73', tones: ['#c4a57c', '#bb9c73', '#c9ab83', '#b39470'], line: 'rgba(80,55,30,.35)', board: 1800,
+      rug: { from: .34, to: .84, fill: '#e9e3d6', border: '#1a1a1a', stripe: true } },
+    wallBits: [
+      { cls: 'ceiling', x: 0, y: 2700, w: L, h: 200 },
+      { cls: 'cornice', x: 0, y: 2620, w: L, h: 80 },
+      { cls: 'prail', x: 0, y: RAIL, w: L, h: 46 },
+      { cls: 'skirting', x: 0, y: 0, w: L, h: 220 },
+      { cls: 'beyond', x: 3970, y: 0, w: 1060, h: 2300 },
+      { cls: 'arch-trim', x: 3900, y: 0, w: 1200, h: 2370 },
+      { cls: 'lampglow', x: 6950, y: 650, w: 1100, h: 1000 }
+    ],
+    frames: [
+      { slug: 'anniversary', title: 'Anniversary', x: 760, y: 1500, w: 420 },
+      { slug: 'black-excellence', title: 'Black Excellence', x: 1950, y: 1520, w: 720 },
+      { slug: 'city-girls', title: 'City Girls', x: 3140, y: 1500, w: 420 },
+      { slug: 'unapologetic', title: 'Unapologetic', x: 5800, y: 1500, w: 380 },
+      { slug: 'we-give-thanks', title: 'We Give Thanks', x: 6850, y: 1520, w: 700 },
+      { slug: 'mummys-boy', title: "Mummy's Boy", x: 7790, y: 1600, w: 340 }
+    ],
+    furniture: [
+      // Oak console, tapered legs, one shallow drawer
+      { x: 1250, y: -50, w: 1400, h: 850, svg: '<svg viewBox="0 0 1400 850">' + wood('oa') +
+        '<path d="M60 70 L100 70 L88 850 L72 850 Z M1300 70 L1340 70 L1328 850 L1312 850 Z" fill="#a27d4d"/>' +
+        '<rect x="40" y="36" width="1320" height="110" fill="url(#oa)"/><rect x="420" y="60" width="560" height="70" fill="none" stroke="#8a6a40" stroke-width="3"/><rect x="670" y="88" width="60" height="10" rx="5" fill="#2a2a2a"/>' +
+        '<rect x="0" y="0" width="1400" height="38" fill="url(#oa)"/><rect y="34" width="1400" height="4" fill="#8a6a40"/></svg>' },
+      // Stoneware vase with dried grasses
+      { x: 1090, y: 800, w: 520, h: 900, svg: '<svg viewBox="0 0 520 900"><defs><radialGradient id="sv" cx=".35" cy=".35"><stop offset="0" stop-color="#4a4540"/><stop offset="1" stop-color="#141210"/></radialGradient></defs>' +
+        '<g stroke="#b59a6a" stroke-width="5" fill="none" stroke-linecap="round"><path d="M260 560 C 250 380, 180 200, 90 40"/><path d="M262 560 C 270 360, 300 180, 360 20"/><path d="M258 560 C 230 420, 130 320, 20 250"/><path d="M262 560 C 300 430, 400 330, 500 290"/><path d="M260 560 C 262 380, 250 200, 240 0"/></g>' +
+        '<g fill="#cdb48a"><ellipse cx="90" cy="40" rx="14" ry="44" transform="rotate(-30 90 40)"/><ellipse cx="360" cy="20" rx="14" ry="44" transform="rotate(20 360 20)"/><ellipse cx="22" cy="250" rx="12" ry="40" transform="rotate(-60 22 250)"/><ellipse cx="500" cy="290" rx="12" ry="40" transform="rotate(64 500 290)"/><ellipse cx="240" cy="0" rx="12" ry="42"/></g>' +
+        '<path d="M200 900 C 120 880, 110 720, 170 640 C 200 600, 215 580, 215 540 L 305 540 C 305 580, 320 600, 350 640 C 410 720, 400 880, 320 900 Z" fill="url(#sv)"/></svg>' },
+      { x: 2050, y: 800, w: 330, h: 140, svg: '<svg viewBox="0 0 330 140"><rect x="0" y="96" width="330" height="44" fill="#1b1b1b"/><rect x="18" y="58" width="300" height="38" fill="#efe9de"/><rect x="10" y="22" width="310" height="36" fill="#7b6e5d"/><rect x="40" y="0" width="260" height="22" fill="#d8d0c2"/></svg>' },
+      { x: 2130, y: 940, w: 139, h: 300, svg: '<svg viewBox="0 0 135 292"><image href="../../images/world/room-a-figure.png" width="135" height="292"/></svg>' },
+      { x: 2380, y: 800, w: 200, h: 70, svg: '<svg viewBox="0 0 200 70"><path d="M0 0 L200 0 C 190 50, 140 70, 100 70 C 60 70, 10 50, 0 0Z" fill="#e9e4da"/><ellipse cx="100" cy="0" rx="100" ry="8" fill="#d2cbbd"/></svg>' },
+      // Slatted oak bench under the big landscape
+      { x: 6200, y: -70, w: 1300, h: 530, svg: '<svg viewBox="0 0 1300 530">' + wood('ob') +
+        '<rect x="60" y="90" width="44" height="440" fill="#9c7848"/><rect x="1196" y="90" width="44" height="440" fill="#9c7848"/><rect x="60" y="380" width="1180" height="26" fill="#9c7848"/>' +
+        '<rect x="0" y="40" width="1300" height="60" fill="url(#ob)"/><path d="M0 70 H1300" stroke="#8a6a40" stroke-width="3"/>' +
+        '<rect x="120" y="0" width="360" height="44" rx="18" fill="#2a2a2a"/><rect x="520" y="10" width="200" height="30" rx="4" fill="#efe9de"/></svg>' },
+      // Drum side table + lamp at the end of the corridor
+      { x: 7560, y: -60, w: 460, h: 640, svg: '<svg viewBox="0 0 460 640">' + wood('oc') + '<rect x="0" y="0" width="460" height="640" fill="url(#oc)"/><path d="M0 30 H460" stroke="#8a6a40" stroke-width="4"/><path d="M60 30 V640 M140 30 V640 M230 30 V640 M320 30 V640 M400 30 V640" stroke="rgba(90,60,30,.25)" stroke-width="3"/></svg>' },
+      { x: 7620, y: 580, w: 340, h: 640, svg: '<svg viewBox="0 0 340 640"><defs><linearGradient id="pl" x1="0" x2="1"><stop offset="0" stop-color="#e0d3b6"/><stop offset=".45" stop-color="#fff6e0"/><stop offset="1" stop-color="#d6c6a2"/></linearGradient></defs><rect x="80" y="610" width="180" height="30" fill="#111"/><rect x="163" y="240" width="14" height="370" fill="#111"/><path d="M20 270 L 320 270 L 270 30 L 70 30 Z" fill="url(#pl)"/><path d="M60 270 L95 30 M110 270 L130 30 M170 270 L170 30 M230 270 L210 30 M280 270 L245 30" stroke="rgba(140,110,60,.18)" stroke-width="4"/></svg>' }
+    ]
+  });
+</script>
+</body>
+</html>

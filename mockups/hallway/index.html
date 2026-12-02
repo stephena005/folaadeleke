@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>The Hang as a hallway — two options</title>
+<style>
+  :root { --mono: 'Courier New', Courier, monospace; --soft: #6f6f6f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #000; font-family: var(--mono); }
+  header { padding: 28px 32px 20px; border-bottom: 1px solid #000; }
+  h1 { margin: 0 0 8px; font-size: 14px; font-weight: normal; letter-spacing: .28em; text-transform: uppercase; }
+  .sub { margin: 0; font-size: 12px; letter-spacing: .04em; color: var(--soft); line-height: 1.7; max-width: 86ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 28px; padding: 28px 32px 60px; }
+  .cap { margin: 0 0 4px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; }
+  .note { margin: 0 0 12px; font-size: 11px; color: var(--soft); line-height: 1.7; min-height: 6.8em; }
+  .frame { position: relative; aspect-ratio: 16 / 9; border: 1px solid #000; overflow: hidden; background: #000; }
+  .frame iframe { position: absolute; top: 0; left: 0; width: 1600px; height: 900px; border: 0; transform-origin: 0 0; }
+  .open { display: inline-block; margin-top: 10px; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #000; }
+  @media (max-width: 600px) { header, .grid { padding-left: 16px; padding-right: 16px; } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Hang as a hallway · two options</h1>
+  <p class="sub">The prints wall drawn as a real corridor: wallpaper, mouldings, floor, furniture and lit frames, all to scale
+    (1450 mm centre line, 2.7 m ceiling, real A1/A2/A3 print sizes inside the mats). Same real print files and the Mama Comfort cut-out.
+    Scroll sideways to walk it. Every frame links to its print on /prints.</p>
+</header>
+<div class="grid">
+  <section>
+    <p class="cap">A — Townhouse salon</p>
+    <p class="note">Ink-black ogee wallpaper over black panelling, black frames with wide white mats. A tight salon cluster above a marble
+      console with a lamp, then a door, then a looser row over an upholstered bench. Moody and collected; the white mats make the colour in
+      the prints do all the work.</p>
+    <div class="frame"><iframe src="a-townhouse.html" title="Mockup A" loading="lazy"></iframe></div>
+    <a class="open" href="a-townhouse.html">Open full screen &rarr;</a>
+  </section>
+  <section>
+    <p class="cap">B — Gallery corridor</p>
+    <p class="note">Bone grasscloth, white picture rail and skirting, oak frames hung on brass cords, a brass picture light over each work.
+      One line hang on a common centre line, an archway to the next room, oak console, bench and drum table, striped runner. Calm and
+      museum-like; reads as "a collector's house".</p>
+    <div class="frame"><iframe src="b-gallery-corridor.html" title="Mockup B" loading="lazy"></iframe></div>
+    <a class="open" href="b-gallery-corridor.html">Open full screen &rarr;</a>
+  </section>
+</div>
+<script>
+  function fit() { document.querySelectorAll('.frame').forEach(function (f) { f.querySelector('iframe').style.transform = 'scale(' + f.clientWidth / 1600 + ')'; }); }
+  window.addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
