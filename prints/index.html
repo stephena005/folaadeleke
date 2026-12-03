@@ -267,6 +267,16 @@
     .g-cell:hover .g-buy, .g-buy:focus-visible { opacity: 1; transform: translate(-50%, 0); }
     .g-body.dense .g-grid { gap: 24px 16px; }
     .g-body.dense .g-meta small { display: none; }
+    /* ── FAQ — under the grid, same pattern as the Mama Comfort questions ── */
+    .g-faq { margin: -48px 32px 96px; border-top: 1px solid var(--black); padding-top: 28px; }
+    .g-faq h2 { font-size: 9px; font-weight: normal; letter-spacing: 0.4em; text-transform: uppercase; margin-bottom: 8px; }
+    .g-faq details { border-bottom: 1px solid var(--divider); }
+    .g-faq summary { list-style: none; cursor: pointer; padding: 16px 0; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 16px; }
+    .g-faq summary::-webkit-details-marker { display: none; }
+    .g-faq summary::after { content: '+'; color: var(--muted); }
+    .g-faq details[open] summary::after { content: '\2212'; }
+    .g-faq details p { font-size: 12px; line-height: 1.9; color: #4f4f4f; padding: 0 0 18px; max-width: 68ch; }
+    .g-faq a { color: var(--black); }
     body.is-grid #music-node { bottom: 24px; }
     body.is-grid #fa-consent { bottom: 0 !important; }
     @media (hover: none) { .g-buy { display: none; } }
@@ -316,6 +326,7 @@
       .g-bar { gap: 12px; padding: 0 16px; }
       .g-tools { display: none; }
       .g-body { padding: 0 16px 96px; }
+      .g-faq { margin: -48px 16px 96px; }
       .g-room { padding-top: 36px; }
       .g-head { grid-template-columns: 1fr; gap: 10px; margin-bottom: 20px; }
       .g-grid, .g-body.dense .g-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
@@ -855,6 +866,13 @@
       </div>
     </div>
     <div class="g-body" id="gridBody"></div>
+    <section class="g-faq" aria-labelledby="gFaqTitle">
+      <h2 id="gFaqTitle">Questions</h2>
+      <details>
+        <summary>Do you sell original pieces?</summary>
+        <p>Not at the moment. Fola&#8217;s originals aren&#8217;t for sale. The work is released as limited editions of 15, each signed and numbered with a certificate of authenticity, so collectors still hold something genuinely scarce. If you&#8217;re after something one-off, Fola does take commissions: <a href="/contact">Contact</a>.</p>
+      </details>
+    </section>
   </div>
 
   <!-- ── DETAIL ── -->
