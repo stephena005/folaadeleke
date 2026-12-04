@@ -199,7 +199,7 @@ allow it, so this one never stacks, welcome codes included.
    `write_discounts`/`read_discounts`), then reinstall it. Abandoned checkouts
    sit under `read_orders`; email and consent are protected customer data, so
    Shopify may ask you to confirm the app's access to customer fields.
-2. **Resend.** Create an account, add `folaadeleke.com` as a sending domain and
+2. **Resend.** Add `send.folaadeleke.com` as a sending domain (EU region) and
    publish the SPF/DKIM records it gives you. Then:
    ```sh
    npx wrangler secret put RESEND_API_KEY
@@ -229,7 +229,7 @@ allow it, so this one never stacks, welcome codes included.
 | `COMEBACK_MAX_PER_RUN` | `15` | Keeps a run inside the Worker subrequest limit |
 | `COMEBACK_REQUIRE_CONSENT` | `true` | Only customers subscribed to email marketing |
 | `PRINTS_COLLECTION_ID` | Prints | Which products the code applies to, and which checkouts qualify |
-| `COMEBACK_FROM` / `COMEBACK_REPLY_TO` | `hello@` | Must be on the Resend-verified domain |
+| `COMEBACK_FROM` / `COMEBACK_REPLY_TO` | `hello@send.` / `hello@` | From must be on the Resend-verified domain (`send.folaadeleke.com`); replies go to `hello@folaadeleke.com` |
 
 `/health` reports `lastComeback` (counts sent, failed and skipped by reason).
 The nightly sweep deletes expired `FA-BACK-` codes alongside `FA-WELCOME-`.
