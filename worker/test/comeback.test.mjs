@@ -143,6 +143,15 @@ store.clear(); reset();
 s = await runComeback({ ...baseEnv, COMEBACK_MAX_PER_RUN: '2' }, NOW);
 check('per-run cap', s.sent === 2);
 
+// ── a failing Shopify query says why ────────────────────────────
+const realFetch = globalThis.fetch;
+globalThis.fetch = async (url, init) => JSON.parse(init.body).query?.includes('abandonedCheckouts')
+  ? new Response(JSON.stringify({ errors: [{ message: 'Access denied for abandonedCheckouts field.' }] }), { status: 200 })
+  : realFetch(url, init);
+s = await runComeback(baseEnv, NOW);
+check('query failure recorded with reason', s.failed === 1 && /Access denied for abandonedCheckouts/.test(s.lastError), JSON.stringify(s));
+globalThis.fetch = realFetch;
+
 // ── helpers ─────────────────────────────────────────────────────
 check('CTA falls back to cart', buildCtaUrl('https://shop.folaadeleke.com', 'FA-BACK-X', 'not a url') === 'https://shop.folaadeleke.com/discount/FA-BACK-X?redirect=%2Fcart');
 check('deadline in BST in summer', formatDeadline(new Date('2026-07-01T12:00:00Z')) === '13:00 on Wednesday 1 July', formatDeadline(new Date('2026-07-01T12:00:00Z')));

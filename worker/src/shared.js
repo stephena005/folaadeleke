@@ -17,14 +17,15 @@ export async function shopifyGraphQL(env, query, variables) {
   });
 
   if (!res.ok) {
-    console.error('shopify http error', res.status, await res.text());
-    return { ok: false };
+    const body = await res.text();
+    console.error('shopify http error', res.status, body);
+    return { ok: false, error: `HTTP ${res.status}: ${body.slice(0, 300)}` };
   }
 
   const data = await res.json();
   if (data.errors) {
     console.error('shopify graphql errors', JSON.stringify(data.errors));
-    return { ok: false };
+    return { ok: false, error: JSON.stringify(data.errors).slice(0, 300) };
   }
 
   return { ok: true, data };
