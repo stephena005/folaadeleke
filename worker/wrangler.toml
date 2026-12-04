@@ -2,9 +2,10 @@ name = "fa-subscriber-discount"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 
-# Nightly sweep of expired subscriber codes (02:15 UTC).
+# 02:15 UTC nightly: sweep expired worker-minted codes.
+# :07 hourly: abandoned checkout offer (must match COMEBACK_CRON in src/comeback.js).
 [triggers]
-crons = ["15 2 * * *"]
+crons = ["15 2 * * *", "7 * * * *"]
 
 [[kv_namespaces]]
 binding = "CLAIMS"
@@ -19,8 +20,25 @@ DISCOUNT_HOURS      = "24"
 DISCOUNT_TITLE      = "Subscriber welcome"
 CODE_PREFIX         = "FA-WELCOME-"
 
+# Abandoned checkout offer (src/comeback.js). Off until COMEBACK_ENABLED = "true".
+COMEBACK_ENABLED         = "false"
+COMEBACK_ALLOWLIST       = ""        # comma-separated test addresses; empty = everyone eligible
+COMEBACK_PERCENTAGE      = "10"
+COMEBACK_DELAY_HOURS     = "24"      # checkout untouched this long before the email
+COMEBACK_LOOKBACK_HOURS  = "6"       # how far past the delay a missed run still catches up
+COMEBACK_HOURS           = "48"      # code lifetime from send
+COMEBACK_CODE_PREFIX     = "FA-BACK-"
+COMEBACK_MAX_PER_RUN     = "15"      # keeps each run inside the Worker subrequest limit
+COMEBACK_REQUIRE_CONSENT = "true"    # only customers subscribed to email marketing
+COMEBACK_FROM            = "Fola Adeleke <hello@send.folaadeleke.com>"  # must be on the Resend-verified domain
+COMEBACK_REPLY_TO        = "hello@folaadeleke.com"
+PRINTS_COLLECTION_ID     = "gid://shopify/Collection/693260288383"
+SHOP_STOREFRONT          = "https://shop.folaadeleke.com"
+
 # Secrets — set with `wrangler secret put <NAME>`, never in this file:
-#   SHOPIFY_ADMIN_TOKEN      custom app token with write_discounts
+#   SHOPIFY_ADMIN_TOKEN      custom app token: write_discounts, read_discounts,
+#                            read_orders, read_customers, read_products
+#   RESEND_API_KEY           abandoned checkout offer: sends the email
 #   CLAIM_SECRET             the ?c= value in the welcome-email link
 #   BEEHIIV_API_KEY          (optional) verify the address is on the list
 #   BEEHIIV_PUBLICATION_ID   (optional) pub_... id

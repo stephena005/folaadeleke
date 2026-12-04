@@ -169,3 +169,81 @@ Run `npx wrangler tail` while testing to see errors.
 and beehiiv's `/v2/publications/{id}/subscriptions/by_email/{email}`. These are
 written from the documented shapes at time of writing; Shopify moves API
 versions quarterly.
+
+---
+
+# Abandoned checkout offer (`src/comeback.js`)
+
+Hourly, the Worker finds checkouts **left untouched for 24 hours** that hold at
+least one print, and emails the customer a code for **10% off prints only**.
+
+```
+cron :07 hourly → Shopify abandonedCheckouts (updated 24–30h ago, not recovered)
+                    ├─ skip: completed · ordered since · no marketing consent
+                    │        no print in it · already offered this address (KV, 365d)
+                    ├─ discountCodeBasicCreate  FA-BACK-XXXXXXXX
+                    │     10%, Prints collection only, combinesWith nothing,
+                    │     locked to that customer, usageLimit 1, 48h
+                    └─ Resend → email with the code and a link that applies it
+                                and reopens their saved checkout
+```
+
+The code **cannot be combined with any other discount**: order, product and
+shipping combinations are all off. Shopify only stacks two discounts when both
+allow it, so this one never stacks, welcome codes included.
+
+## Setup
+
+1. **Scopes.** Add `read_orders`, `read_customers` and `read_products` to the
+   custom app that issued `SHOPIFY_ADMIN_TOKEN` (it already has
+   `write_discounts`/`read_discounts`), then reinstall it. Abandoned checkouts
+   sit under `read_orders`; email and consent are protected customer data, so
+   Shopify may ask you to confirm the app's access to customer fields.
+2. **Resend.** Add `send.folaadeleke.com` as a sending domain (EU region) and
+   publish the SPF/DKIM records it gives you. Then:
+   ```sh
+   npx wrangler secret put RESEND_API_KEY
+   ```
+3. **Test against yourself first.** In `wrangler.toml`:
+   `COMEBACK_ENABLED = "true"`, `COMEBACK_ALLOWLIST = "<your address>"`.
+   Deploy, abandon a checkout containing a print (opted in to marketing), and
+   wait 24h. Or temporarily set `COMEBACK_DELAY_HOURS = "1"`.
+   Confirm: the email arrives, the button lands in checkout with the code
+   applied, the code refuses a second discount, and it is refused on a
+   non-print item.
+4. **Go live.** Empty `COMEBACK_ALLOWLIST`, deploy.
+5. **Shopify's own abandoned checkout email** (Marketing → Automations) is
+   separate. Either turn it off, or leave it as an earlier, no-discount
+   reminder; the two do not know about each other.
+
+## Config (`wrangler.toml`)
+
+| Var | Default | Notes |
+|---|---|---|
+| `COMEBACK_ENABLED` | `false` | Nothing runs until `"true"` |
+| `COMEBACK_ALLOWLIST` | empty | Comma-separated; when set, only these addresses get the email |
+| `COMEBACK_PERCENTAGE` | `10` | |
+| `COMEBACK_DELAY_HOURS` | `24` | Measured from the checkout's last update |
+| `COMEBACK_LOOKBACK_HOURS` | `6` | A missed or capped run catches up within this window |
+| `COMEBACK_HOURS` | `48` | Code lifetime from send; the email states the exact UK time |
+| `COMEBACK_MAX_PER_RUN` | `15` | Keeps a run inside the Worker subrequest limit |
+| `COMEBACK_REQUIRE_CONSENT` | `true` | Only customers subscribed to email marketing |
+| `PRINTS_COLLECTION_ID` | Prints | Which products the code applies to, and which checkouts qualify |
+| `COMEBACK_FROM` / `COMEBACK_REPLY_TO` | `hello@send.` / `hello@` | From must be on the Resend-verified domain (`send.folaadeleke.com`); replies go to `hello@folaadeleke.com` |
+
+`/health` reports `lastComeback` (counts sent, failed and skipped by reason).
+The nightly sweep deletes expired `FA-BACK-` codes alongside `FA-WELCOME-`.
+
+## Trade-offs
+
+- **Consent gate cuts volume.** A discount email is marketing. Under PECR the
+  safe basis is that the customer ticked marketing consent at checkout; soft
+  opt-in for an unfinished sale is arguable. Most abandoned checkouts are not
+  opted in, so expect a minority to qualify. `COMEBACK_REQUIRE_CONSENT=false`
+  exists but is a legal call, not a technical one.
+- **Checkouts only.** Shopify only knows the address once it is typed at
+  checkout. Baskets abandoned before then get nothing.
+- **Once per address, ever** (365-day KV memory), so nobody learns to abandon
+  for 10%.
+- **A failed send deletes its code** and the checkout is retried next hour
+  while it is still in the lookback window.

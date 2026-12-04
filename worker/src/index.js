@@ -7,8 +7,9 @@
  * welcome email. One code per email address, ever.
  *
  *   POST /claim   { email, c }  -> { status, code, expiresAt }
- *   GET  /health                -> { ok: true }
- *   cron (daily)                -> deletes expired FA-WELCOME codes
+ *   GET  /health                -> { ok, lastSweep, lastComeback }
+ *   cron (daily)                -> deletes expired FA-WELCOME / FA-BACK codes
+ *   cron (hourly)               -> abandoned checkout offer (comeback.js)
  *
  * The 24 hours start at claim time, not signup — the code is
  * created on the click, so there is no window to miss.
@@ -17,7 +18,9 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0, I/1
+import { shopifyGraphQL, randomCode, sha256Hex } from './shared.js';
+import { runComeback, COMEBACK_CRON } from './comeback.js';
+
 const RATE_LIMIT_MAX = 8;          // claim attempts...
 const RATE_LIMIT_WINDOW = 3600;    // ...per IP per hour
 const CLAIM_MEMORY_TTL = 60 * 60 * 24 * 180; // remember a claim for 180 days
@@ -35,9 +38,9 @@ export default {
     if (request.method === 'GET' && url.pathname === '/health') {
       // lastSweep lets scripts/check-live.mjs confirm the nightly cron is
       // actually firing, not just that the Worker answers.
-      let lastSweep = null;
-      try { const raw = await env.CLAIMS.get('meta:last-sweep'); lastSweep = raw ? JSON.parse(raw) : null; } catch (e) { /* KV unbound or bad JSON: report null */ }
-      return json({ ok: true, lastSweep }, 200, origin);
+      const lastSweep = await readMeta(env, 'meta:last-sweep');
+      const lastComeback = await readMeta(env, 'meta:last-comeback');
+      return json({ ok: true, lastSweep, lastComeback }, 200, origin);
     }
 
     if (request.method !== 'POST' || url.pathname !== '/claim') {
@@ -53,6 +56,12 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
+    if (event.cron === COMEBACK_CRON) {
+      ctx.waitUntil(runComeback(env).then(async (summary) => {
+        await env.CLAIMS.put('meta:last-comeback', JSON.stringify({ at: new Date().toISOString(), ...summary }));
+      }));
+      return;
+    }
     ctx.waitUntil(deleteExpiredCodes(env).then(async (deleted) => {
       await env.CLAIMS.put('meta:last-sweep', JSON.stringify({ at: new Date().toISOString(), deleted }));
     }));
@@ -178,33 +187,6 @@ async function createDiscountCode(env, startsAt, endsAt) {
   return { ok: false };
 }
 
-async function shopifyGraphQL(env, query, variables) {
-  const version = env.SHOPIFY_API_VERSION || '2026-07';
-  const endpoint = `https://${env.SHOPIFY_SHOP}/admin/api/${version}/graphql.json`;
-
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Shopify-Access-Token': env.SHOPIFY_ADMIN_TOKEN,
-    },
-    body: JSON.stringify({ query, variables }),
-  });
-
-  if (!res.ok) {
-    console.error('shopify http error', res.status, await res.text());
-    return { ok: false };
-  }
-
-  const data = await res.json();
-  if (data.errors) {
-    console.error('shopify graphql errors', JSON.stringify(data.errors));
-    return { ok: false };
-  }
-
-  return { ok: true, data };
-}
-
 /* ── nightly cleanup ───────────────────────────────────────── */
 
 // codeDiscountNodes is deprecated in favour of discountNodes. Still served in
@@ -232,12 +214,12 @@ const DELETE_MUTATION = `
   }`;
 
 /**
- * Subscriber codes accumulate one per claim, so sweep the expired
- * ones nightly. Only touches codes whose title carries our prefix —
- * hand-made codes in the admin are left alone.
+ * Worker-minted codes accumulate one per claim / per abandoned checkout,
+ * so sweep the expired ones nightly. Only touches codes whose title
+ * carries one of our prefixes — hand-made codes in the admin are left alone.
  */
 async function deleteExpiredCodes(env) {
-  const prefix = env.CODE_PREFIX || 'FA-WELCOME-';
+  const prefixes = [env.CODE_PREFIX || 'FA-WELCOME-', env.COMEBACK_CODE_PREFIX || 'FA-BACK-'];
   let cursor = null;
   let deleted = 0;
 
@@ -250,7 +232,7 @@ async function deleteExpiredCodes(env) {
 
     for (const node of connection.nodes || []) {
       const title = node.codeDiscount?.title || '';
-      if (!title.includes(prefix)) continue;
+      if (!prefixes.some((prefix) => title.includes(prefix))) continue;
 
       const del = await shopifyGraphQL(env, DELETE_MUTATION, { id: node.id });
       if (del.ok && !del.data?.data?.discountCodeDelete?.userErrors?.length) deleted++;
@@ -260,7 +242,7 @@ async function deleteExpiredCodes(env) {
     cursor = connection.pageInfo.endCursor;
   }
 
-  console.log(`cleanup: deleted ${deleted} expired subscriber codes`);
+  console.log(`cleanup: deleted ${deleted} expired worker-minted codes`);
   return deleted;
 }
 
@@ -302,17 +284,8 @@ function normaliseEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : null;
 }
 
-function randomCode(length) {
-  const bytes = new Uint8Array(length);
-  crypto.getRandomValues(bytes);
-  let out = '';
-  for (const byte of bytes) out += CODE_ALPHABET[byte % CODE_ALPHABET.length];
-  return out;
-}
-
-async function sha256Hex(value) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+async function readMeta(env, key) {
+  try { const raw = await env.CLAIMS.get(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } // KV unbound or bad JSON
 }
 
 function timingSafeEqual(a, b) {
