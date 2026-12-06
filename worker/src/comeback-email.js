@@ -6,7 +6,7 @@
 // Helvetica/Arial body at 16px/1.65, one inverted band, footer on #f2f0ed,
 // MSO fallback on the CTA, no web fonts, real deadline stated.
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** "14:07 on Sunday 6 December" in UK time. */
 export function formatDeadline(date) {

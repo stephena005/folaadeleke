@@ -247,3 +247,54 @@ The nightly sweep deletes expired `FA-BACK-` codes alongside `FA-WELCOME-`.
   for 10%.
 - **A failed send deletes its code** and the checkout is retried next hour
   while it is still in the lookback window.
+
+# Welcome-code expiry reminder
+
+`src/reminder.js`. One email, a few hours before a claimed welcome code lapses,
+only if the code is still unused.
+
+```
+POST /claim  ──►  new code  ──►  KV  remind:<expiresAt>:<sha256(email)>  (TTL: expiry + 1h)
+
+cron :37 hourly
+  └─ codes expiring in ≤ REMINDER_LEAD_HOURS (6) and ≥ REMINDER_MIN_HOURS (1)
+       ├─ opted out via /unsubscribe?        → drop
+       ├─ Shopify asyncUsageCount > 0?       → drop (already used)
+       ├─ beehiiv status not "active"?       → drop
+       └─ Resend → one email, Idempotency-Key reminder-<code>
+```
+
+The queue entry is deleted once handled, so there's one reminder per code at most. A
+Shopify/beehiiv outage or a Resend failure leaves it queued for the next hour,
+until the 1-hour floor.
+
+**Why beehiiv is required here.** `/claim` accepts whatever address is typed,
+so without the subscriber check, anyone holding the (shareable) claim link could
+make us email a stranger. The reminder refuses to run without
+`BEEHIIV_API_KEY` + `BEEHIIV_PUBLICATION_ID`. Setting them also switches on the
+active-subscriber check at claim time (see *Trade-offs* above).
+
+**Unsubscribe.** Every reminder carries a signed `/unsubscribe?e=&t=` link plus
+RFC 8058 one-click headers. GET shows a confirm button (link scanners can't
+unsubscribe anyone); POST records a local opt-out in KV and unsubscribes the
+address in beehiiv (`PATCH /v2/publications/{id}/subscriptions/by_email/{email}`
+with `{ "unsubscribe": true }`; confirm that call against beehiiv's API reference
+before enabling). Tokens are HMACs under `UNSUBSCRIBE_SECRET`, a separate secret,
+because `CLAIM_SECRET` sits in every welcome email.
+
+**Data.** The plain-text address is kept in KV only until the code expires (+1h).
+
+## Turning it on
+
+```sh
+npx wrangler secret put BEEHIIV_API_KEY
+npx wrangler secret put BEEHIIV_PUBLICATION_ID     # pub_...
+openssl rand -hex 32 | npx wrangler secret put UNSUBSCRIBE_SECRET
+```
+
+Then in `wrangler.toml` set `REMINDER_ENABLED = "true"` with
+`REMINDER_ALLOWLIST = "you@example.com"`, deploy, claim a code with that address and
+wait for the :37 run once it has ≤6h left (or temporarily set
+`REMINDER_LEAD_HOURS = "24"`). Check `GET /health` → `lastReminder`, then
+empty the allowlist and deploy again. Only codes claimed while enabled are
+queued: codes minted earlier never get a reminder.

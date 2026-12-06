@@ -4,8 +4,10 @@ compatibility_date = "2025-09-01"
 
 # 02:15 UTC nightly: sweep expired worker-minted codes.
 # :07 hourly: abandoned checkout offer (must match COMEBACK_CRON in src/comeback.js).
+# :37 hourly: welcome-code expiry reminder (must match REMINDER_CRON in src/reminder.js).
+# Separate triggers so each run gets its own subrequest budget.
 [triggers]
-crons = ["15 2 * * *", "7 * * * *"]
+crons = ["15 2 * * *", "7 * * * *", "37 * * * *"]
 
 [[kv_namespaces]]
 binding = "CLAIMS"
@@ -35,10 +37,22 @@ COMEBACK_REPLY_TO        = "hello@folaadeleke.com"
 PRINTS_COLLECTION_ID     = "gid://shopify/Collection/693260288383"
 SHOP_STOREFRONT          = "https://shop.folaadeleke.com"
 
+# Welcome-code expiry reminder (src/reminder.js). Off until REMINDER_ENABLED = "true".
+# Needs RESEND_API_KEY, BEEHIIV_API_KEY, BEEHIIV_PUBLICATION_ID and UNSUBSCRIBE_SECRET.
+REMINDER_ENABLED          = "false"
+REMINDER_ALLOWLIST        = ""       # comma-separated test addresses; empty = everyone eligible
+REMINDER_LEAD_HOURS       = "6"      # send once the code has this long or less left
+REMINDER_MIN_HOURS        = "1"      # ...but not with less than this left
+REMINDER_MAX_PER_RUN      = "12"
+REMINDER_FROM             = "Fola Adeleke <hello@send.folaadeleke.com>"
+REMINDER_REPLY_TO         = "hello@folaadeleke.com"
+REMINDER_UNSUBSCRIBE_BASE = "https://fa-subscriber-discount.adegasoye.workers.dev"
+
 # Secrets — set with `wrangler secret put <NAME>`, never in this file:
 #   SHOPIFY_ADMIN_TOKEN      custom app token: write_discounts, read_discounts,
 #                            read_orders, read_customers, read_products
 #   RESEND_API_KEY           abandoned checkout offer: sends the email
 #   CLAIM_SECRET             the ?c= value in the welcome-email link
-#   BEEHIIV_API_KEY          (optional) verify the address is on the list
-#   BEEHIIV_PUBLICATION_ID   (optional) pub_... id
+#   UNSUBSCRIBE_SECRET       expiry reminder: signs /unsubscribe links (NOT CLAIM_SECRET, which is shared)
+#   BEEHIIV_API_KEY          verify the address is on the list (required for the reminder)
+#   BEEHIIV_PUBLICATION_ID   pub_... id (required for the reminder)
