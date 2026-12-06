@@ -393,7 +393,7 @@ New / Sold out flag on it, and a click opens a quick view — size picker
 with prices, a Buy button straight to the Shopify product, "See it on the
 wall" to `/prints#slug`. Cmd/Ctrl-click still opens the print page. The
 dock along the foot is the till: the print under the cursor with its
-price, the 25% offer (opens the newsletter card), Shop all prints, the
+price, the 15% offer (opens the newsletter card), Shop all prints, the
 trust line, and a pause button (motion over five seconds must be
 pausable).
 
