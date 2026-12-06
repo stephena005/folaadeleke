@@ -429,7 +429,9 @@ one, delete it.
 **The newsletter card** waits 8s after the curtain (or exit intent) on
 the home page, holds while a print is open (`html.fa-hold-popup`), and
 can be opened on request via `window.faNewsletter.open()` — see
-`js/newsletter-popup.js`.
+`js/newsletter-popup.js`. It leads with one print from the Hang, whole
+(never cropped) on the white card with a hairline and its title beneath,
+and moves to the next of eight (the `ART` list) each time it is shown.
 
 **Still house rules:** white nav, hairlines, no radius, no shadows, no
 gradients. The quick view mounts the print on a white mat on black, as
