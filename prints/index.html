@@ -224,6 +224,9 @@
     .detail-pair span { font-size: 9px; letter-spacing: .2em; text-transform: uppercase; }
     .detail-pair small { display: block; color: var(--muted); letter-spacing: .25em; margin-bottom: 4px; }
     .detail-pair:hover span { text-decoration: underline; }
+    .detail-residence { margin-top: 14px; font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--black); text-decoration: none; }
+    .detail-residence[hidden] { display: none; }
+    .detail-residence:hover { text-decoration: underline; }
 
     /* ── GRID VIEW — the same works as a catalogue, room by room ── */
     .view-switch { display: flex; }
@@ -911,6 +914,7 @@
         <p class="detail-trust">Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered · Digital certificate of authenticity included · Mixed media &amp; AI-assisted digital artwork</p>
         <div class="detail-room" data-room></div>
         <button class="detail-pair" data-pair></button>
+        <a class="detail-residence" data-residence hidden></a>
       </div>
     </div>
   </div>
@@ -1009,7 +1013,7 @@
       var PRINTS = hangs.map(function (h) {
         var d = h.dataset;
         return { slug: h.id, n: +d.n, title: d.title, edition: d.edition, sizes: d.sizes, shop: d.shop || null, sold: !d.shop, aspect: +d.aspect,
-                 pair: d.pair || null, isNew: !!d.new, room: h.closest('.room').dataset.room, img: h.querySelector('img').getAttribute('src'), caption: h.querySelector('.caption').textContent, el: h };
+                 pair: d.pair || null, residence: +d.residence || 0, isNew: !!d.new, room: h.closest('.room').dataset.room, img: h.querySelector('img').getAttribute('src'), caption: h.querySelector('.caption').textContent, el: h };
       });
       var byslug = {}; PRINTS.forEach(function (p) { byslug[p.slug] = p; });
       var roomBy = {}; rooms.forEach(function (r) { roomBy[r.dataset.room] = { el: r, numeral: r.dataset.numeral, name: r.dataset.name }; });
@@ -1141,6 +1145,9 @@
         var pair = p.pair ? byslug[p.pair] : null;
         q('pair').hidden = !pair;
         if (pair) q('pair').innerHTML = '<img src="' + pair.img + '" alt="" /><span><small>Hangs well with</small>' + pair.title + '</span>';
+        // data-residence is written by scripts/residence.mjs, only once /residence has launched
+        q('residence').hidden = !p.residence;
+        if (p.residence) { q('residence').href = '/residence#' + p.slug; q('residence').textContent = 'In residence \u00b7 ' + p.residence + (p.residence === 1 ? ' home' : ' homes') + ' \u2192'; }
         q('prev').disabled = idx === 0; q('next').disabled = idx === order.length - 1;
         renderWall(p);
         if (history.replaceState) history.replaceState(null, '', '#' + p.slug);

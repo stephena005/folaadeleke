@@ -12,7 +12,8 @@
     "shop": "node scripts/check-shop.mjs",
     "shop-order": "node scripts/sync-shop-order.mjs",
     "live": "node scripts/check-live.mjs",
-    "newsletter": "node scripts/new-newsletter.mjs"
+    "newsletter": "node scripts/new-newsletter.mjs",
+    "residence": "node scripts/residence.mjs"
   },
   "repository": {
     "type": "git",

@@ -39,6 +39,7 @@ npm run close-drop     # close puzzle drops whose window has ended
 npm run shop           # check site vs Shopify
 npm run live           # check the live estate
 npm run shop-order     # put the Shopify Shop collection in wall order
+npm run residence -- ...   # add/remove a collector's wall on /residence
 ```
 
 Local preview: `python3 -m http.server 8123` (configured as `site` in
@@ -63,6 +64,12 @@ Local preview: `python3 -m http.server 8123` (configured as `site` in
 - **Certificate verify pages** → `scripts/generate-verify-pages.mjs`
   (`verify/<token>/`). The token comes from the already-printed QR; never mint
   a new one.
+- **In Residence** (`/residence`, collectors' walls) → `scripts/residence.mjs`
+  (`--photo`, `--print` slug or `mama-comfort`, `--edition 4/15`, `--size`,
+  `--place` area or `none`; `--remove <id>` for a takedown; `--sync`). Only
+  for a collector whose reply said "Publish"; never a name. It strips EXIF
+  (GPS) and keeps the page noindex and unlinked until 6 homes are up. Never
+  add a photo to `images/residence/` any other way.
 - **Puzzle drops** (`find/`, `guess/`, `match/`, `rearrange/`) close
   automatically via `.github/workflows/close-drops.yml`; once closed, the
   discount code must be gone from the page source.
@@ -90,6 +97,7 @@ in nav/footer/brand contexts. Keep primary navigation small: Home, Products
 | `worker/` | Cloudflare Worker that mints single-use subscriber discount codes for `/claim` |
 | `newsletter-*.html` | Newsletter issues and email templates |
 | `verify/` | Public certificate verify pages |
+| `residence/` | In Residence: collectors' walls (generated, see above) |
 | `press-kit/`, `press/` | EPK and press page |
 | `scripts/` | All the tooling above |
 

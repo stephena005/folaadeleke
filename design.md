@@ -486,7 +486,27 @@ room is a new plate, its light maps and cut-outs, and a new `ROOM`
 block; the engine does not change. The concept work, including the
 front-on option A, is in `mockups/world-living-room/`.
 
-## 13. Applying This System
+## 13. In Residence
+
+`/residence` (December 2026) shows the work in collectors' homes,
+photographed by the collectors. It exists for status: proof that the
+work lives in real rooms. It is broadcast, not a forum: collectors reply
+to the studio, the studio curates.
+
+**Museum labels, not testimonials.** Each home is the photo, then a
+black hairline and three lines: the work (uppercase, tracked), the
+edition and size, and "In residence, <area>". No names, quotes or
+stars. Photos are shown as-shot and uncropped, in CSS columns (3 / 2 / 1).
+
+**Generated.** The `<figure>`s between `RESIDENCE:START` / `END` are
+written by `scripts/residence.mjs`; the count line, the noindex gate,
+the sitemap entry and each print's `data-residence` (the "In residence ·
+n homes" link in the prints detail view) are derived from them. The page
+stays noindex and unlinked below six homes, because a thin wall reads as
+the opposite of status. `check-site.mjs` rejects a mismatch and any
+residence image that carries EXIF, XMP, IPTC or a comment.
+
+## 14. Applying This System
 
 When designing something new for Fola Adeleke (a page, email, product
 graphic, or social asset), check it against this list:

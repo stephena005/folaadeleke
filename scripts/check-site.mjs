@@ -35,6 +35,11 @@
 //   8. Home wall — the cards on index.html must match the prints on
 //      prints/index.html (scripts/build-home-wall.mjs), so a print added,
 //      re-priced, flagged New or sold out on the wall is never stale on home.
+//   9. In Residence — the count, launch gate and each print's
+//      data-residence must agree with the homes on residence/index.html
+//      (scripts/residence.mjs), and no image under images/residence/ may
+//      carry EXIF, XMP or comments: a phone photo's GPS is a collector's
+//      home address.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -42,6 +47,7 @@ import { dirname, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeSitemap } from './update-sitemap.mjs';
 import { currentWall, renderWall } from './build-home-wall.mjs';
+import { render as renderResidence } from './residence.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_HOST = 'folaadeleke.com';
@@ -53,7 +59,7 @@ const PUBLIC_DIRS = new Set([
   '.github', '.githooks',
   'artist', 'claim', 'concepts', 'contact', 'enquiry', 'events', 'find', 'guess',
   'images', 'internship', 'interview', 'js', 'living-room', 'match', 'mockups', 'press', 'prints',
-  'privacy', 'products', 'rearrange', 'scripts', 'shopify-theme', 'shopify-theme-figure', 'terms',
+  'privacy', 'products', 'rearrange', 'residence', 'scripts', 'shopify-theme', 'shopify-theme-figure', 'terms',
   'trade', 'verify', 'worker', 'world',
 ]);
 
@@ -278,6 +284,32 @@ if (trackedSet.has('index.html') && trackedSet.has('prints/index.html')) {
     if (strip(now) !== strip(renderWall(contents('prints/index.html'), null))) {
       fail('index.html', 'the home wall does not match prints/index.html — run: node scripts/build-home-wall.mjs', lineOf(home, home.indexOf('<!-- WALL:START')));
     }
+  }
+}
+
+// ── 9: In Residence ──────────────────────────────────────────────────────
+if (trackedSet.has('residence/index.html') && trackedSet.has('prints/index.html')) {
+  const page = contents('residence/index.html'), prints = contents('prints/index.html');
+  try {
+    const r = renderResidence(page, prints);
+    if (r.page !== page) fail('residence/index.html', 'count or launch gate is stale — run: npm run residence -- --sync');
+    if (r.prints !== prints) fail('prints/index.html', 'data-residence counts do not match /residence — run: npm run residence -- --sync');
+    for (const h of r.homes) {
+      if (!trackedSet.has(`images/residence/${h.id}.jpg`)) fail('residence/index.html', `home ${h.id} has no tracked images/residence/${h.id}.jpg`);
+    }
+  } catch (e) { fail('residence/index.html', e.message); }
+}
+for (const path of tracked.filter((p) => p.startsWith('images/residence/'))) {
+  if (!/\.jpe?g$/i.test(path)) { fail(path, 'residence images are JPEGs from scripts/export-residence-photo.py only'); continue; }
+  const abs = resolve(repoRoot, path);
+  const buf = existsSync(abs) ? readFileSync(abs) : execFileSync('git', ['show', `:${path}`], { cwd: repoRoot, maxBuffer: 64 << 20 });
+  // Walk the JPEG header segments up to the image data. APP1 is EXIF/XMP,
+  // APP13 is IPTC, COM is a free-text comment: none may be present.
+  for (let i = 2; i + 4 <= buf.length && buf[i] === 0xff;) {
+    const marker = buf[i + 1];
+    if (marker === 0xda) break;
+    if (marker === 0xe1 || marker === 0xed || marker === 0xfe) { fail(path, 'carries EXIF/XMP/IPTC/comment metadata (possibly GPS) — re-export with scripts/export-residence-photo.py'); break; }
+    i += 2 + buf.readUInt16BE(i + 2);
   }
 }
 
