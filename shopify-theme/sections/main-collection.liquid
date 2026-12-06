@@ -1,5 +1,16 @@
 {{ 'collection.css' | asset_url | stylesheet_tag }}
 
+{%- comment -%}
+  /collections/all can't be sorted by hand, so it borrows the order of the
+  "Shop" collection (the wall order on folaadeleke.com/prints).
+{%- endcomment -%}
+{%- liquid
+  assign coll = collection
+  if collection.handle == 'all' and collections['shop'].products_count > 0
+    assign coll = collections['shop']
+  endif
+-%}
+
 <section class="collection-page">
 
   <div class="collection-header">
@@ -17,13 +28,13 @@
       {%- endif %}
       <a class="collection-wall-link" href="https://www.folaadeleke.com/prints">See them hung room by room&nbsp;&rarr;</a>
     </p>
-    <span class="collection-count">{{ collection.products_count }} {{ collection.products_count | pluralize: 'work', 'works' }}</span>
+    <span class="collection-count">{{ coll.products_count }} {{ coll.products_count | pluralize: 'work', 'works' }}</span>
   </div>
 
-  {%- paginate collection.products by 100 -%}
-    {%- if collection.products.size > 0 -%}
+  {%- paginate coll.products by 100 -%}
+    {%- if coll.products.size > 0 -%}
       <div class="collection-grid">
-        {%- for product in collection.products -%}
+        {%- for product in coll.products -%}
           {%- render 'product-card', product: product -%}
         {%- endfor -%}
       </div>
