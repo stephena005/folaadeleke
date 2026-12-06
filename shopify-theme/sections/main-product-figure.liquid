@@ -141,10 +141,10 @@
 
     <p class="product-price" data-price>
       {%- if current_variant.compare_at_price > current_variant.price -%}
-        <span class="price-original">{{ current_variant.compare_at_price | money }}</span>
-        <span class="price-sale">{{ current_variant.price | money }}</span>
+        <span class="price-original">{{ current_variant.compare_at_price | money_without_trailing_zeros }}</span>
+        <span class="price-sale">{{ current_variant.price | money_without_trailing_zeros }}</span>
       {%- else -%}
-        {{ current_variant.price | money }}
+        {{ current_variant.price | money_without_trailing_zeros }}
       {%- endif -%}
     </p>
     <p class="product-currency-note">Prices in GBP, VAT included where applicable. Shipping calculated at checkout.</p>
@@ -313,9 +313,13 @@
           data-add-btn
           {% unless current_variant.available %}disabled{% endunless %}
         >
-          {%- if current_variant.available -%}Add to Cart{%- else -%}Sold Out{%- endif -%}
+          {%- if current_variant.available -%}Add to basket{%- else -%}Sold out{%- endif -%}
         </button>
       </div>
+
+      {%- if product.available -%}
+        <div class="express-checkout">{{ form | payment_button }}</div>
+      {%- endif -%}
 
       {%- if max_qty > 0 -%}
         <p class="buy-note">Limit {{ max_qty }} per order.</p>
@@ -432,7 +436,7 @@
   var moneyFormat = {{ shop.money_format | json }};
 
   function formatMoney(cents) {
-    var amount = (cents / 100).toFixed(2);
+    var amount = (cents % 100 === 0) ? (cents / 100).toFixed(0) : (cents / 100).toFixed(2);
     var noDecimals = (cents / 100).toFixed(0);
     var withCommas = amount.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return moneyFormat
@@ -518,6 +522,7 @@
       return;
     }
     variantInput.value = v.id;
+    variantInput.dispatchEvent(new Event("change", { bubbles: true }));
 
     if (v.compare > v.price) {
       priceEl.innerHTML = '<span class="price-original">' + formatMoney(v.compare) + '</span>' +
@@ -527,7 +532,7 @@
     }
 
     addBtn.disabled = !v.available;
-    addBtn.textContent = !v.available ? 'Sold Out' : (v.preorder ? 'Pre-order' : 'Add to Cart');
+    addBtn.textContent = !v.available ? 'Sold out' : (v.preorder ? 'Pre-order' : 'Add to basket');
     preorderInput.disabled = !v.preorder;
     if (preorderNote) preorderNote.hidden = !v.preorder;
 

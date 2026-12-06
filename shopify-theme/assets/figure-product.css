@@ -533,3 +533,60 @@ a.swatch-btn {
   font-size: 10px;
   letter-spacing: var(--spacing);
 }
+
+/* Express checkout (Shop Pay / Apple Pay / Google Pay) under Add to cart */
+.express-checkout {
+  margin-top: 10px;
+}
+
+.express-checkout .shopify-payment-button__button {
+  border-radius: 0;
+  min-height: 44px;
+}
+
+.express-checkout .shopify-payment-button__more-options {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* ── SITE PARITY (folaadeleke.com) ── */
+
+/* Descriptions are pasted into Shopify with their own headings, bold and
+   italics. Render them as plain body copy, like the captions on the site. */
+.product-description {
+  color: #4f4f4f;
+  letter-spacing: 0.02em;
+}
+
+.product-description * {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: normal !important;
+  font-style: normal !important;
+  line-height: inherit !important;
+  color: inherit !important;
+  letter-spacing: inherit !important;
+  text-transform: none !important;
+}
+
+.product-description h1,
+.product-description h2,
+.product-description h3,
+.product-description h4,
+.product-description h5,
+.product-description h6 {
+  margin-bottom: 12px;
+}
+
+.product-description a {
+  color: var(--black) !important;
+  text-decoration: underline;
+}
+
+/* No stray browser blue on the express-checkout link */
+.express-checkout .shopify-payment-button__more-options {
+  color: var(--black);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
