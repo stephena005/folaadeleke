@@ -38,6 +38,7 @@ npm run newsletter -- ...  # scaffold a numbered newsletter issue
 npm run close-drop     # close puzzle drops whose window has ended
 npm run shop           # check site vs Shopify
 npm run live           # check the live estate
+npm run shop-order     # put the Shopify Shop collection in wall order
 ```
 
 Local preview: `python3 -m http.server 8123` (configured as `site` in
@@ -48,7 +49,10 @@ Local preview: `python3 -m http.server 8123` (configured as `site` in
 - **New print** → `scripts/hang-print.mjs` (`--title`, `--source` the .jpg
   master, `--shop` handle, `--pair`, `--moves-to` room, `--caption-file`).
   Use `--dry-run` first. It updates `prints/index.html`, the home wall in
-  `index.html`, thumbnails and `design.md` together.
+  `index.html`, thumbnails and `design.md` together, then puts the Shopify
+  "Shop" collection in wall order (`scripts/sync-shop-order.mjs`, also
+  `npm run shop-order`; needs `SHOPIFY_STORE` and `SHOPIFY_ADMIN_TOKEN` in
+  `.env`, skipped with a note without them).
 - **Home wall** is generated from `prints/index.html` by
   `scripts/build-home-wall.mjs`; never hand-edit the wall cards on
   `index.html`, the guardrails will reject a mismatch.

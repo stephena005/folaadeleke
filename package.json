@@ -10,6 +10,7 @@
     "hang": "node scripts/hang-print.mjs",
     "sitemap": "node scripts/update-sitemap.mjs",
     "shop": "node scripts/check-shop.mjs",
+    "shop-order": "node scripts/sync-shop-order.mjs",
     "live": "node scripts/check-live.mjs",
     "newsletter": "node scripts/new-newsletter.mjs"
   },
