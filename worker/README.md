@@ -204,14 +204,17 @@ allow it, so this one never stacks, welcome codes included.
    ```sh
    npx wrangler secret put RESEND_API_KEY
    ```
-3. **Test against yourself first.** In `wrangler.toml`:
-   `COMEBACK_ENABLED = "true"`, `COMEBACK_ALLOWLIST = "<your address>"`.
+3. **Test against yourself first.** Set the allowlist as a secret (it holds
+   email addresses, and this repo is public), then set
+   `COMEBACK_ENABLED = "true"` in `wrangler.toml`:
+   `npx wrangler secret put COMEBACK_ALLOWLIST` (enter your address).
    Deploy, abandon a checkout containing a print (opted in to marketing), and
    wait 24h. Or temporarily set `COMEBACK_DELAY_HOURS = "1"`.
    Confirm: the email arrives, the button lands in checkout with the code
    applied, the code refuses a second discount, and it is refused on a
    non-print item.
-4. **Go live.** Empty `COMEBACK_ALLOWLIST`, deploy.
+4. **Go live.** Set `COMEBACK_DELAY_HOURS` back to `"24"`, then
+   `npx wrangler secret delete COMEBACK_ALLOWLIST`, and deploy.
 5. **Shopify's own abandoned checkout email** (Marketing → Automations) is
    separate. Either turn it off, or leave it as an earlier, no-discount
    reminder; the two do not know about each other.
@@ -221,7 +224,7 @@ allow it, so this one never stacks, welcome codes included.
 | Var | Default | Notes |
 |---|---|---|
 | `COMEBACK_ENABLED` | `false` | Nothing runs until `"true"` |
-| `COMEBACK_ALLOWLIST` | empty | Comma-separated; when set, only these addresses get the email |
+| `COMEBACK_ALLOWLIST` | unset (secret) | Comma-separated; when set, only these addresses get the email. Unset = everyone |
 | `COMEBACK_PERCENTAGE` | `10` | |
 | `COMEBACK_DELAY_HOURS` | `24` | Measured from the checkout's last update |
 | `COMEBACK_LOOKBACK_HOURS` | `6` | A missed or capped run catches up within this window |
