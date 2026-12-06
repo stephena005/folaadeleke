@@ -40,6 +40,10 @@
 //   5. Stages everything it wrote, runs scripts/check-site.mjs, and HEAD-
 //      checks the shop URL (a warning, not a failure — the product may not
 //      be published yet).
+//   6. Puts the shop in wall order (scripts/sync-shop-order.mjs): adds the
+//      product to the Shopify "Shop" collection and reorders it to match the
+//      wall. Needs SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN in .env; without
+//      them it says so and carries on. --dry-run shows the planned changes.
 // It does not commit. It does not touch the newsletter.
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -48,6 +52,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { THUMB_DIR, jpegSize, renderWall, replaceWall } from './build-home-wall.mjs';
+import { syncShopOrder } from './sync-shop-order.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '..');
@@ -199,10 +204,21 @@ const designRe = /drop \(No\. \d+, [^)]*?, at the time of writing\)/;
 if (!designRe.test(design)) console.warn('warn    design.md: "at the time of writing" line not found, left alone');
 design = design.replace(designRe, `drop (No. ${number}, ${title}, at the time of writing)`);
 
+// The shop order is a convenience, not part of the hang: report a failure
+// and carry on, since the site edits are already done.
+async function syncShop(o = {}) {
+  try {
+    await syncShopOrder(o);
+  } catch (e) {
+    console.log(`warn    shop order not synced (${e.message}) — run npm run shop-order once it's fixed`);
+  }
+}
+
 // ── write, stage, check ──────────────────────────────────────────────────
 if (dryRun) {
   console.log(`\n[dry run] would write prints/index.html, index.html, design.md, ${webRel} and ${thumbRel}; nothing written.`);
   console.log(`[dry run] export left at ${exportTo} for inspection.`);
+  await syncShop({ dryRun: true, html: prints });
   process.exit(0);
 }
 writeFileSync(PRINTS, prints);
@@ -232,6 +248,8 @@ if (shopUrl) {
     console.log(`warn    could not reach ${shopUrl} (${e.message})`);
   }
 }
+
+await syncShop();
 
 console.log(`
 Hung No. ${number} ${title} at the Entrance (/prints#${slug}).
