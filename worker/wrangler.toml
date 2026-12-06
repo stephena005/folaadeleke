@@ -23,10 +23,9 @@ DISCOUNT_TITLE      = "Subscriber welcome"
 CODE_PREFIX         = "FA-WELCOME-"
 
 # Abandoned checkout offer (src/comeback.js). Off until COMEBACK_ENABLED = "true".
-COMEBACK_ENABLED         = "false"
-COMEBACK_ALLOWLIST       = ""        # comma-separated test addresses; empty = everyone eligible
+COMEBACK_ENABLED         = "true"    # live, but only for COMEBACK_ALLOWLIST (a secret)
 COMEBACK_PERCENTAGE      = "10"
-COMEBACK_DELAY_HOURS     = "24"      # checkout untouched this long before the email
+COMEBACK_DELAY_HOURS     = "1"       # checkout untouched this long before the email (24 for launch)
 COMEBACK_LOOKBACK_HOURS  = "6"       # how far past the delay a missed run still catches up
 COMEBACK_HOURS           = "48"      # code lifetime from send
 COMEBACK_CODE_PREFIX     = "FA-BACK-"
@@ -52,6 +51,9 @@ REMINDER_UNSUBSCRIBE_BASE = "https://fa-subscriber-discount.adegasoye.workers.de
 #   SHOPIFY_ADMIN_TOKEN      custom app token: write_discounts, read_discounts,
 #                            read_orders, read_customers, read_products
 #   RESEND_API_KEY           abandoned checkout offer: sends the email
+#   COMEBACK_ALLOWLIST       comma-separated test addresses for the abandoned checkout offer.
+#                            A secret so addresses stay out of this public repo. Unset or
+#                            empty = EVERYONE eligible: set it before COMEBACK_ENABLED is true.
 #   CLAIM_SECRET             the ?c= value in the welcome-email link
 #   UNSUBSCRIBE_SECRET       expiry reminder: signs /unsubscribe links (NOT CLAIM_SECRET, which is shared)
 #   BEEHIIV_API_KEY          verify the address is on the list (required for the reminder)
