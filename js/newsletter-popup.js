@@ -119,7 +119,7 @@
     if (card && !get(STRIP_SEEN)) set(STRIP_SEEN, card);
   }
 
-  // A shop-wide offer is running: the 25% first-order prompt pauses so the
+  // A shop-wide offer is running: the 15% first-order prompt pauses so the
   // two offers are never shown together. Keep in step with OFFER_START /
   // OFFER_END in index.html. The prompt returns by itself after the end.
   var OFFER_PAUSE = [Date.parse('2026-11-27T00:00:00Z'), Date.parse('2026-12-04T23:59:00Z')]; // The Collector's Trio (extended)
@@ -286,8 +286,8 @@
         '</figure>' +
         '<div class="fa-np-body">' +
           '<p class="fa-np-kicker">Fola Adeleke’s Notes — Newsletter</p>' +
-          '<h2 id="fa-np-title">25% off your first order</h2>' +
-          '<p class="fa-np-sub">Subscribe and get 25% off your first order.<br>' +
+          '<h2 id="fa-np-title">15% off your first order</h2>' +
+          '<p class="fa-np-sub">Subscribe and get 15% off your first order.<br>' +
             'Plus first access to every drop, direct from Fola.</p>' +
           '<input type="text" class="fa-np-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
           '<div class="fa-np-field">' +
@@ -302,7 +302,7 @@
           '<p class="fa-np-kicker">Fola Adeleke’s Notes</p>' +
           '<p style="font-size:14px;letter-spacing:.3em;text-transform:uppercase">Almost there.</p>' +
           '<p style="font-size:10px;letter-spacing:.08em;line-height:1.9;color:#6f6f6f">' +
-            'Check the new tab to confirm your<br>subscription and unlock your 25% off.</p>' +
+            'Check the new tab to confirm your<br>subscription and unlock your 15% off.</p>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -326,7 +326,7 @@
     strip.setAttribute('aria-label', 'Newsletter offer');
     strip.style.top = navHeight() + 'px';
     strip.innerHTML =
-      '<span>25% off your first order</span>' +
+      '<span>15% off your first order</span>' +
       '<button type="button" class="fa-np-cta">Join the Notes</button>' +
       '<button type="button" class="fa-np-close" aria-label="Dismiss">✕</button>';
     document.body.appendChild(strip);
@@ -428,7 +428,7 @@
     openCard();
   }
 
-  // Pages can open the card on request — the home page's "25% off" buttons.
+  // Pages can open the card on request — the home page's "15% off" buttons.
   // A visitor asking for it skips every display rule; subscribed() lets the
   // page tell someone who has already joined instead.
   var keysBound = false;

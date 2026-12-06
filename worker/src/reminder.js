@@ -45,7 +45,7 @@ export function config(env) {
     leadHours: Number(env.REMINDER_LEAD_HOURS || 6),
     minHours: Number(env.REMINDER_MIN_HOURS || 1),
     maxPerRun: Number(env.REMINDER_MAX_PER_RUN || 12),
-    percent: Number(env.DISCOUNT_PERCENTAGE || 25),
+    percent: Number(env.DISCOUNT_PERCENTAGE || 15),
     storefront: (env.SHOP_STOREFRONT || 'https://shop.folaadeleke.com').replace(/\/$/, ''),
     from: env.REMINDER_FROM || env.COMEBACK_FROM,
     replyTo: env.REMINDER_REPLY_TO || env.COMEBACK_REPLY_TO,

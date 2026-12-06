@@ -172,7 +172,7 @@
     .offer-banner:hover .offer-banner-title { text-decoration: underline; }
     .offer-banner-eyebrow { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--grey-mid); }
     .offer-banner-title { font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--black); }
-    /* While the offer runs, the first-order 25% prompts step aside so the
+    /* While the offer runs, the first-order 15% prompts step aside so the
        two offers are never shown (or stacked) together. */
     .fa-offer-live .btn.offer, .fa-offer-live .qv-offer { display: none !important; }
 
@@ -421,7 +421,7 @@
          Buy X Get Y discount). Shows from OFFER_START to OFFER_END and hides
          itself after; OFFER_END must match the discount's end date in
          Shopify Admin, the date in /terms#collectors-trio and OFFER_PAUSE
-         in js/newsletter-popup.js. While live it also hides the 25%
+         in js/newsletter-popup.js. While live it also hides the 15%
          first-order button and quick-view line (.fa-offer-live). -->
     <a class="offer-banner" href="/prints" id="offerBanner" style="display:none;">
       <span class="offer-banner-eyebrow">The Collector&rsquo;s Trio &middot; Extended to Fri 4&nbsp;Dec, 23:59</span>
@@ -711,7 +711,7 @@
       <span class="trust">Edition of 15 · Numbered · Digital certificate of authenticity</span>
     </div>
     <div class="right">
-      <button class="btn offer" type="button" id="offerBtn">25% off first order</button>
+      <button class="btn offer" type="button" id="offerBtn">15% off first order</button>
       <a class="btn" href="/prints">Shop all prints &rarr;</a>
     </div>
   </div>
@@ -888,7 +888,7 @@
                 }).join('') + '</div>' +
                 '<a class="qv-buy" href="' + p.shop + '"></a>') +
             '<a class="qv-wall" href="' + p.href + '">See it on the wall &rarr;</a>' +
-            '<p class="qv-offer">First order? <button type="button" data-offer>Take 25% off with the Notes</button></p>' +
+            '<p class="qv-offer">First order? <button type="button" data-offer>Take 15% off with the Notes</button></p>' +
           '</div>';
         var buy = qv.querySelector('a.qv-buy');
         function label() { if (buy) buy.innerHTML = 'Buy ' + pick.id + ' — £' + pick.price + ' &rarr;'; }
