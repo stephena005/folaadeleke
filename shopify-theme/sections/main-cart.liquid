@@ -3,7 +3,7 @@
 <section class="cart-page">
 
   <div class="cart-header">
-    <h1 class="cart-title">Your Cart</h1>
+    <h1 class="cart-title">Your basket</h1>
   </div>
 
   {%- if cart.item_count > 0 -%}
@@ -75,7 +75,7 @@
 
             <!-- Unit price -->
             <div class="cart-col-price cart-item-price">
-              {{ item.original_price | money }}
+              {{ item.original_price | money_without_trailing_zeros }}
             </div>
 
             <!-- Quantity -->
@@ -110,7 +110,7 @@
 
             <!-- Line total -->
             <div class="cart-col-total cart-item-line-price">
-              {{ item.final_line_price | money }}
+              {{ item.final_line_price | money_without_trailing_zeros }}
             </div>
 
             <!-- Remove -->
@@ -135,14 +135,14 @@
             {%- for discount in cart.cart_level_discount_applications -%}
               <div class="cart-summary-row">
                 <span>Discount ({{ discount.title }})</span>
-                <span>−{{ discount.total_allocated_amount | money }}</span>
+                <span>−{{ discount.total_allocated_amount | money_without_trailing_zeros }}</span>
               </div>
             {%- endfor -%}
           {%- endif -%}
 
           <div class="cart-summary-row cart-summary-subtotal">
             <span>Subtotal</span>
-            <span id="cart-subtotal">{{ cart.total_price | money }}</span>
+            <span id="cart-subtotal">{{ cart.total_price | money_without_trailing_zeros }}</span>
           </div>
 
           <p class="cart-summary-note">
@@ -171,7 +171,7 @@
 
     <!-- ── EMPTY CART ── -->
     <div class="cart-empty">
-      <p class="cart-empty-message">Your cart is empty.</p>
+      <p class="cart-empty-message">Your basket is empty.</p>
       <a href="{{ routes.root_url }}" class="btn-primary cart-empty-cta">
         Shop Prints
       </a>

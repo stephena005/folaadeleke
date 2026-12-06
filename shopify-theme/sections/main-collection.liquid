@@ -2,91 +2,35 @@
 
 <section class="collection-page">
 
-  <!-- ── HEADER ── -->
   <div class="collection-header">
-    <h1 class="collection-title">
-      {%- if collection.title == 'All' or collection.handle == 'all' -%}
-        Prints
+    <div>
+      <div class="collection-eyebrow">Shop</div>
+      <h1 class="collection-title">
+        {%- if collection.handle == 'all' -%}Prints &amp; objects{%- else -%}{{ collection.title }}{%- endif -%}
+      </h1>
+    </div>
+    <p class="collection-description">
+      {%- if collection.description != blank -%}
+        {{ collection.description | strip_html }}
       {%- else -%}
-        {{ collection.title }}
-      {%- endif -%}
-    </h1>
-    {%- if collection.description != blank -%}
-      <p class="collection-description">{{ collection.description }}</p>
+        Limited-edition fine art prints, Edition of 15, signed and numbered.
+      {%- endif %}
+      <a class="collection-wall-link" href="https://www.folaadeleke.com/prints">See them hung room by room&nbsp;&rarr;</a>
+    </p>
+    <span class="collection-count">{{ collection.products_count }} {{ collection.products_count | pluralize: 'work', 'works' }}</span>
+  </div>
+
+  {%- paginate collection.products by 100 -%}
+    {%- if collection.products.size > 0 -%}
+      <div class="collection-grid">
+        {%- for product in collection.products -%}
+          {%- render 'product-card', product: product -%}
+        {%- endfor -%}
+      </div>
     {%- else -%}
-      <p class="collection-description">Limited edition fine art prints</p>
+      <p class="collection-empty">No works available yet.</p>
     {%- endif -%}
-  </div>
-
-  <!-- ── PRODUCT COUNT ── -->
-  <div class="collection-meta">
-    <span>{{ collection.products_count }} {{ collection.products_count | pluralize: 'print', 'prints' }}</span>
-  </div>
-
-  <!-- ── GRID ── -->
-  {%- if collection.products.size > 0 -%}
-    <div class="collection-grid">
-      {%- for product in collection.products -%}
-        <div class="product-card">
-
-          <!-- Image -->
-          <a href="{{ product.url }}" class="product-card-image-link" tabindex="-1" aria-hidden="true">
-            <div class="product-card-image">
-              {%- if product.featured_image -%}
-                <img
-                  src="{{ product.featured_image | image_url: width: 800 }}"
-                  alt="{{ product.featured_image.alt | default: product.title | escape }}"
-                  loading="lazy"
-                  width="800"
-                  height="{{ 800 | divided_by: product.featured_image.aspect_ratio | round }}"
-                />
-              {%- else -%}
-                <span class="placeholder-label">[ Image ]</span>
-              {%- endif -%}
-
-              {%- unless product.available -%}
-                <div class="sold-out-badge">Sold Out</div>
-              {%- endunless -%}
-            </div>
-          </a>
-
-          <!-- Info -->
-          <div class="product-card-info">
-            <a href="{{ product.url }}" class="product-card-name">{{ product.title }}</a>
-            {%- if product.metafields.custom.caption != blank -%}
-              <p class="product-card-caption">
-                <em><small>{{ product.metafields.custom.caption }}</small></em>
-              </p>
-            {%- elsif product.description != blank -%}
-              <p class="product-card-caption">
-                <em><small>{{ product.description | strip_html | truncate: 180 }}</small></em>
-              </p>
-            {%- endif -%}
-            <span class="product-card-price">
-              {%- if product.price_varies -%}
-                From {{ product.price_min | money }}
-              {%- else -%}
-                {{ product.price | money }}
-              {%- endif -%}
-            </span>
-          </div>
-
-          <!-- View Print -->
-          {%- if product.available -%}
-            <a href="{{ product.url }}" class="btn-cart">{% if product.template_suffix == 'figure' or product.template_suffix == 'cards' %}View{% else %}View Print{% endif %}</a>
-          {%- else -%}
-            <a href="{{ product.url }}" class="btn-cart btn-cart--sold-out">Sold Out</a>
-          {%- endif -%}
-
-        </div>
-      {%- endfor -%}
-    </div>
-
-  {%- else -%}
-    <div class="collection-empty">
-      <p>No prints available yet.</p>
-    </div>
-  {%- endif -%}
+  {%- endpaginate -%}
 
 </section>
 

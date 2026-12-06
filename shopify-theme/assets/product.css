@@ -337,3 +337,96 @@
   background: var(--black);
   color: #fff;
 }
+
+/* Express checkout (Shop Pay / Apple Pay / Google Pay) under Add to cart */
+#product-form .express-checkout {
+  margin: -20px 0 32px;
+}
+
+#product-form .shopify-payment-button__button {
+  border-radius: 0;
+  min-height: 44px;
+}
+
+#product-form .shopify-payment-button__more-options {
+  font-family: var(--font);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* ── SITE PARITY (folaadeleke.com) ── */
+
+/* The print sits on a white mat with a hairline, as on the wall — never cropped */
+.gallery-main {
+  background: var(--white);
+  border: 1px solid #dcdcdc;
+  padding: 6%;
+}
+
+/* Let the mat take the print's own proportions: no letterbox bars */
+.gallery-main {
+  aspect-ratio: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gallery-main img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - var(--nav-height) - 200px);
+}
+
+.thumb-btn {
+  background: var(--white);
+  border-color: #dcdcdc;
+}
+
+.thumb-btn img {
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Descriptions are pasted into Shopify with their own headings, bold and
+   italics. Render them as plain body copy, like the captions on the site. */
+.product-description {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #4f4f4f;
+  letter-spacing: 0.02em;
+}
+
+.product-description * {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: normal !important;
+  font-style: normal !important;
+  line-height: inherit !important;
+  color: inherit !important;
+  letter-spacing: inherit !important;
+  text-transform: none !important;
+}
+
+.product-description h1,
+.product-description h2,
+.product-description h3,
+.product-description h4,
+.product-description h5,
+.product-description h6 {
+  margin-bottom: 12px;
+}
+
+.product-description a {
+  color: var(--black) !important;
+  text-decoration: underline;
+}
+
+/* Klarna and the express-checkout link: no stray browser blue */
+#product-form .shopify-payment-button__more-options {
+  color: var(--black);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-top: 10px;
+}
