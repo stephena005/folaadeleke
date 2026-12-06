@@ -7,9 +7,11 @@
  * welcome email. One code per email address, ever.
  *
  *   POST /claim   { email, c }  -> { status, code, expiresAt }
- *   GET  /health                -> { ok, lastSweep, lastComeback }
+ *   GET  /health                -> { ok, lastSweep, lastComeback, lastReminder }
  *   cron (daily)                -> deletes expired FA-WELCOME / FA-BACK codes
  *   cron (hourly)               -> abandoned checkout offer (comeback.js)
+ *   cron (hourly, :37)          -> expiry reminder for unused codes (reminder.js)
+ *   GET|POST /unsubscribe       -> opt out (link in the reminder)
  *
  * The 24 hours start at claim time, not signup — the code is
  * created on the click, so there is no window to miss.
@@ -20,6 +22,7 @@
 
 import { shopifyGraphQL, randomCode, sha256Hex } from './shared.js';
 import { runComeback, COMEBACK_CRON } from './comeback.js';
+import { queueReminder, runReminders, handleUnsubscribe, REMINDER_CRON } from './reminder.js';
 
 const RATE_LIMIT_MAX = 8;          // claim attempts...
 const RATE_LIMIT_WINDOW = 3600;    // ...per IP per hour
@@ -40,7 +43,12 @@ export default {
       // actually firing, not just that the Worker answers.
       const lastSweep = await readMeta(env, 'meta:last-sweep');
       const lastComeback = await readMeta(env, 'meta:last-comeback');
-      return json({ ok: true, lastSweep, lastComeback }, 200, origin);
+      const lastReminder = await readMeta(env, 'meta:last-reminder');
+      return json({ ok: true, lastSweep, lastComeback, lastReminder }, 200, origin);
+    }
+
+    if (url.pathname === '/unsubscribe' && (request.method === 'GET' || request.method === 'POST')) {
+      return handleUnsubscribe(request, env);
     }
 
     if (request.method !== 'POST' || url.pathname !== '/claim') {
@@ -59,6 +67,12 @@ export default {
     if (event.cron === COMEBACK_CRON) {
       ctx.waitUntil(runComeback(env).then(async (summary) => {
         await env.CLAIMS.put('meta:last-comeback', JSON.stringify({ at: new Date().toISOString(), ...summary }));
+      }));
+      return;
+    }
+    if (event.cron === REMINDER_CRON) {
+      ctx.waitUntil(runReminders(env).then(async (summary) => {
+        await env.CLAIMS.put('meta:last-reminder', JSON.stringify({ at: new Date().toISOString(), ...summary }));
       }));
       return;
     }
@@ -129,6 +143,7 @@ async function handleClaim(request, env, origin) {
     JSON.stringify({ code: created.code, expiresAt: endsAt.toISOString(), createdAt: startsAt.toISOString() }),
     { expirationTtl: CLAIM_MEMORY_TTL }
   );
+  await queueReminder(env, email, created.code, endsAt);
 
   return json({ status: 'ok', code: created.code, expiresAt: endsAt.toISOString() }, 200, origin);
 }

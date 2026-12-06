@@ -6,7 +6,7 @@
   "description": "Issues a 24-hour, single-use Shopify discount code to newsletter subscribers who claim it.",
   "scripts": {
     "dev": "wrangler dev",
-    "test": "node test/claim.test.mjs && node test/comeback.test.mjs",
+    "test": "node test/claim.test.mjs && node test/comeback.test.mjs && node test/reminder.test.mjs",
     "configure": "node configure.mjs",
     "deploy": "wrangler deploy",
     "tail": "wrangler tail"
