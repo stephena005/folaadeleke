@@ -1,6 +1,19 @@
 {{ 'collection.css' | asset_url | stylesheet_tag }}
 
-{%- assign prints = collections['all'] -%}
+{%- comment -%}
+  Grid order comes from the "Shop" collection (sorted by hand in Shopify
+  admin to match the wall on folaadeleke.com/prints). Pick another in the
+  theme editor; falls back to every product if none is set up.
+{%- endcomment -%}
+{%- liquid
+  assign prints = section.settings.collection
+  if prints == blank
+    assign prints = collections['shop']
+  endif
+  if prints == blank or prints.products_count == 0
+    assign prints = collections['all']
+  endif
+-%}
 
 <section class="collection-page">
 
@@ -30,6 +43,13 @@
 {% schema %}
 {
   "name": "Homepage",
-  "settings": []
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Its sort order sets the grid order. Leave empty to use the Shop collection."
+    }
+  ]
 }
 {% endschema %}
