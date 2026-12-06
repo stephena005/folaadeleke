@@ -48,7 +48,7 @@
 
     <!-- Breadcrumb -->
     <p class="product-breadcrumb">
-      <a href="https://shop.folaadeleke.com/">Shop</a>
+      <a href="{{ routes.root_url }}">Shop</a>
       <span>/</span>
       <span>{{ product.title }}</span>
     </p>
@@ -69,10 +69,10 @@
     {%- assign current_variant = product.selected_or_first_available_variant -%}
     <p class="product-price" id="product-price">
       {%- if current_variant.compare_at_price > current_variant.price -%}
-        <span class="price-original">{{ current_variant.compare_at_price | money }}</span>
-        <span class="price-sale">{{ current_variant.price | money }}</span>
+        <span class="price-original">{{ current_variant.compare_at_price | money_without_trailing_zeros }}</span>
+        <span class="price-sale">{{ current_variant.price | money_without_trailing_zeros }}</span>
       {%- else -%}
-        {{ current_variant.price | money }}
+        {{ current_variant.price | money_without_trailing_zeros }}
       {%- endif -%}
     </p>
 
@@ -153,7 +153,7 @@
         {%- elsif is_digital -%}
           Instant Digital Download
         {%- else -%}
-          Limited Edition
+          Edition of 15
         {%- endif -%}
       </span>
     </div>
@@ -180,15 +180,20 @@
           {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}
         >
           {%- if product.selected_or_first_available_variant.available -%}
-            Add to Cart
+            Add to basket
           {%- else -%}
-            Sold Out
+            Sold out
           {%- endif -%}
         </button>
       {%- else -%}
-        <button type="button" class="btn-primary" disabled>Sold Out</button>
+        <button type="button" class="btn-primary" disabled>Sold out</button>
       {%- endif -%}
 
+    {%- if product.available -%}
+        <div class="express-checkout">
+          {{ form | payment_button }}
+        </div>
+      {%- endif -%}
     {%- endform -%}
 
     <!-- Description -->
@@ -303,7 +308,7 @@
   var currencySymbol = '{{ cart.currency.symbol }}';
 
   function formatMoney(cents) {
-    return currencySymbol + (cents / 100).toFixed(2);
+    var v = cents / 100; return currencySymbol + (v % 1 === 0 ? v.toFixed(0) : v.toFixed(2));
   }
 
   var addToCartBtn = document.getElementById('add-to-cart-btn');
@@ -312,13 +317,13 @@
     btn.addEventListener('click', function() {
       sizeBtns.forEach(function(b) { b.classList.remove('selected'); });
       btn.classList.add('selected');
-      if (variantInput) variantInput.value = btn.dataset.variantId;
+      if (variantInput) { variantInput.value = btn.dataset.variantId; variantInput.dispatchEvent(new Event("change", { bubbles: true })); }
       if (priceEl) priceEl.textContent = formatMoney(parseInt(btn.dataset.price, 10));
       if (dimensionsEl) dimensionsEl.textContent = sizeDimensions[btn.dataset.size] || btn.dataset.size;
       if (addToCartBtn) {
         var available = btn.dataset.available === 'true';
         addToCartBtn.disabled = !available;
-        addToCartBtn.textContent = available ? 'Add to Cart' : 'Sold Out';
+        addToCartBtn.textContent = available ? 'Add to basket' : 'Sold out';
       }
     });
   });

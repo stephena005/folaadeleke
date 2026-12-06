@@ -10,7 +10,7 @@
   --black: #000;
   --white: #fff;
   --grey-light: #eee;
-  --grey-mid: #999;
+  --grey-mid: #6f6f6f; /* WCAG AA on white (5.02:1); matches folaadeleke.com */
   --grey-bg: #ccc;
   --nav-height: 56px;
   --font: 'Courier New', Courier, monospace;
@@ -143,7 +143,7 @@ body {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(0,0,0,0.6);
   z-index: 200;
 }
 
@@ -154,8 +154,8 @@ body {
 .drawer {
   position: fixed;
   top: 0;
-  left: -260px;
-  width: 240px;
+  left: -280px;
+  width: 260px;
   height: 100%;
   background: var(--white);
   border-right: 1px solid var(--grey-light);
@@ -163,14 +163,16 @@ body {
   transition: left 0.3s ease;
   display: flex;
   flex-direction: column;
-  padding: 80px 32px 40px;
+  padding: 80px 32px 32px;
+  overflow-y: auto;
 }
 
 .drawer.open {
   left: 0;
 }
 
-.drawer a {
+.drawer a,
+.drawer button {
   font-family: var(--font);
   font-size: 12px;
   letter-spacing: var(--spacing);
@@ -178,15 +180,34 @@ body {
   text-decoration: none;
   color: var(--black);
   padding: 14px 0;
+  border: none;
   border-bottom: 1px solid var(--grey-light);
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
 }
 
-.drawer a:last-child {
-  border-bottom: none;
-}
+.drawer-group { border-bottom: 1px solid var(--grey-light); }
+.drawer .drawer-group-toggle { display: flex; align-items: center; justify-content: space-between; border-bottom: none; }
+.drawer-caret { font-size: 9px; transition: transform 0.2s ease; }
+.drawer-group.open .drawer-caret { transform: rotate(180deg); }
+.drawer-submenu { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
+.drawer-group.open .drawer-submenu { max-height: 260px; }
+.drawer .drawer-submenu a { display: block; border-bottom: none; padding: 10px 0 10px 16px; font-size: 11px; color: var(--grey-mid); }
+.drawer .drawer-submenu a:hover { color: var(--black); }
+.drawer .drawer-submenu a:last-child { padding-bottom: 14px; }
+.drawer-foot { margin-top: auto; padding-top: 24px; }
+.drawer-foot-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
+.drawer .drawer-foot a { width: auto; padding: 0; border: 0; font-size: 10px; letter-spacing: .15em; color: var(--grey-mid); }
+.drawer .drawer-foot a:hover { color: var(--black); }
+.drawer-foot p { font-size: 9px; letter-spacing: .08em; color: var(--grey-mid); }
 
-.drawer-close {
+.drawer .drawer-close {
   position: absolute;
+  width: auto;
+  padding: 0;
+  border: none;
   top: 18px;
   right: 18px;
   font-size: 20px;
@@ -201,6 +222,12 @@ body {
   .site-nav {
     padding: 0 14px;
   }
+}
+
+/* Phones: the wordmark keeps the centre; Contact lives in the drawer */
+@media (max-width: 600px) {
+  .nav-contact { display: none; }
+  .nav-brand-text { letter-spacing: 0.15em; }
 }
 
 /* ── MAIN CONTENT OFFSET ── */
@@ -222,9 +249,17 @@ body {
   color: var(--grey-mid);
 }
 
+.footer-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-bottom: 10px;
+}
+
+.footer-links a,
 .footer-instagram {
   display: inline-block;
-  margin-bottom: 10px;
   font-family: var(--font);
   font-size: 10px;
   letter-spacing: 0.15em;
@@ -233,6 +268,7 @@ body {
   text-decoration: none;
 }
 
+.footer-links a:hover,
 .footer-instagram:hover {
   color: var(--black);
 }
@@ -298,4 +334,27 @@ body {
 .btn-secondary:hover {
   background: var(--black);
   color: var(--white);
+}
+
+/* Small black button, as on the folaadeleke.com wall ("Buy") */
+.btn-small {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--black);
+  color: var(--white);
+  border: 1px solid var(--black);
+  padding: 7px 16px;
+  font-family: var(--font);
+  font-size: 9px;
+  letter-spacing: var(--spacing);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+.btn-small:hover { opacity: 0.75; }
+
+.btn-small--outline {
+  background: var(--white);
+  color: var(--black);
 }

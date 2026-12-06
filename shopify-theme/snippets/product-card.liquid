@@ -1,0 +1,67 @@
+{%- comment -%}
+  One product on a grid, in the folaadeleke.com grid-view style: the work
+  shown whole on a hairline mat (never cropped), a tombstone label under
+  it ("Edition of 15 · From £150"), and a small black button.
+  Usage: {% render 'product-card', product: product %}
+{%- endcomment -%}
+{%- liquid
+  assign is_digital = false
+  for tag in product.tags
+    assign t = tag | downcase
+    if t == 'digital'
+      assign is_digital = true
+    endif
+  endfor
+
+  if product.metafields.custom.edition != blank
+    assign edition = product.metafields.custom.edition
+  elsif is_digital
+    assign edition = 'Digital download'
+  elsif product.template_suffix == 'figure'
+    assign edition = 'Figure'
+  elsif product.template_suffix == 'cards'
+    assign edition = 'Playing cards'
+  else
+    assign edition = 'Edition of 15'
+  endif
+
+  if product.price_varies
+    assign price_label = product.price_min | money_without_trailing_zeros | prepend: 'From '
+  else
+    assign price_label = product.price | money_without_trailing_zeros
+  endif
+
+  if product.template_suffix == 'figure' and product.available
+    assign cta = 'Pre-order'
+  elsif product.available
+    assign cta = 'Buy'
+  else
+    assign cta = 'Sold out'
+  endif
+-%}
+<div class="product-card{% unless product.available %} is-sold{% endunless %}">
+  <a href="{{ product.url }}" class="product-card-tile" aria-label="{{ product.title | escape }}, {{ edition | escape }}, {{ price_label | escape }}">
+    {%- if product.tags contains 'new' or product.tags contains 'New' -%}
+      <span class="product-card-flag">New</span>
+    {%- elsif product.available == false -%}
+      <span class="product-card-flag product-card-flag--sold">Sold out</span>
+    {%- endif -%}
+    <span class="product-card-mat">
+      {%- if product.featured_image -%}
+        {%- assign img_alt = product.featured_image.alt | default: product.title -%}
+        {{ product.featured_image | image_url: width: 800 | image_tag:
+          loading: 'lazy',
+          alt: img_alt,
+          sizes: '(min-width: 1025px) 25vw, (min-width: 601px) 33vw, 50vw',
+          widths: '400, 600, 800' }}
+      {%- else -%}
+        <span class="placeholder-label">{{ product.title }}</span>
+      {%- endif -%}
+    </span>
+  </a>
+  <div class="product-card-meta">
+    <a href="{{ product.url }}" class="product-card-name">{{ product.title }}</a>
+    <small>{{ edition }} · {{ price_label }}</small>
+  </div>
+  <a href="{{ product.url }}" class="btn-small{% unless product.available %} btn-small--outline{% endunless %}" tabindex="-1" aria-hidden="true">{{ cta }}</a>
+</div>
