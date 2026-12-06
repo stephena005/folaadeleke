@@ -27,6 +27,7 @@
   var CLOCK_INIT = 'fa_strip_clock';   // the strip's clock has been initialised
   var DISMISSED  = 'fa_prompt_closed'; // actively closed — quiet for this visit
   var CONSENT    = 'fa_consent';       // set by js/consent.js
+  var ART_LAST   = 'fa_popup_art';     // index of the print the card last showed
 
   // The prompts currently run on every navigation, by request: the card on
   // every homepage view, the strip on every other page view. The capping
@@ -45,6 +46,21 @@
   var DIM          = 420;
   var EASE         = 'cubic-bezier(.16, 1, .3, 1)';
   var BEEHIIV      = 'https://subscribe-forms.beehiiv.com/b64503cb-8e19-4aec-9d50-a7a707588ca5';
+
+  // The card shows one print from the Hang, the next one each time it is shown,
+  // so a returning visitor works through the set instead of seeing the same one.
+  // Slugs are /prints ids; images are the Hang's 640px thumbnails. To change the
+  // set, edit this list (every slug needs images/prints/thumbs/<slug>.jpg).
+  var ART = [
+    { slug: 'naija-chairwoman',      title: 'Naija Chairwoman' },
+    { slug: 'city-girls',            title: 'City Girls' },
+    { slug: 'black-excellence',      title: 'Black Excellence' },
+    { slug: 'mother-of-a-nation',    title: 'Mother of a Nation' },
+    { slug: 'saturday-function',     title: 'Saturday Function' },
+    { slug: 'the-crown-she-carries', title: 'The Crown She Carries' },
+    { slug: 'throne',                title: 'Throne' },
+    { slug: 'loud-ancestors',        title: 'Loud Ancestors' }
+  ];
 
   // Campaign landings and transactional pages own their own call to action.
   // /studio is the private archive tool: it loads neither this script nor the
@@ -135,6 +151,23 @@
 
   function markCardSeen() { set(CARD_SEEN, new Date().toISOString()); }
 
+  // The print for this page view: the one after the last shown. Chosen once per
+  // view; the rotation only advances when the card is actually seen, so a visit
+  // that never opens it does not skip a print.
+  var artIndex = null;
+  function art() {
+    if (artIndex === null) {
+      var last = parseInt(get(ART_LAST), 10);
+      artIndex = isNaN(last) ? Math.floor(Math.random() * ART.length) : (last + 1) % ART.length;
+    }
+    return ART[artIndex];
+  }
+  function artSrc(a) { return '/images/prints/thumbs/' + a.slug + '.jpg'; }
+  function markArtSeen() { if (artIndex !== null) set(ART_LAST, String(artIndex)); }
+
+  // Fetch the print while the card waits, so it is there when the card rises.
+  function preloadArt() { var i = new Image(); i.src = artSrc(art()); }
+
   function markStripSeen() { set(STRIP_SEEN, new Date().toISOString()); }
 
   // Closing a prompt is an answer. Prompts run on every navigation, so without
@@ -171,9 +204,18 @@
       '.fa-np-card{position:relative;background:#fff;border:1px solid #eee;',
       'padding:40px 36px 32px;max-width:420px;width:100%;text-align:center;',
       'font-family:' + mono + ';transform:translateY(120px);opacity:0;',
+      'max-height:calc(100vh - 40px);overflow-y:auto;',
       'transition:transform ' + RISE + 'ms ' + EASE + ',opacity ' + RISE + 'ms linear}',
       '.fa-np-overlay.fa-open .fa-np-card{transform:translateY(0);opacity:1}',
 
+      /* The print sits whole on the white card, never cropped: the box holds
+         the space so nothing jumps, the hairline sits on the image itself. */
+      '.fa-np-art{margin:0 0 26px}',
+      '.fa-np-art-box{height:220px;display:flex;align-items:center;justify-content:center}',
+      '.fa-np-art img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;',
+      'border:1px solid #eee}',
+      '.fa-np-art figcaption{font-size:8px;letter-spacing:.3em;text-transform:uppercase;',
+      'color:#6f6f6f;margin-top:10px}',
       '.fa-np-close{position:absolute;top:14px;right:16px;background:none;border:none;',
       'cursor:pointer;font-size:18px;color:#6f6f6f;line-height:1;font-family:' + mono + '}',
       '.fa-np-kicker{font-size:9px;letter-spacing:.35em;text-transform:uppercase;',
@@ -213,7 +255,9 @@
       'color:#000;cursor:pointer;padding:0 0 2px}',
       '.fa-np-strip .fa-np-close{top:50%;right:16px;transform:translateY(-50%);font-size:14px}',
       '@media(max-width:600px){.fa-np-strip{gap:10px;font-size:9px;letter-spacing:.14em;',
-      'padding:11px 40px 11px 14px}.fa-np-card{padding:40px 24px 32px}}',
+      'padding:11px 40px 11px 14px}.fa-np-card{padding:40px 24px 32px}',
+      '.fa-np-art-box{height:160px}.fa-np-art{margin-bottom:20px}}',
+      '@media(max-height:640px){.fa-np-art-box{height:120px}}',
 
       /* Respect the OS setting: fade, do not travel. */
       '@media(prefers-reduced-motion:reduce){',
@@ -229,11 +273,17 @@
 
   // ── markup ──────────────────────────────────────────────────
   function buildCard() {
+    var a = art();
     overlay = document.createElement('div');
     overlay.className = 'fa-np-overlay';
     overlay.innerHTML =
       '<div class="fa-np-card" role="dialog" aria-modal="true" aria-labelledby="fa-np-title">' +
         '<button type="button" class="fa-np-close" aria-label="Close">✕</button>' +
+        '<figure class="fa-np-art">' +
+          '<div class="fa-np-art-box"><img src="' + artSrc(a) + '" alt="' + a.title +
+            ' — fine art print by Fola Adeleke" decoding="async"></div>' +
+          '<figcaption>' + a.title + '</figcaption>' +
+        '</figure>' +
         '<div class="fa-np-body">' +
           '<p class="fa-np-kicker">Fola Adeleke’s Notes — Newsletter</p>' +
           '<h2 id="fa-np-title">25% off your first order</h2>' +
@@ -304,7 +354,8 @@
     reveal(card.parentNode);
     document.body.style.overflow = 'hidden';
     markCardSeen();
-    track('newsletter_prompt_view', { format: 'card' });
+    markArtSeen();
+    track('newsletter_prompt_view', { format: 'card', print: art().slug });
     setTimeout(function () { emailInput.focus(); }, RISE);
   }
 
@@ -416,6 +467,7 @@
     keysBound = true;
     document.addEventListener('keydown', onKeydown);
 
+    if (isHome()) afterCurtain(preloadArt);
     var open  = isHome() ? openOnce : openStrip;
     var delay = isHome() ? HOME_DELAY : STRIP_DELAY;
     function begin() {
