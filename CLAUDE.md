@@ -88,6 +88,7 @@ in nav/footer/brand contexts. Keep primary navigation small: Home, Products
 | `shopify-theme/` | Shopify prints theme |
 | `shopify-theme-figure/` | Shopify objects theme (Mama Comfort figure) |
 | `worker/` | Cloudflare Worker that mints single-use subscriber discount codes for `/claim` |
+| `ar-worker/` | Cloudflare Worker (`fa-print-ar`) that builds the iPhone AR models for `/prints` "In your room" |
 | `newsletter-*.html` | Newsletter issues and email templates |
 | `verify/` | Public certificate verify pages |
 | `press-kit/`, `press/` | EPK and press page |

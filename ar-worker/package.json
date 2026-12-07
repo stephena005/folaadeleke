@@ -1,0 +1,16 @@
+{
+  "name": "fa-print-ar",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Builds wall-anchored USDZ models of prints for AR Quick Look on iPhone and iPad.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node test/usdz.test.mjs",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

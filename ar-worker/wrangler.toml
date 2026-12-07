@@ -1,0 +1,8 @@
+# AR Quick Look models for /prints "In your room" (see README.md).
+name = "fa-print-ar"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+SITE = "https://folaadeleke.com"

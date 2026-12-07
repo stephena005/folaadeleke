@@ -1,0 +1,30 @@
+# Print AR worker (`fa-print-ar`)
+
+Builds the wall-anchored USDZ that AR Quick Look opens when someone on an
+iPhone or iPad taps **Place on your wall** in the `/prints` detail view
+("In your room", `js/room-view.js`).
+
+```
+GET /usdz/<slug>/<A1|A2|A3>[-framed].usdz[?rot=-90|0|90|180]
+GET /health
+```
+
+- **Why a Worker.** Quick Look only shows its Buy banner when the model is a
+  real https URL with the banner in its `#fragment`. A model built in the
+  page has a `blob:` URL, and Quick Look silently drops the banner. The
+  page adds the fragment; this endpoint only builds the model.
+- **Source.** `SITE/images/prints/web/<slug>.jpg`, so a print works once it
+  is pushed. Its size is read from the JPEG; the A-series fit and the frame
+  (20 mm moulding, 40 mm mat) match the *On the wall* elevation.
+- **Cache.** Each model is cached at the edge for a day (path + `rot`).
+- **Orientation.** `rot` (default -90) turns the print so it hangs on the
+  wall in Quick Look. If a future iOS changes that, change the default here.
+
+Android and the desktop 3D preview don't use this: they build a GLB in the
+browser, which `<model-viewer>` loads from a blob URL without trouble.
+
+```bash
+cd ar-worker
+npm test          # no dependencies
+npx wrangler deploy
+```

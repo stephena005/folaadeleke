@@ -8,9 +8,9 @@
  *   - One front texture (sheet, or moulding + mat + sheet) drawn on a canvas.
  *   - A GLB (a shallow box, front face textured) for the 3D preview in
  *     <model-viewer> and for AR on Android (WebXR, ar-placement="wall").
- *   - A USDZ with vertical plane anchoring for AR Quick Look on iPhone/iPad.
- *     model-viewer's own USDZ export drops anchoring for wall placement, so
- *     we write our own.
+ *   - iPhone/iPad: a link to the fa-print-ar Worker (ar-worker/), which
+ *     builds a wall-anchored USDZ for AR Quick Look. It has to be a real
+ *     https URL: Quick Look ignores the Buy banner on a blob: URL.
  *   - Desktop: a QR code that opens the same print, size and frame on a phone.
  *
  * Sizes are millimetres throughout and metres in the models (1 unit = 1 m),
@@ -26,17 +26,14 @@
 
   var MV_SRC = '/js/vendor/model-viewer.min.js';
   var QR_SRC = '/js/vendor/qrcode.js';
+  var USDZ_ENDPOINT = 'https://fa-print-ar.adegasoye.workers.dev/usdz/';
   var MAT = 40, MOULDING = 20;              // mm — same as WALL in prints/index.html
   var DEPTH_FRAMED = 30, DEPTH_BARE = 2;    // mm
   var MAX_TEX = 2048;                       // px, long edge of the front texture
 
-  // AR Quick Look's vertical plane anchor puts +Y out of the wall, so the
-  // print (modelled facing +Z, upright on +Y) is turned -90° about X.
-  // Override with ?ar-rot=<deg> when checking on a device.
-  var WALL_ROT_X = (function () {
-    var v = new URLSearchParams(location.search).get('ar-rot');
-    return v !== null && isFinite(+v) ? +v : -90;
-  })();
+  // ?ar-rot=<-90|0|90|180> passes through to the Worker, for checking the
+  // Quick Look wall orientation on a device (the Worker defaults to -90).
+  var AR_ROT = new URLSearchParams(location.search).get('ar-rot');
 
   var anchorTest = document.createElement('a');
   var QUICK_LOOK = !!(anchorTest.relList && anchorTest.relList.supports && anchorTest.relList.supports('ar')) &&
@@ -183,96 +180,9 @@
     return new Blob([out], { type: 'model/gltf-binary' });
   }
 
-  // ── USDZ ───────────────────────────────────────────────────
-  function n6(x) { return +x.toFixed(6); }
-  function tuple(a) { return '(' + a.map(n6).join(', ') + ')'; }
-  function usdMesh(name, quads, material, withUV) {
-    var P = [], N = [], T = [], counts = [], idx = [];
-    quads.forEach(function (qd, k) {
-      qd.pts.forEach(function (pt, i) { P.push(tuple(pt)); N.push(tuple(qd.n)); if (withUV) T.push(tuple([qd.uv[i][0], 1 - qd.uv[i][1]])); });
-      counts.push(4); idx.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4 + 3);
-    });
-    return '        def Mesh "' + name + '" (\n            prepend apiSchemas = ["MaterialBindingAPI"]\n        )\n        {\n' +
-      '            int[] faceVertexCounts = [' + counts.join(', ') + ']\n' +
-      '            int[] faceVertexIndices = [' + idx.join(', ') + ']\n' +
-      '            point3f[] points = [' + P.join(', ') + ']\n' +
-      '            normal3f[] normals = [' + N.join(', ') + '] (\n                interpolation = "vertex"\n            )\n' +
-      (withUV ? '            texCoord2f[] primvars:st = [' + T.join(', ') + '] (\n                interpolation = "vertex"\n            )\n' : '') +
-      '            uniform token subdivisionScheme = "none"\n' +
-      '            rel material:binding = </Root/Materials/' + material + '>\n        }\n';
-  }
-  function usda(f, title) {
-    var q = boxQuads(f), c = edgeColour(f);
-    return '#usda 1.0\n(\n    customLayerData = {\n        string creator = "folaadeleke.com room-view"\n    }\n' +
-      '    defaultPrim = "Root"\n    metersPerUnit = 1\n    upAxis = "Y"\n)\n\n' +
-      'def Xform "Root" (\n    assetInfo = {\n        string name = "' + title.replace(/["\\]/g, '') + '"\n    }\n    kind = "component"\n)\n{\n' +
-      '    token preliminary:anchoring:type = "plane"\n' +
-      '    token preliminary:planeAnchoring:alignment = "vertical"\n\n' +
-      '    def Xform "Print"\n    {\n' +
-      '        float xformOp:rotateX = ' + WALL_ROT_X + '\n        uniform token[] xformOpOrder = ["xformOp:rotateX"]\n\n' +
-      usdMesh('Front', [q.front], 'Front', true) + '\n' + usdMesh('Edge', q.edges, 'Edge', false) +
-      '    }\n\n    def Scope "Materials"\n    {\n' +
-      '        def Material "Front"\n        {\n' +
-      '            token outputs:surface.connect = </Root/Materials/Front/Surface.outputs:surface>\n\n' +
-      '            def Shader "Surface"\n            {\n                uniform token info:id = "UsdPreviewSurface"\n' +
-      '                color3f inputs:diffuseColor.connect = </Root/Materials/Front/Texture.outputs:rgb>\n' +
-      '                float inputs:metallic = 0\n                float inputs:roughness = 0.9\n                token outputs:surface\n            }\n\n' +
-      '            def Shader "UV"\n            {\n                uniform token info:id = "UsdPrimvarReader_float2"\n' +
-      '                float2 inputs:fallback = (0, 0)\n                string inputs:varname = "st"\n                float2 outputs:result\n            }\n\n' +
-      '            def Shader "Texture"\n            {\n                uniform token info:id = "UsdUVTexture"\n' +
-      '                asset inputs:file = @textures/front.jpg@\n' +
-      '                float2 inputs:st.connect = </Root/Materials/Front/UV.outputs:result>\n' +
-      '                token inputs:sourceColorSpace = "sRGB"\n                token inputs:wrapS = "clamp"\n                token inputs:wrapT = "clamp"\n' +
-      '                float3 outputs:rgb\n            }\n        }\n\n' +
-      '        def Material "Edge"\n        {\n' +
-      '            token outputs:surface.connect = </Root/Materials/Edge/Surface.outputs:surface>\n\n' +
-      '            def Shader "Surface"\n            {\n                uniform token info:id = "UsdPreviewSurface"\n' +
-      '                color3f inputs:diffuseColor = ' + tuple(c) + '\n' +
-      '                float inputs:metallic = 0\n                float inputs:roughness = 0.8\n                token outputs:surface\n            }\n        }\n    }\n}\n';
-  }
-
-  // A USDZ is an uncompressed zip whose first file is the stage and whose
-  // file data all start on 64-byte boundaries.
-  var CRC_TABLE = (function () {
-    var t = new Uint32Array(256);
-    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
-    return t;
-  })();
-  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-  function zipStored(files) {
-    var parts = [], central = [], offset = 0, enc = new TextEncoder();
-    files.forEach(function (file) {
-      var name = enc.encode(file.name), data = file.data, crc = crc32(data);
-      var base = offset + 30 + name.length, extra = 0;
-      if (base % 64) extra = 64 - (base % 64);
-      if (extra && extra < 4) extra += 64;                     // an extra field needs a 4-byte header
-      var h = new Uint8Array(30 + name.length + extra), dv = new DataView(h.buffer);
-      dv.setUint32(0, 0x04034B50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0, true); dv.setUint16(8, 0, true);
-      dv.setUint32(10, 0, true); dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
-      dv.setUint16(26, name.length, true); dv.setUint16(28, extra, true); h.set(name, 30);
-      if (extra) { dv.setUint16(30 + name.length, 0xFA00, true); dv.setUint16(32 + name.length, extra - 4, true); }
-      var cd = new Uint8Array(46 + name.length), cv = new DataView(cd.buffer);
-      cv.setUint32(0, 0x02014B50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
-      cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
-      cv.setUint16(28, name.length, true); cv.setUint32(42, offset, true); cd.set(name, 46);
-      parts.push(h, data); central.push(cd); offset += h.length + data.length;
-    });
-    var cdSize = central.reduce(function (s, c) { return s + c.length; }, 0);
-    var end = new Uint8Array(22), ev = new DataView(end.buffer);
-    ev.setUint32(0, 0x06054B50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
-    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
-    return new Blob(parts.concat(central, [end]), { type: 'model/vnd.usdz+zip' });
-  }
-  function toUSDZ(f, title) {
-    return zipStored([
-      { name: 'model.usda', data: new TextEncoder().encode(usda(f, title)) },
-      { name: 'textures/front.jpg', data: f.jpeg }
-    ]);
-  }
-
   // ── UI ─────────────────────────────────────────────────────
   var root = null, mv = null, cta = null, note = null, qrBox = null, iosAnchor = null;
-  var current = null, glbURL = null, usdzURL = null, token = 0;
+  var current = null, glbURL = null, token = 0;
 
   function mount(container) {
     if (root && root.parentNode === container) return;
@@ -345,8 +255,6 @@
       glbURL = URL.createObjectURL(toGLB(f));
       mv.src = glbURL;
       if (QUICK_LOOK) {
-        if (usdzURL) URL.revokeObjectURL(usdzURL);
-        usdzURL = URL.createObjectURL(toUSDZ(f, spec.title));
         ready(f);
       } else {
         mv.addEventListener('load', function onload() {
@@ -386,15 +294,16 @@
 
   function launch() {
     if (!current) return;
-    if (QUICK_LOOK && usdzURL) {
+    if (QUICK_LOOK) {
       var s = current, hash = ['allowsContentScaling=0'];
+      var href = USDZ_ENDPOINT + encodeURIComponent(s.slug) + '/' + s.size + (s.framed ? '-framed' : '') + '.usdz' +
+                 (AR_ROT !== null ? '?rot=' + encodeURIComponent(AR_ROT) : '');
       if (s.shop && !s.sold) {
         hash.push('checkoutTitle=' + encodeURIComponent(s.title),
                   'checkoutSubtitle=' + encodeURIComponent(s.size + (s.edition ? ' · ' + s.edition : '')),
                   'callToAction=' + encodeURIComponent('Buy' + (s.price ? ' ' + s.price : '')));
       }
-      iosAnchor.setAttribute('href', usdzURL + '#' + hash.join('&'));
-      iosAnchor.setAttribute('download', s.slug + '.usdz');
+      iosAnchor.setAttribute('href', href + '#' + hash.join('&'));
       iosAnchor.click();
       track('ar_launch', arParams('quick-look'));
     } else if (mv && mv.canActivateAR) {
@@ -405,5 +314,5 @@
   function hide() { token++; }
 
   window.FA_ROOM = { show: show, hide: hide, supported: { quickLook: QUICK_LOOK, touch: TOUCH },
-                     _test: { toGLB: toGLB, toUSDZ: toUSDZ, usda: usda, buildFront: buildFront } };
+                     _test: { toGLB: toGLB, buildFront: buildFront } };
 })();
