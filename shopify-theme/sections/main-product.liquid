@@ -101,7 +101,7 @@
             {%- endfor -%}
             <button
               type="button"
-              class="size-btn{% if forloop.first %} selected{% endif %}"
+              class="size-btn{% if variant_for_size.id == current_variant.id %} selected{% endif %}"
               data-variant-id="{{ variant_for_size.id }}"
               data-price="{{ variant_for_size.price }}"
               data-size="{{ value | escape }}"
@@ -125,7 +125,7 @@
       <div class="product-spec-row">
         <span class="spec-label">Dimensions</span>
         <span class="spec-value" id="size-dimensions">
-          {%- case size_option.values.first -%}
+          {%- case current_variant.option1 -%}
             {%- when 'A1' -%}{{ dim_a1 }}
             {%- when 'A2' -%}{{ dim_a2 }}
             {%- when 'A3' -%}{{ dim_a3 }}
@@ -327,6 +327,18 @@
       }
     });
   });
+
+  // ?size=A2 (folaadeleke.com Buy links) or ?variant=<id> opens on that size,
+  // so the button, price, dimensions and the basket variant all agree
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var want = params.get('size'), vid = params.get('variant');
+    if (!want && !vid) return;
+    var match = Array.prototype.filter.call(sizeBtns, function (b) {
+      return (want && b.dataset.size === want) || (vid && b.dataset.variantId === vid);
+    })[0];
+    if (match) match.click();
+  })();
 
   // ── Accordion ──
   var triggers = document.querySelectorAll('.accordion-trigger');

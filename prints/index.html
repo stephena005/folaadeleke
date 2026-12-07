@@ -1123,6 +1123,8 @@
         });
       }
 
+      function sizeURL(shop, s) { return shop + (shop.indexOf('?') < 0 ? '?' : '&') + 'size=' + encodeURIComponent(s); }
+
       // ── Detail ──
       var el = document.getElementById('detail'), idx = 0, lastFocus = null, mode = 'print', size = 'A1', framed = false;
       var q = function (s) { return el.querySelector('[data-' + s + ']'); };
@@ -1142,9 +1144,10 @@
         else if (window.FA_ROOM) FA_ROOM.hide();
         q('selected').innerHTML = '<small>Selected</small>' + sh.label + (price ? ' — ' + price : '');
         // Framing isn't sold: with Framed on, say plainly what Buy gets you
-        var unframed = sized && framed && !p.sold;
-        if (!p.sold) q('acquire').textContent = unframed ? 'Acquire ' + size + ' unframed' + (price ? ' — ' + price : '') : 'Acquire Print';
+        var unframed = sized && framed && !p.sold;   // framing isn't sold: say so under the button
         q('frame-note').hidden = !unframed;
+        // Shopify's product page opens on this size (shopify-theme main-product.liquid reads ?size=)
+        if (!p.sold) q('acquire').href = sizeURL(p.shop, size);
       }
       function render() {
         var p = byslug[order[idx]], r = roomBy[p.room];

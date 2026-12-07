@@ -73,6 +73,7 @@
     '@media (max-width:900px){.ar-view,.ar-side{gap:8px}.ar-qr svg{width:96px;height:96px}}';
   document.head.insertBefore(css, document.head.firstChild);
 
+  function sizeURL(shop, s) { return shop + (shop.indexOf('?') < 0 ? '?' : '&') + 'size=' + encodeURIComponent(s); }
   function track(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
@@ -239,7 +240,7 @@
     iosAnchor.addEventListener('message', function (e) {
       if (e.data === '_apple_ar_quicklook_button_tapped' && current && current.shop) {
         track('ar_buy', { print: current.slug, size: current.size, framed: current.framed });
-        location.href = current.shop;
+        location.href = sizeURL(current.shop, current.size);
       }
     }, false);
     root.appendChild(iosAnchor);
@@ -286,7 +287,7 @@
       mv.setAttribute('alt', spec.title + ' at ' + spec.sheet.label + (spec.framed ? ', framed' : '') + ' — 3D view');
       var buy = mv.querySelector('[data-ar-overlay]');
       buy.hidden = !spec.shop || spec.sold;
-      if (spec.shop) { buy.href = spec.shop; buy.textContent = 'Buy ' + spec.size + (spec.framed ? ' unframed' : '') + (spec.price ? ' — ' + spec.price : ''); }
+      if (spec.shop) { buy.href = sizeURL(spec.shop, spec.size); buy.textContent = 'Buy ' + spec.size + (spec.framed ? ' unframed' : '') + (spec.price ? ' — ' + spec.price : ''); }
       if (glbURL) URL.revokeObjectURL(glbURL);
       glbURL = URL.createObjectURL(toGLB(f));
       mv.src = glbURL;
