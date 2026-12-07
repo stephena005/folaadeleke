@@ -3,6 +3,7 @@ name = "fa-print-ar"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
+routes = [{ pattern = "ar.folaadeleke.com", custom_domain = true }]
 
 [vars]
 SITE = "https://folaadeleke.com"

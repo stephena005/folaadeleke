@@ -16,6 +16,9 @@ GET /health
 - **Source.** `SITE/images/prints/web/<slug>.jpg`, so a print works once it
   is pushed. Its size is read from the JPEG; the A-series fit and the frame
   (20 mm moulding, 40 mm mat) match the *On the wall* elevation.
+- **Domain.** Served at `ar.folaadeleke.com` (a Worker custom domain on the
+  Cloudflare zone), because Quick Look shows the model's host to the buyer.
+  The workers.dev address still answers but the site doesn't use it.
 - **Cache.** Each model is cached at the edge for a day (path + `rot`).
 - **Orientation.** `rot` (default -90) turns the print so it hangs upright
   on the wall in Quick Look (confirmed on an iPhone, December 2026). If a
