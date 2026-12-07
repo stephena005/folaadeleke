@@ -377,6 +377,24 @@ detail view; `/prints?view=grid` opens the grid and combines with the
 deep link (`/prints?view=grid#anniversary`). Switching keeps your
 place in both directions. The wall stays the default.
 
+**In your room (AR).** The detail view's third mode puts the work on the
+visitor's own wall at true size, using the same size chips and Framed toggle
+as *On the wall*. `js/room-view.js` builds the model in the browser from the
+web JPEG (sheet, or 20 mm black moulding + 40 mm white mat, as a shallow
+box), so nothing is pre-generated and `hang-print.mjs` needs nothing extra.
+iPhone/iPad: AR Quick Look opens a vertical-plane-anchored USDZ, scaling
+locked, with a Buy banner to the Shopify product. That USDZ comes from the
+`fa-print-ar` Worker (`ar-worker/`), not the browser: Quick Look ignores
+the banner on a `blob:` URL. Both the banner and the upright wall hang
+(`rot` -90) were confirmed on an iPhone in December 2026. Android:
+`<model-viewer>` WebXR (`ar-placement="wall"`, fixed scale) with a Buy
+button over the camera. Desktop: a 3D preview on the `--floor` grey and a
+QR code to `/prints?room=A2-framed#slug`, which opens this mode on the
+phone. Both libraries are vendored in `js/vendor/` and load only when the
+mode opens. Events: `ar_view`, `ar_launch`, `ar_buy`. If Quick Look shows
+the print lying flat or upside down on a wall, the fix is the default `rot`
+in `ar-worker/src/index.js`; try values on a device with `?ar-rot=-90|90|0`.
+
 **Reference objects are hairline grey (`#8f8f8f`), the print is black.**
 That is the only hierarchy in the elevation; do not add colour or tone.
 
@@ -391,7 +409,10 @@ the shop, not a backdrop.
 **Every card is a product.** Title and "From £150" under each print, the
 New / Sold out flag on it, and a click opens a quick view — size picker
 with prices, a Buy button straight to the Shopify product, "See it on the
-wall" to `/prints#slug`. Cmd/Ctrl-click still opens the print page. The
+wall" to `/prints#slug`. *In your room* swaps the black image pane for the
+same 3D view as the prints page (§10, `js/room-view.js`) at the size picked,
+unframed: Place on your wall on phones, a QR code on desktop. Not offered
+on sold-out works or product cards. Cmd/Ctrl-click still opens the print page. The
 dock along the foot is the till: the print under the cursor with its
 price, the 15% offer (opens the newsletter card), Shop all prints, the
 trust line, and a pause button (motion over five seconds must be

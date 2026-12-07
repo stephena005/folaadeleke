@@ -1,0 +1,281 @@
+// fa-print-ar — wall-anchored USDZ models for AR Quick Look (iPhone, iPad).
+//
+//   GET /usdz/<slug>/<A1|A2|A3>[-framed].usdz[?rot=-90|0|90|180]
+//   GET /health
+//
+// Why a Worker: AR Quick Look only reads its Buy banner (the #checkoutTitle=…
+// fragment) from a real https URL, not from a blob: URL built in the page,
+// and folaadeleke.com is static. The page (js/room-view.js) links here and
+// adds the banner fragment itself; this endpoint only builds the model.
+//
+// The model is built from the print's web JPEG on the live site, so a print
+// hung with scripts/hang-print.mjs works once it is pushed. Sizes match the
+// On the wall elevation in prints/index.html: A-series sheets, the image
+// fitted inside, and for framed a 20 mm black moulding round a 40 mm mat.
+// Geometry is layered half a millimetre apart rather than drawn into one
+// texture, because a Worker has no canvas; the JPEG goes in untouched.
+
+const SHEETS = { A1: [594, 841], A2: [420, 594], A3: [297, 420] };
+const MAT = 40, MOULDING = 20, DEPTH_FRAMED = 30, DEPTH_BARE = 2, LAYER = 0.5; // mm
+const ROTATIONS = new Set([-90, 0, 90, 180]);
+const ROUTE = /^\/usdz\/([a-z0-9][a-z0-9-]{0,79})\/(A[123])(-framed)?\.usdz$/;
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    if (url.pathname === '/health') return new Response('ok');
+    if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+    const m = ROUTE.exec(url.pathname);
+    if (!m) return new Response('Not found', { status: 404 });
+    const rot = url.searchParams.has('rot') ? +url.searchParams.get('rot') : -90;
+    if (!ROTATIONS.has(rot)) return new Response('Bad rot', { status: 400 });
+
+    // The fragment never reaches us, so the cache key is just path + rot
+    const key = new Request(url.origin + url.pathname + '?rot=' + rot);
+    const cache = caches.default;
+    const hit = await cache.match(key);
+    if (hit) return hit;
+
+    const [, slug, size, framed] = m;
+    const img = await fetch(`${env.SITE || 'https://folaadeleke.com'}/images/prints/web/${slug}.jpg`, { cf: { cacheTtl: 3600 } });
+    if (!img.ok) return new Response('No such print', { status: 404 });
+    const jpeg = new Uint8Array(await img.arrayBuffer());
+    const dims = jpegSize(jpeg);
+    if (!dims) return new Response('Unreadable image', { status: 502 });
+
+    const usdz = buildUSDZ({ jpeg, aspect: dims.width / dims.height, size, framed: !!framed, rot, title: titleFromSlug(slug) });
+    const res = new Response(usdz, {
+      headers: {
+        'content-type': 'model/vnd.usdz+zip',
+        'cache-control': 'public, max-age=86400',
+        'x-robots-tag': 'noindex',
+      },
+    });
+    ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
+  },
+};
+
+export function titleFromSlug(slug) {
+  return slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+// Width and height from a JPEG's SOF marker
+export function jpegSize(b) {
+  if (b[0] !== 0xff || b[1] !== 0xd8) return null;
+  let i = 2;
+  while (i + 9 < b.length) {
+    if (b[i] !== 0xff) { i++; continue; }
+    const marker = b[i + 1];
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
+    const len = (b[i + 2] << 8) | b[i + 3];
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { height: (b[i + 5] << 8) | b[i + 6], width: (b[i + 7] << 8) | b[i + 8] };
+    }
+    i += 2 + len;
+  }
+  return null;
+}
+
+// Same fit as WALL.sheetFor in prints/index.html
+export function sheetFor(aspect, size) {
+  const s = SHEETS[size] || SHEETS.A1, portrait = aspect < 1;
+  const w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0];
+  let iw, ih;
+  if (aspect < w / h) { ih = h; iw = h * aspect; } else { iw = w; ih = w / aspect; }
+  return { w, h, iw, ih };
+}
+
+// ── Geometry (metres). The print faces +Z, upright on +Y, back on the wall at z = 0.
+function rect(w, h, z, withUV) {
+  const x = w / 2000, y = h / 2000, zz = z / 1000;
+  // counter-clockwise seen from the front; USD UVs have v = 0 at the bottom
+  return {
+    points: [[-x, -y, zz], [x, -y, zz], [x, y, zz], [-x, y, zz]],
+    normals: Array(4).fill([0, 0, 1]),
+    uvs: withUV ? [[0, 0], [1, 0], [1, 1], [0, 1]] : null,
+  };
+}
+function box(w, h, d) {
+  const x = w / 2000, y = h / 2000, z = d / 1000;
+  const q = (pts, n) => ({ points: pts, normals: Array(4).fill(n), uvs: null });
+  return [
+    q([[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]], [0, 0, 1]),
+    q([[-x, y, 0], [-x, y, z], [x, y, z], [x, y, 0]], [0, 1, 0]),
+    q([[-x, -y, 0], [x, -y, 0], [x, -y, z], [-x, -y, z]], [0, -1, 0]),
+    q([[x, -y, 0], [x, y, 0], [x, y, z], [x, -y, z]], [1, 0, 0]),
+    q([[-x, -y, 0], [-x, -y, z], [-x, y, z], [-x, y, 0]], [-1, 0, 0]),
+    q([[-x, -y, 0], [-x, y, 0], [x, y, 0], [x, -y, 0]], [0, 0, -1]),
+  ];
+}
+
+const f6 = (n) => +n.toFixed(6);
+const tup = (a) => '(' + a.map(f6).join(', ') + ')';
+function mesh(name, quads, material) {
+  const P = [], N = [], T = [], counts = [], idx = [];
+  quads.forEach((q, k) => {
+    q.points.forEach((p, i) => { P.push(tup(p)); N.push(tup(q.normals[i])); if (q.uvs) T.push(tup(q.uvs[i])); });
+    counts.push(4); idx.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4 + 3);
+  });
+  return `        def Mesh "${name}" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            int[] faceVertexCounts = [${counts.join(', ')}]
+            int[] faceVertexIndices = [${idx.join(', ')}]
+            point3f[] points = [${P.join(', ')}]
+            normal3f[] normals = [${N.join(', ')}] (
+                interpolation = "vertex"
+            )
+${T.length ? `            texCoord2f[] primvars:st = [${T.join(', ')}] (
+                interpolation = "vertex"
+            )
+` : ''}            uniform token subdivisionScheme = "none"
+            rel material:binding = </Root/Materials/${material}>
+        }
+`;
+}
+function flat(name, rgb, roughness) {
+  return `        def Material "${name}"
+        {
+            token outputs:surface.connect = </Root/Materials/${name}/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = ${tup(rgb)}
+                float inputs:metallic = 0
+                float inputs:roughness = ${roughness}
+                token outputs:surface
+            }
+        }
+`;
+}
+
+export function buildUSDA({ aspect, size, framed, rot, title }) {
+  const sh = sheetFor(aspect, size);
+  const white = [0.92, 0.92, 0.92], black = [0.012, 0.012, 0.012];
+  let parts = '', depth;
+  if (framed) {
+    const W = sh.w + 2 * (MAT + MOULDING), H = sh.h + 2 * (MAT + MOULDING);
+    depth = DEPTH_FRAMED;
+    parts += mesh('Moulding', box(W, H, depth), 'Black');
+    parts += mesh('Mat', [rect(sh.w + 2 * MAT, sh.h + 2 * MAT, depth + LAYER)], 'White');
+    parts += mesh('Sheet', [rect(sh.w, sh.h, depth + 2 * LAYER)], 'White');
+    depth += 2 * LAYER;
+  } else {
+    depth = DEPTH_BARE;
+    parts += mesh('Sheet', box(sh.w, sh.h, depth), 'White');
+  }
+  parts += mesh('Image', [rect(sh.iw, sh.ih, depth + LAYER, true)], 'Image');
+
+  return `#usda 1.0
+(
+    customLayerData = {
+        string creator = "folaadeleke.com fa-print-ar"
+    }
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Xform "Root" (
+    assetInfo = {
+        string name = "${title.replace(/["\\]/g, '')}"
+    }
+    kind = "component"
+)
+{
+    token preliminary:anchoring:type = "plane"
+    token preliminary:planeAnchoring:alignment = "vertical"
+
+    def Xform "Print"
+    {
+        float xformOp:rotateX = ${rot}
+        uniform token[] xformOpOrder = ["xformOp:rotateX"]
+
+${parts}    }
+
+    def Scope "Materials"
+    {
+        def Material "Image"
+        {
+            token outputs:surface.connect = </Root/Materials/Image/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Root/Materials/Image/Texture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.9
+                token outputs:surface
+            }
+
+            def Shader "UV"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                float2 inputs:fallback = (0, 0)
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "Texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @textures/print.jpg@
+                float2 inputs:st.connect = </Root/Materials/Image/UV.outputs:result>
+                token inputs:sourceColorSpace = "sRGB"
+                token inputs:wrapS = "clamp"
+                token inputs:wrapT = "clamp"
+                float3 outputs:rgb
+            }
+        }
+
+${flat('White', white, 0.9)}
+${flat('Black', black, 0.6)}    }
+}
+`;
+}
+
+export function buildUSDZ(opts) {
+  return zipStored([
+    { name: 'model.usda', data: new TextEncoder().encode(buildUSDA(opts)) },
+    { name: 'textures/print.jpg', data: opts.jpeg },
+  ]);
+}
+
+// ── An uncompressed zip whose file data start on 64-byte boundaries (USDZ) ──
+const CRC = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+
+export function zipStored(files) {
+  const parts = [], central = [], enc = new TextEncoder();
+  let offset = 0;
+  for (const { name: n, data } of files) {
+    const name = enc.encode(n), crc = crc32(data);
+    let extra = (64 - ((offset + 30 + name.length) % 64)) % 64;
+    if (extra && extra < 4) extra += 64; // an extra field needs its 4-byte header
+    const h = new Uint8Array(30 + name.length + extra), dv = new DataView(h.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+    dv.setUint16(26, name.length, true); dv.setUint16(28, extra, true); h.set(name, 30);
+    if (extra) { dv.setUint16(30 + name.length, 0xfa00, true); dv.setUint16(32 + name.length, extra - 4, true); }
+    const cd = new Uint8Array(46 + name.length), cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, name.length, true); cv.setUint32(42, offset, true); cd.set(name, 46);
+    parts.push(h, data); central.push(cd); offset += h.length + data.length;
+  }
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+  const out = new Uint8Array(offset + cdSize + 22);
+  let p = 0;
+  for (const a of [...parts, ...central, end]) { out.set(a, p); p += a.length; }
+  return out;
+}

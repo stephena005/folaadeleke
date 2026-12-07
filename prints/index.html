@@ -194,13 +194,18 @@
     .detail-stage { position: relative; display: flex; align-items: center; justify-content: center; padding: 40px 88px 80px; min-height: 0; }
     .detail-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .detail-stage img[hidden] { display: none; }
-    .detail-prev, .detail-next { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; background: var(--white); border: 1px solid var(--black); display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
+    .detail-prev, .detail-next { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; background: var(--white); border: 1px solid var(--black); display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; z-index: 2; }
     .detail-prev { left: 24px; } .detail-next { right: 24px; }
     .detail-prev:hover, .detail-next:hover { background: var(--black); color: var(--white); }
     .detail-prev:disabled, .detail-next:disabled { border-color: #8f8f8f; color: #8f8f8f; background: var(--white); cursor: default; }
     .detail-wall { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
     .detail-wall[hidden] { display: none; }
     .detail-wall svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; }
+    /* In your room — 3D preview, AR on phones, QR on desktop (js/room-view.js) */
+    .detail-ar { position: absolute; inset: 0 0 64px; z-index: 0; display: grid; grid-template-columns: 1fr 220px; gap: 32px; padding: 40px 88px 24px; }
+    .detail-ar[hidden] { display: none; }
+    .detail-ar .ar-view { display: contents; }          /* model and side panel sit in .detail-ar's grid */
+    .detail-ar .ar-side { align-self: center; }
     .detail-modes { position: absolute; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 12px; }
     .detail-group { display: flex; }
     .detail-group .chip + .chip { border-left: 0; }
@@ -320,6 +325,7 @@
       .detail-stage { height: 62vh; padding: 20px 56px 100px; }
       .detail-prev { left: 8px; } .detail-next { right: 8px; }
       .detail-modes { flex-wrap: wrap; gap: 8px; padding: 0 12px; }
+      .detail-ar { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 12px; padding: 12px 12px 0; inset: 0 0 92px; }
       .detail-info { border-left: 0; border-top: 1px solid var(--divider); padding: 28px 24px 40px; }
       #music-node { right: 16px; }
       .plan .view-switch [data-view="wall"] { display: none; }   /* room for ← → beside it; the grid bar carries both */
@@ -893,9 +899,10 @@
         <button class="detail-prev" data-prev aria-label="Previous print">&#8592;</button>
         <img data-img alt="" />
         <div class="detail-wall" data-wall hidden></div>
+        <div class="detail-ar" data-ar hidden></div>
         <button class="detail-next" data-next aria-label="Next print">&#8594;</button>
         <div class="detail-modes">
-          <div class="detail-group"><button class="chip" data-mode="print" aria-pressed="true">Print</button><button class="chip" data-mode="wall" aria-pressed="false">On the wall</button></div>
+          <div class="detail-group"><button class="chip" data-mode="print" aria-pressed="true">Print</button><button class="chip" data-mode="wall" aria-pressed="false">On the wall</button><button class="chip" data-mode="room" aria-pressed="false">In your room</button></div>
           <div class="detail-group" data-sizes-group hidden></div>
           <button class="chip" data-framed aria-pressed="false" hidden>Framed</button>
         </div>
@@ -933,6 +940,7 @@
     </iframe>
   </div>
 
+  <script src="/js/room-view.js"></script>
   <script>
     function openDrawer() {
       document.getElementById('drawer').classList.add('open');
@@ -1120,12 +1128,15 @@
         if (ids.indexOf(size) < 0) size = ids[0] || 'A1';
         var g = q('sizes-group');
         g.innerHTML = sizes.map(function (s) { return '<button class="chip" data-size="' + s.id + '" aria-pressed="' + (s.id === size) + '">' + s.id + (s.price ? '<small>' + s.price + '</small>' : '') + '</button>'; }).join('');
-        var onWall = mode === 'wall';
-        g.hidden = !onWall; q('framed').hidden = !onWall; q('framed').setAttribute('aria-pressed', framed);
+        var onWall = mode === 'wall', inRoom = mode === 'room' && !!window.FA_ROOM, sized = onWall || inRoom;
+        g.hidden = !sized; q('framed').hidden = !sized; q('framed').setAttribute('aria-pressed', framed);
         el.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === mode); });
-        q('img').hidden = onWall; q('wall').hidden = !onWall;
+        q('img').hidden = sized; q('wall').hidden = !onWall; q('ar').hidden = !inRoom;
         if (onWall) q('wall').innerHTML = WALL.wallSVG(p, size, { framed: framed, compact: q('wall').clientWidth < 700 });
         var sh = WALL.sheetFor(p, size), price = (sizes.filter(function (s) { return s.id === size; })[0] || {}).price;
+        if (inRoom) FA_ROOM.show(q('ar'), { slug: p.slug, title: p.title, img: p.img, edition: p.edition, shop: p.shop, sold: p.sold,
+                                            sheet: sh, size: size, price: price, framed: framed });
+        else if (window.FA_ROOM) FA_ROOM.hide();
         q('selected').innerHTML = '<small>Selected</small>' + sh.label + (price ? ' — ' + price : '');
       }
       function render() {
@@ -1152,6 +1163,7 @@
       }
       function closeDetail() {
         el.classList.remove('open');
+        if (window.FA_ROOM) FA_ROOM.hide();
         if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
         // In the grid, land on the tile of the work last shown, not the one first clicked
         var back = isGrid ? tiles[order[idx]] : lastFocus;
@@ -1254,6 +1266,12 @@
         var slug = location.hash.replace('#', '');
         if (slug && byslug[slug]) { wall.scrollLeft = byslug[slug].el.offsetLeft + byslug[slug].el.offsetWidth / 2 - wall.clientWidth / 2; update(); }
         if (new URLSearchParams(location.search).get('view') === 'grid') setView(true);
+        var room = new URLSearchParams(location.search).get('room');
+        if (room !== null && slug && byslug[slug]) {
+          var m = /^(A\d)?(-framed)?$/.exec(room) || [];
+          mode = 'room'; if (m[1]) size = m[1]; framed = !!m[2];
+          if (history.replaceState) { var u = new URL(location.href); u.searchParams.delete('room'); history.replaceState(null, '', u); }
+        }
         if (slug && byslug[slug]) openDetail(slug);
       }
       window.addEventListener('resize', function () { if (isGrid) return; if (trueScale) applyScale(); else { sizePlan(); update(); placeBuy(); } });

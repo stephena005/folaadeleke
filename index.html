@@ -24,6 +24,7 @@
   <script defer src="/js/consent.js"></script>
   <script defer src="/js/analytics.js"></script>
   <script defer src="/js/newsletter-popup.js"></script>
+  <script defer src="/js/room-view.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -307,6 +308,11 @@
     }
     .qv-buy:hover { opacity: .8; }
     .qv-sold { font-size: 11px; letter-spacing: .08em; }
+    /* In your room: the image pane becomes the 3D view (js/room-view.js) */
+    .qv-img.room { background: var(--white); border-right: 1px solid var(--grey-light); padding: 56px 32px 32px; align-items: stretch; justify-content: stretch; }
+    .qv-img.room .ar-view { width: 100%; }
+    .qv-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+    .qv-room { font-family: inherit; background: none; border: none; border-radius: 0; padding: 0 0 2px; cursor: pointer; color: var(--black); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; border-bottom: 1px solid currentColor; }
     .qv-wall { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; align-self: flex-start; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
     .qv-offer { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--grey-light); font-size: 10px; letter-spacing: .08em; color: var(--grey-mid); }
     .qv-offer button { background: none; border: none; border-bottom: 1px solid var(--black); padding: 0 0 1px; font-size: inherit; letter-spacing: inherit; color: var(--black); cursor: pointer; }
@@ -319,6 +325,8 @@
     @media (max-width: 760px) {
       .qv { top: auto; left: 0; width: 100%; height: 88svh; grid-template-columns: 1fr; grid-template-rows: 42% 1fr; transform: translateY(100%); }
       .qv-img { padding: 20px; }
+      .qv.in-room { grid-template-rows: 64% 1fr; }
+      .qv-img.room { padding: 12px; border-right: 0; border-bottom: 1px solid var(--grey-light); }
       .qv-info { padding: 22px 18px 24px; gap: 14px; }
       .qv h2 { font-size: 21px; }
     }
@@ -758,6 +766,7 @@
           product: d.product === '1', cta: d.cta || '',
           sold: d.product !== '1' && (d.sold === '1' || !d.shop), isNew: d.new === '1', sizes: sizes,
           img: a.querySelector('img').getAttribute('src'), href: a.getAttribute('href'),
+          aspect: (+a.querySelector('img').getAttribute('width') / +a.querySelector('img').getAttribute('height')) || 1,
           price: a.dataset.sold ? 'Sold out' : ''
         };
       });
@@ -887,17 +896,35 @@
                   return '<button type="button" role="radio" data-size="' + s.id + '" aria-checked="' + (s === pick) + '">' + s.id + '<small>£' + s.price + '</small></button>';
                 }).join('') + '</div>' +
                 '<a class="qv-buy" href="' + p.shop + '"></a>') +
-            '<a class="qv-wall" href="' + p.href + '">See it on the wall &rarr;</a>' +
+            '<div class="qv-links">' +
+              (window.FA_ROOM && !p.product && !p.sold ? '<button class="qv-room" type="button" aria-pressed="false" data-room>In your room</button>' : '') +
+              '<a class="qv-wall" href="' + p.href + '">See it on the wall &rarr;</a>' +
+            '</div>' +
             '<p class="qv-offer">First order? <button type="button" data-offer>Take 15% off with the Notes</button></p>' +
           '</div>';
         var buy = qv.querySelector('a.qv-buy');
         function label() { if (buy) buy.innerHTML = 'Buy ' + pick.id + ' — £' + pick.price + ' &rarr;'; }
         label();
+        // In your room: the image pane shows the print at the picked size,
+        // as a 3D model you can place on your wall (or a QR code on desktop)
+        var pane = qv.querySelector('.qv-img'), roomBtn = qv.querySelector('[data-room]'), inRoom = false, paneHTML = pane.innerHTML;
+        function showRoom() {
+          if (!inRoom) return;
+          FA_ROOM.show(pane, { slug: p.slug, title: p.title, img: '/images/prints/web/' + p.slug + '.jpg', edition: p.edition,
+                               shop: p.shop, sold: p.sold, aspect: p.aspect, size: pick.id, price: pick.price ? '£' + pick.price : '', framed: false });
+        }
+        if (roomBtn) roomBtn.addEventListener('click', function () {
+          inRoom = !inRoom;
+          roomBtn.setAttribute('aria-pressed', inRoom);
+          roomBtn.textContent = inRoom ? 'Back to the print' : 'In your room';
+          pane.classList.toggle('room', inRoom); qv.classList.toggle('in-room', inRoom);
+          if (inRoom) { pane.innerHTML = ''; showRoom(); } else { FA_ROOM.hide(); pane.innerHTML = paneHTML; }
+        });
         [].forEach.call(qv.querySelectorAll('[data-size]'), function (b) {
           b.addEventListener('click', function () {
             pick = p.sizes.filter(function (s) { return s.id === b.dataset.size; })[0];
             [].forEach.call(qv.querySelectorAll('[data-size]'), function (x) { x.setAttribute('aria-checked', x === b); });
-            label();
+            label(); showRoom();
           });
         });
         if (buy) buy.addEventListener('click', function () {
@@ -914,6 +941,8 @@
       }
       function closeQuick() {
         if (!qv.classList.contains('open')) return;
+        if (window.FA_ROOM) FA_ROOM.hide();
+        qv.classList.remove('in-room');
         qv.classList.remove('open'); qv.setAttribute('aria-hidden', 'true');
         scrim.classList.remove('open');
         setModal(false);
