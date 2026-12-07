@@ -16,10 +16,14 @@
  * Sizes are millimetres throughout and metres in the models (1 unit = 1 m),
  * so AR shows the true size; scaling is switched off in both viewers.
  *
+ * Used by /prints (detail view) and the home page quick view. Base styles
+ * are injected here, first in <head>, so each page can lay them out its own way.
+ *
  * Public API (window.FA_ROOM):
- *   show(container, spec)   spec = { slug, title, img, edition, shop, sold,
- *                                    sheet: {w,h,iw,ih,label}, size, price, framed }
+ *   show(container, spec)   spec = { slug, title, img, edition, shop, sold, size,
+ *                                    price, framed, and sheet {w,h,iw,ih,label} or aspect }
  *   hide()
+ *   sheetFor(aspect, size)  the A-series fit, as WALL.sheetFor on /prints
  */
 (function () {
   'use strict';
@@ -39,6 +43,35 @@
   var QUICK_LOOK = !!(anchorTest.relList && anchorTest.relList.supports && anchorTest.relList.supports('ar')) &&
                    !/\bGSA\//.test(navigator.userAgent);
   var TOUCH = window.matchMedia('(pointer: coarse)').matches;
+
+  var SHEETS = { A1: [594, 841], A2: [420, 594], A3: [297, 420] };
+  function sheetFor(aspect, size) {
+    var s = SHEETS[size] || SHEETS.A1, portrait = aspect < 1;
+    var w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0], iw, ih;
+    if (aspect < w / h) { ih = h; iw = h * aspect; } else { iw = w; ih = w / aspect; }
+    return { w: w, h: h, iw: iw, ih: ih, label: size + ' · ' + w + ' × ' + h + ' mm' };
+  }
+
+  // Base styles: monochrome, hairlines, Courier inherited from the page
+  var css = document.createElement('style');
+  css.textContent =
+    '.ar-view{display:flex;flex-direction:column;gap:16px;height:100%;min-height:0}' +
+    '.ar-model{position:relative;flex:1;min-height:0;background:#f4f4f4;border:1px solid #eee;display:flex;align-items:center;justify-content:center}' +
+    '.ar-model model-viewer{width:100%;height:100%;background:#f4f4f4;--poster-color:transparent;--progress-bar-color:#000;--progress-bar-height:1px}' +
+    '.ar-loading{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:#6f6f6f}' +
+    '.ar-side{display:flex;flex-direction:column;gap:16px}' +
+    '.ar-cta{font-family:inherit;background:#000;color:#fff;border:1px solid #000;border-radius:0;padding:13px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:opacity .15s}' +
+    '.ar-cta:hover{opacity:.75}' +
+    '.ar-cta[hidden],.ar-qr[hidden]{display:none}' +
+    '.ar-note{font-size:9px;letter-spacing:.12em;line-height:1.9;color:#6f6f6f}' +
+    '.ar-note:empty{display:none}' +
+    '.ar-qr svg{display:block;width:148px;height:148px;padding:12px;border:1px solid #000;background:#fff;box-sizing:content-box}' +
+    '.ar-qr p{margin-top:14px;font-size:9px;letter-spacing:.08em;line-height:1.8;color:#6f6f6f}' +
+    '.ar-qr b{display:block;font-weight:normal;color:#000;letter-spacing:.25em;text-transform:uppercase;margin-bottom:6px}' +
+    '.ar-overlay-buy{display:none;position:absolute;left:50%;bottom:32px;transform:translateX(-50%);background:#000;color:#fff;padding:13px 22px;font-family:\'Courier New\',Courier,monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;white-space:nowrap}' +
+    'model-viewer[ar-status="session-started"] .ar-overlay-buy:not([hidden]){display:block}' +
+    '@media (max-width:900px){.ar-view,.ar-side{gap:8px}.ar-qr svg{width:96px;height:96px}}';
+  document.head.insertBefore(css, document.head.firstChild);
 
   function track(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
@@ -186,6 +219,8 @@
 
   function mount(container) {
     if (root && root.parentNode === container) return;
+    if (root && root.parentNode) root.parentNode.removeChild(root);
+    mv = null;
     root = document.createElement('div');
     root.className = 'ar-view';
     root.innerHTML =
@@ -234,6 +269,7 @@
   function setNote(t) { note.textContent = t || ''; }
 
   function show(container, spec) {
+    if (!spec.sheet) spec.sheet = sheetFor(spec.aspect || 1, spec.size);
     mount(container);
     var my = ++token;
     current = spec;
@@ -313,6 +349,6 @@
 
   function hide() { token++; }
 
-  window.FA_ROOM = { show: show, hide: hide, supported: { quickLook: QUICK_LOOK, touch: TOUCH },
+  window.FA_ROOM = { show: show, hide: hide, sheetFor: sheetFor, supported: { quickLook: QUICK_LOOK, touch: TOUCH },
                      _test: { toGLB: toGLB, buildFront: buildFront } };
 })();

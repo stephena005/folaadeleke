@@ -409,7 +409,10 @@ the shop, not a backdrop.
 **Every card is a product.** Title and "From £150" under each print, the
 New / Sold out flag on it, and a click opens a quick view — size picker
 with prices, a Buy button straight to the Shopify product, "See it on the
-wall" to `/prints#slug`. Cmd/Ctrl-click still opens the print page. The
+wall" to `/prints#slug`. *In your room* swaps the black image pane for the
+same 3D view as the prints page (§10, `js/room-view.js`) at the size picked,
+unframed: Place on your wall on phones, a QR code on desktop. Not offered
+on sold-out works or product cards. Cmd/Ctrl-click still opens the print page. The
 dock along the foot is the till: the print under the cursor with its
 price, the 15% offer (opens the newsletter card), Shop all prints, the
 trust line, and a pause button (motion over five seconds must be

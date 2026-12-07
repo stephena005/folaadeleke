@@ -204,21 +204,8 @@
     /* In your room — 3D preview, AR on phones, QR on desktop (js/room-view.js) */
     .detail-ar { position: absolute; inset: 0 0 64px; z-index: 0; display: grid; grid-template-columns: 1fr 220px; gap: 32px; padding: 40px 88px 24px; }
     .detail-ar[hidden] { display: none; }
-    .ar-view { display: contents; }
-    .ar-model { position: relative; min-height: 0; background: var(--floor); border: 1px solid var(--divider); display: flex; align-items: center; justify-content: center; }
-    .ar-model model-viewer { width: 100%; height: 100%; background: var(--floor); --poster-color: transparent; --progress-bar-color: var(--black); --progress-bar-height: 1px; }
-    .ar-loading { font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
-    .ar-side { align-self: center; display: flex; flex-direction: column; gap: 16px; }
-    .ar-cta { background: var(--black); color: var(--white); border: 1px solid var(--black); padding: 13px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; transition: opacity .15s; }
-    .ar-cta:hover { opacity: .75; }
-    .ar-cta[hidden], .ar-qr[hidden] { display: none; }
-    .ar-note { font-size: 9px; letter-spacing: .12em; line-height: 1.9; color: var(--muted); }
-    .ar-qr svg { display: block; width: 148px; height: 148px; padding: 12px; border: 1px solid var(--black); background: var(--white); box-sizing: content-box; }
-    .ar-qr p { margin-top: 14px; font-size: 9px; letter-spacing: .08em; line-height: 1.8; color: var(--muted); }
-    .ar-qr b { display: block; font-weight: normal; color: var(--black); letter-spacing: .25em; text-transform: uppercase; margin-bottom: 6px; }
-    /* Buy, over the camera during an Android AR session only */
-    .ar-overlay-buy { display: none; position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); background: var(--black); color: var(--white); padding: 13px 22px; font-family: var(--font); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
-    model-viewer[ar-status="session-started"] .ar-overlay-buy:not([hidden]) { display: block; }
+    .detail-ar .ar-view { display: contents; }          /* model and side panel sit in .detail-ar's grid */
+    .detail-ar .ar-side { align-self: center; }
     .detail-modes { position: absolute; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 12px; }
     .detail-group { display: flex; }
     .detail-group .chip + .chip { border-left: 0; }
@@ -339,8 +326,6 @@
       .detail-prev { left: 8px; } .detail-next { right: 8px; }
       .detail-modes { flex-wrap: wrap; gap: 8px; padding: 0 12px; }
       .detail-ar { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 12px; padding: 12px 12px 0; inset: 0 0 92px; }
-      .ar-side { gap: 8px; }
-      .ar-qr svg { width: 96px; height: 96px; }
       .detail-info { border-left: 0; border-top: 1px solid var(--divider); padding: 28px 24px 40px; }
       #music-node { right: 16px; }
       .plan .view-switch [data-view="wall"] { display: none; }   /* room for ← → beside it; the grid bar carries both */
