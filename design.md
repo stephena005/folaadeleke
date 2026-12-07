@@ -385,7 +385,8 @@ box), so nothing is pre-generated and `hang-print.mjs` needs nothing extra.
 iPhone/iPad: AR Quick Look opens a vertical-plane-anchored USDZ, scaling
 locked, with a Buy banner to the Shopify product. That USDZ comes from the
 `fa-print-ar` Worker (`ar-worker/`), not the browser: Quick Look ignores
-the banner on a `blob:` URL (tested on an iPhone, December 2026). Android:
+the banner on a `blob:` URL. Both the banner and the upright wall hang
+(`rot` -90) were confirmed on an iPhone in December 2026. Android:
 `<model-viewer>` WebXR (`ar-placement="wall"`, fixed scale) with a Buy
 button over the camera. Desktop: a 3D preview on the `--floor` grey and a
 QR code to `/prints?room=A2-framed#slug`, which opens this mode on the
