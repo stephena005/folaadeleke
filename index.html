@@ -903,7 +903,8 @@
             '<p class="qv-offer">First order? <button type="button" data-offer>Take 15% off with the Notes</button></p>' +
           '</div>';
         var buy = qv.querySelector('a.qv-buy');
-        function label() { if (buy) buy.innerHTML = 'Buy ' + pick.id + ' — £' + pick.price + ' &rarr;'; }
+        // Buy opens the Shopify product on the picked size (the theme reads ?size=)
+        function label() { if (buy) { buy.innerHTML = 'Buy ' + pick.id + ' — £' + pick.price + ' &rarr;'; buy.href = p.shop + (p.shop.indexOf('?') < 0 ? '?' : '&') + 'size=' + pick.id; } }
         label();
         // In your room: the image pane shows the print at the picked size,
         // as a 3D model you can place on your wall (or a QR code on desktop)

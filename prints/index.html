@@ -220,6 +220,8 @@
     .detail-acquire { display: block; width: 100%; background: var(--black); color: var(--white); border: 1px solid var(--black); padding: 13px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; text-align: center; text-decoration: none; transition: opacity .15s; }
     .detail-acquire:hover { opacity: .75; }
     .detail-acquire.sold { background: var(--muted); border-color: var(--muted); pointer-events: none; }
+    .detail-frame-note { margin-top: 10px; font-size: 9px; letter-spacing: .12em; line-height: 1.8; color: var(--muted); }
+    .detail-frame-note[hidden] { display: none; }
     .detail-trust { margin-top: 14px; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); line-height: 1.9; }
     .detail-room { margin-top: auto; padding-top: 28px; font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
     .detail-room b { font-weight: normal; color: var(--black); }
@@ -915,6 +917,7 @@
         <div class="detail-sizes" data-sizes></div>
         <div class="detail-selected" data-selected></div>
         <a class="detail-acquire" data-acquire target="_blank" rel="noopener">Acquire Print</a>
+        <p class="detail-frame-note" data-frame-note hidden>Prints ship unframed. Framed shows how it could hang.</p>
         <p class="detail-trust">Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered · Digital certificate of authenticity included · Mixed media &amp; AI-assisted digital artwork</p>
         <div class="detail-room" data-room></div>
         <button class="detail-pair" data-pair></button>
@@ -1120,6 +1123,8 @@
         });
       }
 
+      function sizeURL(shop, s) { return shop + (shop.indexOf('?') < 0 ? '?' : '&') + 'size=' + encodeURIComponent(s); }
+
       // ── Detail ──
       var el = document.getElementById('detail'), idx = 0, lastFocus = null, mode = 'print', size = 'A1', framed = false;
       var q = function (s) { return el.querySelector('[data-' + s + ']'); };
@@ -1138,6 +1143,11 @@
                                             sheet: sh, size: size, price: price, framed: framed });
         else if (window.FA_ROOM) FA_ROOM.hide();
         q('selected').innerHTML = '<small>Selected</small>' + sh.label + (price ? ' — ' + price : '');
+        // Framing isn't sold: with Framed on, say plainly what Buy gets you
+        var unframed = sized && framed && !p.sold;   // framing isn't sold: say so under the button
+        q('frame-note').hidden = !unframed;
+        // Shopify's product page opens on this size (shopify-theme main-product.liquid reads ?size=)
+        if (!p.sold) q('acquire').href = sizeURL(p.shop, size);
       }
       function render() {
         var p = byslug[order[idx]], r = roomBy[p.room];
