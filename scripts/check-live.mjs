@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://folaadeleke.com';
 const SHOP = 'https://shop.folaadeleke.com';
-const WORKER = 'https://fa-subscriber-discount.adegasoye.workers.dev';
+const WORKER = 'https://claim.folaadeleke.com';
 const SWEEP_MAX_AGE_H = 36; // the cron is nightly; 36h allows one late run
 const UA = 'folaadeleke-live-check/1 (+https://github.com/stephena005/folaadeleke)';
 
