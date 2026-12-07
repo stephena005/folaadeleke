@@ -286,7 +286,7 @@
       mv.setAttribute('alt', spec.title + ' at ' + spec.sheet.label + (spec.framed ? ', framed' : '') + ' — 3D view');
       var buy = mv.querySelector('[data-ar-overlay]');
       buy.hidden = !spec.shop || spec.sold;
-      if (spec.shop) { buy.href = spec.shop; buy.textContent = 'Buy ' + spec.size + (spec.price ? ' — ' + spec.price : ''); }
+      if (spec.shop) { buy.href = spec.shop; buy.textContent = 'Buy ' + spec.size + (spec.framed ? ' unframed' : '') + (spec.price ? ' — ' + spec.price : ''); }
       if (glbURL) URL.revokeObjectURL(glbURL);
       glbURL = URL.createObjectURL(toGLB(f));
       mv.src = glbURL;
@@ -336,7 +336,7 @@
                  (AR_ROT !== null ? '?rot=' + encodeURIComponent(AR_ROT) : '');
       if (s.shop && !s.sold) {
         hash.push('checkoutTitle=' + encodeURIComponent(s.title),
-                  'checkoutSubtitle=' + encodeURIComponent(s.size + (s.edition ? ' · ' + s.edition : '')),
+                  'checkoutSubtitle=' + encodeURIComponent(s.size + (s.framed ? ', ships unframed' : '') + (s.edition ? ' · ' + s.edition : '')),
                   'callToAction=' + encodeURIComponent('Buy' + (s.price ? ' ' + s.price : '')));
       }
       iosAnchor.setAttribute('href', href + '#' + hash.join('&'));
