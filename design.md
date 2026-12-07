@@ -377,6 +377,21 @@ detail view; `/prints?view=grid` opens the grid and combines with the
 deep link (`/prints?view=grid#anniversary`). Switching keeps your
 place in both directions. The wall stays the default.
 
+**In your room (AR).** The detail view's third mode puts the work on the
+visitor's own wall at true size, using the same size chips and Framed toggle
+as *On the wall*. `js/room-view.js` builds the model in the browser from the
+web JPEG (sheet, or 20 mm black moulding + 40 mm white mat, as a shallow
+box), so nothing is pre-generated and `hang-print.mjs` needs nothing extra.
+iPhone/iPad: our own USDZ with vertical-plane anchoring opens in AR Quick
+Look, scaling locked, with a Buy banner to the Shopify product. Android:
+`<model-viewer>` WebXR (`ar-placement="wall"`, fixed scale) with a Buy
+button over the camera. Desktop: a 3D preview on the `--floor` grey and a
+QR code to `/prints?room=A2-framed#slug`, which opens this mode on the
+phone. Both libraries are vendored in `js/vendor/` and load only when the
+mode opens. Events: `ar_view`, `ar_launch`, `ar_buy`. If Quick Look shows
+the print lying flat or upside down on a wall, the fix is `WALL_ROT_X` in
+`room-view.js`; try values on a device with `?ar-rot=-90|90|0`.
+
 **Reference objects are hairline grey (`#8f8f8f`), the print is black.**
 That is the only hierarchy in the elevation; do not add colour or tone.
 
