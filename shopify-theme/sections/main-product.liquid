@@ -172,12 +172,27 @@
     {%- form 'product', product, id: 'product-form', novalidate: 'novalidate' -%}
       <input type="hidden" name="id" id="variant-id" value="{{ product.selected_or_first_available_variant.id }}" />
 
+      {%- if is_digital and product.available -%}
+        <!-- Consent to immediate supply (Consumer Contracts Regulations 2013, reg. 37).
+             The checkbox is only submitted when ticked, so the order records the consent as a line item property. -->
+        <label class="download-consent" for="download-consent">
+          <input
+            type="checkbox"
+            id="download-consent"
+            name="properties[Download consent]"
+            value="Agreed to immediate download and loss of the 14-day right to cancel once it starts"
+          />
+          <span>I want my download to start straight away. I understand I lose my 14-day right to cancel once it starts. This doesn't affect my rights if the files are faulty. <a href="/policies/refund-policy">Refund policy</a></span>
+        </label>
+      {%- endif -%}
+
       {%- if product.available -%}
         <button
           type="submit"
           class="btn-primary"
           id="add-to-cart-btn"
-          {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}
+          {% if is_digital %}data-needs-consent="true"{% endif %}
+          {% unless product.selected_or_first_available_variant.available and is_digital == false %}disabled{% endunless %}
         >
           {%- if product.selected_or_first_available_variant.available -%}
             Add to basket
@@ -223,9 +238,10 @@
       </button>
       <div class="accordion-body" id="accordion-returns" hidden>
         {%- if is_digital -%}
-          <p>Digital downloads are non-refundable once delivered, as the files can't be returned. If you run into any trouble with your download, contact us within 7 days and we'll sort it out.</p>
+          <p>Because your download starts straight away, you can't cancel once it has started. You agree to this at checkout. If the files are faulty or don't work, contact us and we'll fix them, send them again or refund you.</p>
         {%- else -%}
-          <p>Each print is made to order and part of a limited edition. We take great care with every order. If your print arrives damaged or not as described, please contact us within 7 days of receipt and we will make it right.</p>
+          <p>Changed your mind? Tell us within 14 days of delivery and return the print in its original packaging within 14 days of telling us. We refund the print and standard delivery. Return postage is at your cost, and we may reduce the refund if the print has been framed, trimmed or creased.</p>
+          <p>If your print arrives damaged or not as described, email us with a photo as soon as you can and we'll replace it or refund you in full, including postage. <a href="/policies/refund-policy">Refund policy</a></p>
         {%- endif -%}
       </div>
 
@@ -339,6 +355,28 @@
     })[0];
     if (match) match.click();
   })();
+
+  // ── Download consent (digital products) ──
+  var consentBox = document.getElementById('download-consent');
+  var productForm = document.getElementById('product-form');
+
+  if (consentBox && addToCartBtn) {
+    var variantAvailable = {{ product.selected_or_first_available_variant.available | json }};
+    var syncConsent = function() {
+      addToCartBtn.disabled = !(variantAvailable && consentBox.checked);
+    };
+    consentBox.addEventListener('change', syncConsent);
+    syncConsent();
+
+    if (productForm) {
+      productForm.addEventListener('submit', function(e) {
+        if (!consentBox.checked) {
+          e.preventDefault();
+          consentBox.focus();
+        }
+      });
+    }
+  }
 
   // ── Accordion ──
   var triggers = document.querySelectorAll('.accordion-trigger');
