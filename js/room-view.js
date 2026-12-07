@@ -30,7 +30,7 @@
 
   var MV_SRC = '/js/vendor/model-viewer.min.js';
   var QR_SRC = '/js/vendor/qrcode.js';
-  var USDZ_ENDPOINT = 'https://fa-print-ar.adegasoye.workers.dev/usdz/';
+  var USDZ_ENDPOINT = 'https://ar.folaadeleke.com/usdz/';
   var MAT = 40, MOULDING = 20;              // mm — same as WALL in prints/index.html
   var DEPTH_FRAMED = 30, DEPTH_BARE = 2;    // mm
   var MAX_TEX = 2048;                       // px, long edge of the front texture
