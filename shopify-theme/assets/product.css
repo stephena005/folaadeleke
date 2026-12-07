@@ -178,6 +178,34 @@
   margin: 28px 0;
 }
 
+/* Download consent (digital products) */
+.download-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: var(--black);
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.download-consent input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  accent-color: var(--black);
+  cursor: pointer;
+}
+
+.download-consent a {
+  color: var(--black);
+  text-decoration: underline;
+}
+
 /* Add to cart button */
 #product-form .btn-primary {
   margin-bottom: 32px;
