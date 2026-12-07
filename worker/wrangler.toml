@@ -1,6 +1,9 @@
 name = "fa-subscriber-discount"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
+# claim.folaadeleke.com is the public address; workers.dev stays on for links already sent.
+workers_dev = true
+routes = [{ pattern = "claim.folaadeleke.com", custom_domain = true }]
 
 # 02:15 UTC nightly: sweep expired worker-minted codes.
 # :07 hourly: abandoned checkout offer (must match COMEBACK_CRON in src/comeback.js).
@@ -45,7 +48,7 @@ REMINDER_MIN_HOURS        = "1"      # ...but not with less than this left
 REMINDER_MAX_PER_RUN      = "12"
 REMINDER_FROM             = "Fola Adeleke <hello@send.folaadeleke.com>"
 REMINDER_REPLY_TO         = "hello@folaadeleke.com"
-REMINDER_UNSUBSCRIBE_BASE = "https://fa-subscriber-discount.adegasoye.workers.dev"
+REMINDER_UNSUBSCRIBE_BASE = "https://claim.folaadeleke.com"
 
 # Secrets — set with `wrangler secret put <NAME>`, never in this file:
 #   SHOPIFY_ADMIN_TOKEN      custom app token: write_discounts, read_discounts,

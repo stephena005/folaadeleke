@@ -53,6 +53,10 @@ into `claim/index.html`, and renders `welcome-email.rendered.html` at the repo
 root with a freshly generated `CLAIM_SECRET`. It prints the secret — you need it
 for step 4.
 
+Live, the Worker answers at `https://claim.folaadeleke.com` (a custom domain
+on the Cloudflare zone, declared in `wrangler.toml`); `workers_dev` stays on so
+links already sent to the workers.dev address keep working.
+
 Every flag is optional, so you can run it as the values arrive and it will report
 what is still unset. This matters for `--worker-url`: the `workers.dev` origin
 depends on your account subdomain, so if you do not know it yet, configure the
