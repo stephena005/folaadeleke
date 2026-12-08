@@ -264,7 +264,7 @@ only if the code is still unused.
 POST /claim  ──►  new code  ──►  KV  remind:<expiresAt>:<sha256(email)>  (TTL: expiry + 1h)
 
 cron :37 hourly
-  └─ codes expiring in ≤ REMINDER_LEAD_HOURS (6) and ≥ REMINDER_MIN_HOURS (1)
+  └─ codes expiring in ≤ REMINDER_LEAD_HOURS (12) and ≥ REMINDER_MIN_HOURS (1)
        ├─ opted out via /unsubscribe?        → drop
        ├─ Shopify asyncUsageCount > 0?       → drop (already used)
        ├─ beehiiv status not "active"?       → drop
@@ -301,7 +301,7 @@ openssl rand -hex 32 | npx wrangler secret put UNSUBSCRIBE_SECRET
 
 Then in `wrangler.toml` set `REMINDER_ENABLED = "true"` with
 `REMINDER_ALLOWLIST = "you@example.com"`, deploy, claim a code with that address and
-wait for the :37 run once it has ≤6h left (or temporarily set
+wait for the :37 run once it has ≤12h left (or temporarily set
 `REMINDER_LEAD_HOURS = "24"`). Check `GET /health` → `lastReminder`, then
 empty the allowlist and deploy again. Only codes claimed while enabled are
 queued: codes minted earlier never get a reminder.

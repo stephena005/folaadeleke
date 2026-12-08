@@ -7,7 +7,7 @@
  * so a prefix list returns them soonest-expiring first.
  *
  * Hourly (REMINDER_CRON), for each code that expires within
- * REMINDER_LEAD_HOURS (6) but not within REMINDER_MIN_HOURS (1):
+ * REMINDER_LEAD_HOURS (12) but not within REMINDER_MIN_HOURS (1):
  *   - skip if the code has already been used (Shopify asyncUsageCount)
  *   - skip if the address is not an active beehiiv subscriber
  *     (the claim form takes any typed address; this is what stops the
@@ -26,7 +26,8 @@ import { shopifyGraphQL, sha256Hex } from './shared.js';
 import { buildReminderEmail } from './reminder-email.js';
 import { esc } from './comeback-email.js';
 
-export const REMINDER_CRON = '37 * * * *'; // must match wrangler.toml
+export const REMINDER_CRON = '37 * * * *';
+export const REMINDER_MINUTE = 37; // the :37 firing of HOURLY_CRON in index.js
 const PREFIX = 'remind:';
 const OPTOUT_PREFIX = 'optout:';
 const OPTOUT_TTL = 60 * 60 * 24 * 365 * 3;
@@ -42,7 +43,7 @@ const USAGE_QUERY = `
 export function config(env) {
   return {
     enabled: env.REMINDER_ENABLED === 'true',
-    leadHours: Number(env.REMINDER_LEAD_HOURS || 6),
+    leadHours: Number(env.REMINDER_LEAD_HOURS || 12),
     minHours: Number(env.REMINDER_MIN_HOURS || 1),
     maxPerRun: Number(env.REMINDER_MAX_PER_RUN || 12),
     percent: Number(env.DISCOUNT_PERCENTAGE || 15),

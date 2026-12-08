@@ -6,11 +6,12 @@ workers_dev = true
 routes = [{ pattern = "claim.folaadeleke.com", custom_domain = true }]
 
 # 02:15 UTC nightly: sweep expired worker-minted codes.
-# :07 hourly: abandoned checkout offer (must match COMEBACK_CRON in src/comeback.js).
-# :37 hourly: welcome-code expiry reminder (must match REMINDER_CRON in src/reminder.js).
-# Separate triggers so each run gets its own subrequest budget.
+# :07 hourly: abandoned checkout offer. :37 hourly: welcome-code expiry reminder.
+# One trigger for both (must match HOURLY_CRON in src/index.js): the free plan allows
+# 5 cron triggers per account. Each firing is a separate run with its own subrequest
+# budget; the Worker picks the job from the scheduled minute.
 [triggers]
-crons = ["15 2 * * *", "7 * * * *", "37 * * * *"]
+crons = ["15 2 * * *", "7,37 * * * *"]
 
 [[kv_namespaces]]
 binding = "CLAIMS"
@@ -39,11 +40,11 @@ COMEBACK_REPLY_TO        = "hello@folaadeleke.com"
 PRINTS_COLLECTION_ID     = "gid://shopify/Collection/693260288383"
 SHOP_STOREFRONT          = "https://shop.folaadeleke.com"
 
-# Welcome-code expiry reminder (src/reminder.js). Off until REMINDER_ENABLED = "true".
+# Welcome-code expiry reminder (src/reminder.js). Live: REMINDER_ENABLED = "true".
 # Needs RESEND_API_KEY, BEEHIIV_API_KEY, BEEHIIV_PUBLICATION_ID and UNSUBSCRIBE_SECRET.
-REMINDER_ENABLED          = "false"
+REMINDER_ENABLED          = "true"
 REMINDER_ALLOWLIST        = ""       # comma-separated test addresses; empty = everyone eligible
-REMINDER_LEAD_HOURS       = "6"      # send once the code has this long or less left
+REMINDER_LEAD_HOURS       = "12"     # send once the code has this long or less left
 REMINDER_MIN_HOURS        = "1"      # ...but not with less than this left
 REMINDER_MAX_PER_RUN      = "12"
 REMINDER_FROM             = "Fola Adeleke <hello@send.folaadeleke.com>"

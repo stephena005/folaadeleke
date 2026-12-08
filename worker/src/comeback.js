@@ -24,7 +24,7 @@
 import { shopifyGraphQL, randomCode, sha256Hex } from './shared.js';
 import { buildComebackEmail } from './comeback-email.js';
 
-export const COMEBACK_CRON = '7 * * * *'; // must match wrangler.toml
+export const COMEBACK_CRON = '7 * * * *'; // the :07 firing of HOURLY_CRON in index.js
 const OFFER_MEMORY_TTL = 60 * 60 * 24 * 365;
 
 const CHECKOUTS_QUERY = `

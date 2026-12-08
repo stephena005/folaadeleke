@@ -1,5 +1,5 @@
 // Abandoned checkout offer: stubs KV, Shopify and Resend. `npm test`.
-import worker from '../src/index.js';
+import worker, { HOURLY_CRON } from '../src/index.js';
 import { runComeback, assessCheckout, buildCtaUrl, config, COMEBACK_CRON } from '../src/comeback.js';
 import { formatDeadline } from '../src/comeback-email.js';
 
@@ -155,6 +155,11 @@ await new Promise((r) => setTimeout(r, 50));
 check('hourly cron runs the offer, not the sweep', calls.email.length === 1 && calls.del.length === 0);
 const health = await (await worker.fetch(new Request('https://w/health'), baseEnv, {})).json();
 check('health reports the last run', health.lastComeback?.sent === 1, JSON.stringify(health));
+
+store.clear(); reset(); checkouts = [checkout(31)];
+await worker.scheduled({ cron: HOURLY_CRON, scheduledTime: Date.UTC(2026, 11, 8, 9, 7) }, baseEnv, { waitUntil: (p) => p });
+await new Promise((r) => setTimeout(r, 50));
+check('the :07 firing of the shared trigger runs the offer', calls.email.length === 1 && !(await baseEnv.CLAIMS.get('meta:last-reminder')));
 
 reset();
 await worker.scheduled({ cron: '15 2 * * *' }, baseEnv, { waitUntil: (p) => p });
