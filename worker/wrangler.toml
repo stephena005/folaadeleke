@@ -40,9 +40,9 @@ COMEBACK_REPLY_TO        = "hello@folaadeleke.com"
 PRINTS_COLLECTION_ID     = "gid://shopify/Collection/693260288383"
 SHOP_STOREFRONT          = "https://shop.folaadeleke.com"
 
-# Welcome-code expiry reminder (src/reminder.js). Off until REMINDER_ENABLED = "true".
+# Welcome-code expiry reminder (src/reminder.js). Live: REMINDER_ENABLED = "true".
 # Needs RESEND_API_KEY, BEEHIIV_API_KEY, BEEHIIV_PUBLICATION_ID and UNSUBSCRIBE_SECRET.
-REMINDER_ENABLED          = "false"
+REMINDER_ENABLED          = "true"
 REMINDER_ALLOWLIST        = ""       # comma-separated test addresses; empty = everyone eligible
 REMINDER_LEAD_HOURS       = "12"     # send once the code has this long or less left
 REMINDER_MIN_HOURS        = "1"      # ...but not with less than this left
