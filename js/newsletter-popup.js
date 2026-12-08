@@ -40,6 +40,7 @@
   var HOME_DELAY   = 8000;   // measured from when the loading curtain clears — the
                             // home page is a shop wall; let them look before asking
   var STRIP_DELAY  = 600;
+  var ENTRANCE_EXTRA = 12000; // home, after the Entrance: 8s + 12s = 20s before the card
   var CURTAIN_MAX  = 6000;   // safety net if the curtain never lifts
   var STRIP_LIFE   = 12000;  // then it retracts on its own
   var RISE         = 900;
@@ -479,7 +480,8 @@
     var delay = isHome() ? HOME_DELAY : STRIP_DELAY;
     function begin() {
       afterCurtain(function () {
-        setTimeout(open, delay);
+        // After the Entrance, give the wall longer before asking.
+        setTimeout(open, delay + (isHome() && window.faEntrance ? ENTRANCE_EXTRA : 0));
         // Exit intent (desktop): the pointer leaves through the top of the window.
         if (isHome()) document.addEventListener('mouseout', function (e) {
           if (!e.relatedTarget && e.clientY <= 0) openOnce();
