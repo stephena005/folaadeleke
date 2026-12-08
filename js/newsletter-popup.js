@@ -445,8 +445,15 @@
   // ── run ─────────────────────────────────────────────────────
   // Most pages open behind a loading curtain that holds for at least 1.8s and
   // then fades. Opening into that means the pop-up rises over a loading screen,
-  // so wait for the curtain to clear and time the delay from there.
+  // so wait for the curtain to clear and time the delay from there. On the
+  // first home page view of a session the Entrance takes the curtain's place.
   function afterCurtain(fn) {
+    // On the home page the full-screen Entrance can stand in for the curtain:
+    // nothing starts until the visitor has gone in.
+    if (document.documentElement.classList.contains('fa-entrance')) {
+      document.addEventListener('fa:entered', function () { afterCurtain(fn); }, { once: true });
+      return;
+    }
     var loader = document.getElementById('page-loader');
     if (!loader || loader.classList.contains('hidden')) { fn(); return; }
 
