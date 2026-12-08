@@ -6,11 +6,12 @@ workers_dev = true
 routes = [{ pattern = "claim.folaadeleke.com", custom_domain = true }]
 
 # 02:15 UTC nightly: sweep expired worker-minted codes.
-# :07 hourly: abandoned checkout offer (must match COMEBACK_CRON in src/comeback.js).
-# :37 hourly: welcome-code expiry reminder (must match REMINDER_CRON in src/reminder.js).
-# Separate triggers so each run gets its own subrequest budget.
+# :07 hourly: abandoned checkout offer. :37 hourly: welcome-code expiry reminder.
+# One trigger for both (must match HOURLY_CRON in src/index.js): the free plan allows
+# 5 cron triggers per account. Each firing is a separate run with its own subrequest
+# budget; the Worker picks the job from the scheduled minute.
 [triggers]
-crons = ["15 2 * * *", "7 * * * *", "37 * * * *"]
+crons = ["15 2 * * *", "7,37 * * * *"]
 
 [[kv_namespaces]]
 binding = "CLAIMS"

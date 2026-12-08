@@ -26,7 +26,8 @@ import { shopifyGraphQL, sha256Hex } from './shared.js';
 import { buildReminderEmail } from './reminder-email.js';
 import { esc } from './comeback-email.js';
 
-export const REMINDER_CRON = '37 * * * *'; // must match wrangler.toml
+export const REMINDER_CRON = '37 * * * *';
+export const REMINDER_MINUTE = 37; // the :37 firing of HOURLY_CRON in index.js
 const PREFIX = 'remind:';
 const OPTOUT_PREFIX = 'optout:';
 const OPTOUT_TTL = 60 * 60 * 24 * 365 * 3;

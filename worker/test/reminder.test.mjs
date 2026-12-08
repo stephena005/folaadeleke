@@ -1,5 +1,5 @@
 // Welcome-code expiry reminder: stubs KV, Shopify, beehiiv and Resend. `npm test`.
-import worker from '../src/index.js';
+import worker, { HOURLY_CRON } from '../src/index.js';
 import { runReminders, queueReminder, unsubscribeToken, REMINDER_CRON } from '../src/reminder.js';
 import { buildReminderEmail } from '../src/reminder-email.js';
 
@@ -138,6 +138,11 @@ s = await runReminders(env, NOW);
 check('local opt-out wins even if beehiiv still says active', calls.email.length === 0 && s.skipped.opted_out === 1);
 
 // ── cron routing + health ────────────────────────────────────────
+// The live trigger is one "7,37 * * * *" cron, routed by scheduled minute.
+store.clear();
+await worker.scheduled({ cron: HOURLY_CRON, scheduledTime: Date.UTC(2026, 11, 8, 9, 37) }, env, { waitUntil: (p) => p });
+await new Promise((r) => setTimeout(r, 0));
+check('the :37 firing of the shared trigger runs the reminder', !!(await env.CLAIMS.get('meta:last-reminder')));
 store.clear();
 await worker.scheduled({ cron: REMINDER_CRON }, env, { waitUntil: (p) => p });
 await new Promise((r) => setTimeout(r, 0));

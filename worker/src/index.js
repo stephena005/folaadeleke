@@ -22,7 +22,9 @@
 
 import { shopifyGraphQL, randomCode, sha256Hex } from './shared.js';
 import { runComeback, COMEBACK_CRON } from './comeback.js';
-import { queueReminder, runReminders, handleUnsubscribe, REMINDER_CRON } from './reminder.js';
+import { queueReminder, runReminders, handleUnsubscribe, REMINDER_CRON, REMINDER_MINUTE } from './reminder.js';
+
+export const HOURLY_CRON = '7,37 * * * *'; // must match wrangler.toml
 
 const RATE_LIMIT_MAX = 8;          // claim attempts...
 const RATE_LIMIT_WINDOW = 3600;    // ...per IP per hour
@@ -64,6 +66,13 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
+    // One "7,37 * * * *" trigger (the free plan allows 5 cron triggers per
+    // account): each firing is its own invocation with its own subrequest
+    // budget, routed by the minute it was scheduled for.
+    if (event.cron === HOURLY_CRON) {
+      const minute = new Date(event.scheduledTime).getUTCMinutes();
+      event = { ...event, cron: minute === REMINDER_MINUTE ? REMINDER_CRON : COMEBACK_CRON };
+    }
     if (event.cron === COMEBACK_CRON) {
       ctx.waitUntil(runComeback(env).then(async (summary) => {
         await env.CLAIMS.put('meta:last-comeback', JSON.stringify({ at: new Date().toISOString(), ...summary }));
