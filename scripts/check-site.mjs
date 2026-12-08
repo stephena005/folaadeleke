@@ -281,7 +281,7 @@ if (trackedSet.has('index.html') && trackedSet.has('prints/index.html')) {
     }
   }
   const entrance = currentEntrance(home);
-  if (entrance && entrance !== renderEntrance(contents('prints/index.html'))) {
+  if (entrance && entrance !== renderEntrance(contents('prints/index.html'), (p) => trackedSet.has(p))) {
     fail('index.html', 'the Entrance list does not match the landscape prints on prints/index.html — run: node scripts/build-home-wall.mjs', lineOf(home, home.indexOf('/* ENTRANCE:START')));
   }
 }

@@ -476,6 +476,14 @@ closes.
   `scripts/build-home-wall.mjs`, so hanging a landscape print adds it
   to the run (and shifts the schedule). `?entrance=YYYY-MM-DD` previews
   a date.
+- *Image size:* full-bleed needs more than the 1400px web JPEG on retina
+  desktops and on every phone (a portrait screen shows the print's full
+  height, so its width runs to ~3,500 device pixels). Where a master
+  allows, export `images/prints/large/<slug>.jpg` with
+  `scripts/export-print-web.py <master> <out> 2400 80` and rerun
+  `scripts/build-home-wall.mjs`; the page then picks it when the screen
+  needs more than ~1,500px. Never upscale: a print with no bigger master
+  stays on its web file.
 - *It is the curtain:* while it shows, the propeller page loader is
   skipped, the wall waits for the click to start, and the newsletter
   card's 8s and exit intent start after it (`fa:entered`). It sits above
