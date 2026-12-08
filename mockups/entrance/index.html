@@ -12,7 +12,9 @@
      propeller, bottom centre. Click it: it spins up, the print fades,
      and the existing home page (loaded underneath the whole time, so
      there is no wait) is revealed.
-     ?print=<slug> swaps the print (any file in /images/prints/web/). */
+     Shown once per browser session (session cookie). The print changes
+     daily at UK midnight, working through the wall in order.
+     ?date=YYYY-MM-DD previews another day; ?print=<slug> forces a print. */
   :root { --mono: 'Courier New', Courier, monospace; --ease: cubic-bezier(.2,.7,.2,1); }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
@@ -33,6 +35,15 @@
     opacity: 0; transform: scale(1.03);
     transition: opacity 1.2s ease, transform 6s var(--ease);
   }
+  /* When the print's shape is far from the screen's, show it whole on
+     black instead of cropping, with room above and below for the chrome. */
+  #entrance.contain .art {
+    top: calc(64px + env(safe-area-inset-top)); bottom: calc(124px + env(safe-area-inset-bottom));
+    left: 24px; width: calc(100% - 48px);
+    height: calc(100% - 188px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    object-fit: contain;
+  }
+  #entrance.contain .label { bottom: calc(26px + env(safe-area-inset-bottom)); }
   #entrance.ready .art { opacity: 1; transform: none; }
   #entrance.leaving .art { transform: scale(1.04); transition: transform .6s ease; }
 
@@ -92,51 +103,104 @@
 <iframe id="home" src="/" title="Fola Adeleke® home page"></iframe>
 
 <div id="entrance" role="dialog" aria-label="Welcome">
-  <img class="art" id="art" src="/images/prints/web/we-give-thanks.jpg" alt="We Give Thanks — fine art print by Fola Adeleke" />
+  <img class="art" id="art" alt="" />
   <p class="brand">Fola Adeleke®</p>
-  <p class="label" id="label">We Give Thanks · Edition of 15</p>
+  <p class="label" id="label"></p>
   <button class="enter" id="enter" type="button" aria-label="Enter the site">
     <span class="prop" aria-hidden="true"></span>
     <span class="word">Enter</span>
   </button>
 </div>
 
-<button class="again" id="again" type="button">Replay entrance</button>
+<button class="again" id="again" type="button">Reset session</button>
 
 <script>
   (function () {
     var entrance = document.getElementById('entrance');
     var art = document.getElementById('art');
+    var label = document.getElementById('label');
     var enter = document.getElementById('enter');
+    var params = new URLSearchParams(location.search);
+    var COOKIE = 'fa_entered';
 
-    // ?print=<slug> swaps the takeover image
-    var slug = new URLSearchParams(location.search).get('print');
-    if (slug && /^[a-z0-9-]+$/.test(slug)) {
-      art.src = '/images/prints/web/' + slug + '.jpg';
-      var title = slug.replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-      art.alt = title + ' — fine art print by Fola Adeleke';
-      document.getElementById('label').textContent = title + ' · Edition of 15';
+    document.getElementById('again').addEventListener('click', function () {
+      document.cookie = COOKIE + '=; path=/; max-age=0';
+      location.reload();
+    });
+
+    // Mockup: ?print=<slug> or ?date=YYYY-MM-DD always show the entrance
+    var forced = params.has('print') || params.has('date');
+    if (!forced && document.cookie.split('; ').indexOf(COOKIE + '=1') !== -1) {
+      skip(); return;
     }
 
-    function ready() { entrance.classList.add('ready'); }
-    if (art.complete && art.naturalWidth) ready(); else { art.onload = ready; art.onerror = ready; }
+    // Today in London, as a whole day number, so the print turns over at
+    // UK midnight for everyone wherever they are.
+    function londonDay() {
+      var iso = params.get('date');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) {
+        iso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+      }
+      var d = iso.split('-').map(Number);
+      return Math.floor(Date.UTC(d[0], d[1] - 1, d[2]) / 864e5);
+    }
+
+    // The wall, in wall order, read from /prints so a newly hung print joins
+    // the rotation with no extra step. (Production: inline this list into
+    // the home page at build time instead of fetching 127 KB.)
+    fetch('/prints/').then(function (r) { return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var list = [].map.call(doc.querySelectorAll('a.hang[data-title]'), function (a) {
+        var img = a.querySelector('img');
+        return img && { slug: a.id, title: a.dataset.title, edition: a.dataset.edition,
+                        aspect: parseFloat(a.dataset.aspect) || 1, src: img.getAttribute('src') };
+      }).filter(Boolean);
+      var pick = params.get('print');
+      var p = list.filter(function (x) { return x.slug === pick; })[0] ||
+              list[((londonDay() % list.length) + list.length) % list.length];
+      show(p);
+    }).catch(function () {
+      show({ title: 'We Give Thanks', edition: 'Edition of 15', aspect: 1.415,
+             src: '/images/prints/web/we-give-thanks.jpg' });
+    });
+
+    var current;
+    function show(p) {
+      current = p;
+      fit();
+      art.alt = p.title + ' — fine art print by Fola Adeleke';
+      label.textContent = p.title + ' · ' + p.edition;
+      art.onload = art.onerror = function () { entrance.classList.add('ready'); };
+      art.src = p.src;
+    }
+
+    // Fill the screen when the print's shape is close enough to lose no more
+    // than ~40% to cropping; otherwise hang it whole on black.
+    function fit() {
+      if (!current) return;
+      var ratio = current.aspect / (innerWidth / innerHeight);
+      entrance.classList.toggle('contain', Math.max(ratio, 1 / ratio) > 1.67);
+    }
+    addEventListener('resize', fit);
+
+    function skip() {
+      entrance.classList.add('gone');
+      document.body.classList.add('entered');
+    }
 
     var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     enter.addEventListener('click', function () {
       if (entrance.classList.contains('leaving')) return;
+      // Session cookie: no expiry, so it goes when the browser closes and
+      // covers every tab until then.
+      document.cookie = COOKIE + '=1; path=/; SameSite=Lax';
       entrance.classList.add('leaving');
       setTimeout(function () {
-        entrance.classList.add('gone');
-        document.body.classList.add('entered');
+        skip();
         document.getElementById('home').focus();
       }, reduced ? 0 : 550);
     });
 
-    document.getElementById('again').addEventListener('click', function () {
-      document.body.classList.remove('entered');
-      entrance.classList.remove('leaving', 'gone');
-      enter.focus();
-    });
   })();
 </script>
 </body>
