@@ -140,7 +140,8 @@ export async function runComeback(env, now = new Date()) {
   let cursor = null;
   for (let page = 0; page < 10 && summary.sent < cfg.maxPerRun; page++) {
     const res = await shopifyGraphQL(env, CHECKOUTS_QUERY, { q, prints: cfg.printsCollection, cursor });
-    if (!res.ok) { summary.failed++; break; }
+    // Recorded in meta:last-comeback (and /health) so a failing run says why.
+    if (!res.ok) { summary.failed++; summary.lastError = 'checkout query: ' + (res.error || 'unknown'); break; }
     const conn = res.data?.data?.abandonedCheckouts;
     if (!conn) break;
 
