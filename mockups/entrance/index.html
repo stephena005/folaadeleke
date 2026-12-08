@@ -13,7 +13,8 @@
      and the existing home page (loaded underneath the whole time, so
      there is no wait) is revealed.
      Shown once per browser session (session cookie). The print changes
-     daily at UK midnight, working through the wall in order.
+     daily at UK midnight, working through the landscape prints in wall
+     order; always full-bleed, so phones get a centre crop.
      ?date=YYYY-MM-DD previews another day; ?print=<slug> forces a print. */
   :root { --mono: 'Courier New', Courier, monospace; --ease: cubic-bezier(.2,.7,.2,1); }
   * { box-sizing: border-box; }
@@ -35,15 +36,6 @@
     opacity: 0; transform: scale(1.03);
     transition: opacity 1.2s ease, transform 6s var(--ease);
   }
-  /* When the print's shape is far from the screen's, show it whole on
-     black instead of cropping, with room above and below for the chrome. */
-  #entrance.contain .art {
-    top: calc(64px + env(safe-area-inset-top)); bottom: calc(124px + env(safe-area-inset-bottom));
-    left: 24px; width: calc(100% - 48px);
-    height: calc(100% - 188px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    object-fit: contain;
-  }
-  #entrance.contain .label { bottom: calc(26px + env(safe-area-inset-bottom)); }
   #entrance.ready .art { opacity: 1; transform: none; }
   #entrance.leaving .art { transform: scale(1.04); transition: transform .6s ease; }
 
@@ -145,7 +137,7 @@
       return Math.floor(Date.UTC(d[0], d[1] - 1, d[2]) / 864e5);
     }
 
-    // The wall, in wall order, read from /prints so a newly hung print joins
+    // The landscape prints on the wall, in wall order, read from /prints so a newly hung print joins
     // the rotation with no extra step. (Production: inline this list into
     // the home page at build time instead of fetching 127 KB.)
     fetch('/prints/').then(function (r) { return r.text(); }).then(function (html) {
@@ -154,7 +146,7 @@
         var img = a.querySelector('img');
         return img && { slug: a.id, title: a.dataset.title, edition: a.dataset.edition,
                         aspect: parseFloat(a.dataset.aspect) || 1, src: img.getAttribute('src') };
-      }).filter(Boolean);
+      }).filter(function (x) { return x && x.aspect >= 1.2; }); // landscape only
       var pick = params.get('print');
       var p = list.filter(function (x) { return x.slug === pick; })[0] ||
               list[((londonDay() % list.length) + list.length) % list.length];
@@ -164,24 +156,12 @@
              src: '/images/prints/web/we-give-thanks.jpg' });
     });
 
-    var current;
     function show(p) {
-      current = p;
-      fit();
       art.alt = p.title + ' — fine art print by Fola Adeleke';
       label.textContent = p.title + ' · ' + p.edition;
       art.onload = art.onerror = function () { entrance.classList.add('ready'); };
       art.src = p.src;
     }
-
-    // Fill the screen when the print's shape is close enough to lose no more
-    // than ~40% to cropping; otherwise hang it whole on black.
-    function fit() {
-      if (!current) return;
-      var ratio = current.aspect / (innerWidth / innerHeight);
-      entrance.classList.toggle('contain', Math.max(ratio, 1 / ratio) > 1.67);
-    }
-    addEventListener('resize', fit);
 
     function skip() {
       entrance.classList.add('gone');
