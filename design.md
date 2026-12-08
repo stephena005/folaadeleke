@@ -447,8 +447,8 @@ its `data-cta` in the dock. Their images are 512×640 crops in
 `images/home/`. To feature another product, add a card there; to retire
 one, delete it.
 
-**The newsletter card** waits 8s after the curtain (or exit intent) on
-the home page, holds while a print is open (`html.fa-hold-popup`), and
+**The newsletter card** waits 8s after the curtain (20s after the
+Entrance), or exit intent, on the home page, holds while a print is open (`html.fa-hold-popup`), and
 can be opened on request via `window.faNewsletter.open()` — see
 `js/newsletter-popup.js`. It leads with one print from the Hang, whole
 (never cropped) on the white card with a hairline and its title beneath,
@@ -460,14 +460,25 @@ the prints page does. The music widget sits above the dock.
 
 **The Entrance** (added December 2026). The first home page view of a
 browser session opens on one landscape print, full-bleed on black, with
-the brand at the top, the title and edition small in a corner, and a
-white propeller with ENTER at the bottom centre. The propeller turns
-slowly while it waits; tapping it spins it up, the print fades (~0.6s) and
-the wall is already moving underneath. It is the only way in: no timer,
-no skip link, Escape does nothing. A session cookie (`fa_entered`,
-listed on /privacy) keeps it from showing again until the browser
-closes.
+the brand at the top, the title and edition (a link) in a corner, and a
+white propeller with ENTER on a solid black tile at the bottom centre.
+The tile is there for contrast: white text sits on white dresses in some
+prints, and black/white inversion is the house answer, not a gradient.
+The propeller turns slowly while it waits; going in spins it up, fades
+the print (~0.6s) and the wall is already moving underneath.
 
+- *Ways in:* tap or click anywhere, scroll or swipe up, or press
+  Enter, Space, Escape or ↓. The propeller is the visible cue, not the
+  only door. Tapping the title goes in and opens that print's quick view
+  (sizes and Buy). `enter_site` records the print and the method.
+- *Who sees it:* once per browser session (session cookie `fa_entered`,
+  listed on /privacy). Never for arrivals from a search engine or with
+  ad / campaign tags (`utm_*`, `gclid`, `fbclid` and the like): they came
+  for the shop, and Google counts a full-screen gate on mobile search
+  arrivals as an intrusive interstitial.
+- *Accessibility:* the dialog itself takes focus (no ring) so screen
+  readers announce it; Tab loops between the title and the propeller;
+  everything behind is `inert` until you are in.
 - *Which print:* landscape prints only (wider than 1.2:1), in wall
   order, a new one every 3 days at UK midnight, the same for everyone.
   Always `object-fit: cover`, so phones get a centre crop; that was
@@ -485,8 +496,10 @@ closes.
   needs more than ~1,500px. Never upscale: a print with no bigger master
   stays on its web file.
 - *It is the curtain:* while it shows, the propeller page loader is
-  skipped, the wall waits for the click to start, and the newsletter
-  card's 8s and exit intent start after it (`fa:entered`). It sits above
+  skipped and the wall waits for the visitor to go in. The "Layered
+  memory" statement is not played after it (one introduction is
+  enough), and the newsletter card waits 20s instead of 8s, timed from
+  going in (`fa:entered`); exit intent also starts then. It sits above
   the cookie banner and music widget, so those appear once you are in.
 - No JavaScript, no entrance: crawlers and no-JS visitors get the wall.
 
