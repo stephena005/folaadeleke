@@ -35,13 +35,14 @@
 //   8. Home wall — the cards on index.html must match the prints on
 //      prints/index.html (scripts/build-home-wall.mjs), so a print added,
 //      re-priced, flagged New or sold out on the wall is never stale on home.
+//      Same for the Entrance list (the landscape prints that rotate full-screen).
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeSitemap } from './update-sitemap.mjs';
-import { currentWall, renderWall } from './build-home-wall.mjs';
+import { currentWall, renderWall, currentEntrance, renderEntrance } from './build-home-wall.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_HOST = 'folaadeleke.com';
@@ -278,6 +279,10 @@ if (trackedSet.has('index.html') && trackedSet.has('prints/index.html')) {
     if (strip(now) !== strip(renderWall(contents('prints/index.html'), null))) {
       fail('index.html', 'the home wall does not match prints/index.html — run: node scripts/build-home-wall.mjs', lineOf(home, home.indexOf('<!-- WALL:START')));
     }
+  }
+  const entrance = currentEntrance(home);
+  if (entrance && entrance !== renderEntrance(contents('prints/index.html'))) {
+    fail('index.html', 'the Entrance list does not match the landscape prints on prints/index.html — run: node scripts/build-home-wall.mjs', lineOf(home, home.indexOf('/* ENTRANCE:START')));
   }
 }
 

@@ -458,6 +458,30 @@ and moves to the next of eight (the `ART` list) each time it is shown.
 gradients. The quick view mounts the print on a white mat on black, as
 the prints page does. The music widget sits above the dock.
 
+**The Entrance** (added December 2026). The first home page view of a
+browser session opens on one landscape print, full-bleed on black, with
+the brand at the top, the title and edition small in a corner, and a
+white propeller with ENTER at the bottom centre. The propeller turns
+slowly while it waits; tapping it spins it up, the print fades (~0.6s) and
+the wall is already moving underneath. It is the only way in: no timer,
+no skip link, Escape does nothing. A session cookie (`fa_entered`,
+listed on /privacy) keeps it from showing again until the browser
+closes.
+
+- *Which print:* landscape prints only (wider than 1.2:1), in wall
+  order, a new one every 3 days at UK midnight, the same for everyone.
+  Always `object-fit: cover`, so phones get a centre crop; that was
+  accepted on purpose. The list sits between `ENTRANCE:START` /
+  `ENTRANCE:END` in the head and is written by
+  `scripts/build-home-wall.mjs`, so hanging a landscape print adds it
+  to the run (and shifts the schedule). `?entrance=YYYY-MM-DD` previews
+  a date.
+- *It is the curtain:* while it shows, the propeller page loader is
+  skipped, the wall waits for the click to start, and the newsletter
+  card's 8s and exit intent start after it (`fa:entered`). It sits above
+  the cookie banner and music widget, so those appear once you are in.
+- No JavaScript, no entrance: crawlers and no-JS visitors get the wall.
+
 ## 12. The Living Room
 
 `/living-room` (October 2026) is a photographed room you shop by looking
