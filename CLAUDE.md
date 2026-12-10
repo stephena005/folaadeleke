@@ -100,7 +100,7 @@ in nav/footer/brand contexts. Keep primary navigation small: Home, Products
   the outcome ("Hang Throne at the Entrance", "Correct print dimensions on
   eight verify pages").
 - Work on a branch and open a PR into `main`; don't push straight to `main`.
-- Print prices: A1 £250 / A2 £200 / A3 £150, Edition of 15, unless told
+- Print prices: A0 £500 / A1 £250 / A2 £200 / A3 £150, Edition of 15, unless told
   otherwise.
 - Every Beehiiv newsletter draft gets a 1200×630 thumbnail made and uploaded
   with it. Buyer-only sends go to the "Buyers" segment.

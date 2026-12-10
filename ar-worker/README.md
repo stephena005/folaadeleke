@@ -5,7 +5,7 @@ iPhone or iPad taps **Place on your wall** in the `/prints` detail view
 ("In your room", `js/room-view.js`).
 
 ```
-GET /usdz/<slug>/<A1|A2|A3>[-framed].usdz[?rot=-90|0|90|180]
+GET /usdz/<slug>/<A0|A1|A2|A3>[-framed].usdz[?rot=-90|0|90|180]
 GET /health
 ```
 

@@ -1,6 +1,6 @@
 // fa-print-ar — wall-anchored USDZ models for AR Quick Look (iPhone, iPad).
 //
-//   GET /usdz/<slug>/<A1|A2|A3>[-framed].usdz[?rot=-90|0|90|180]
+//   GET /usdz/<slug>/<A0|A1|A2|A3>[-framed].usdz[?rot=-90|0|90|180]
 //   GET /health
 //
 // Why a Worker: AR Quick Look only reads its Buy banner (the #checkoutTitle=…
@@ -15,10 +15,10 @@
 // Geometry is layered half a millimetre apart rather than drawn into one
 // texture, because a Worker has no canvas; the JPEG goes in untouched.
 
-const SHEETS = { A1: [594, 841], A2: [420, 594], A3: [297, 420] };
+const SHEETS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420] };
 const MAT = 40, MOULDING = 20, DEPTH_FRAMED = 30, DEPTH_BARE = 2, LAYER = 0.5; // mm
 const ROTATIONS = new Set([-90, 0, 90, 180]);
-const ROUTE = /^\/usdz\/([a-z0-9][a-z0-9-]{0,79})\/(A[123])(-framed)?\.usdz$/;
+const ROUTE = /^\/usdz\/([a-z0-9][a-z0-9-]{0,79})\/(A[0123])(-framed)?\.usdz$/;
 
 export default {
   async fetch(req, env, ctx) {
