@@ -335,7 +335,7 @@ script rewrites it to "Edition of 15 · From £<lowest size>" and hangs a
 black Buy button under it, linking straight to the Shopify product. The
 button is the `.hang`'s next sibling (a link can't nest inside the
 `.hang` link), absolutely placed and re-placed on resize; True scale
-hides it. The static tombstone still carries the A1 price, which is what
+hides it. The static tombstone still carries the largest size's price (A0), which is what
 `scripts/check-shop.mjs` compares, so leave that markup as it is.
 
 **To add a print:** run `scripts/hang-print.mjs` — it exports the web
@@ -360,7 +360,7 @@ the work's aspect; `.up` / `.down` nudge every other frame off the
 centre line so the wall reads as a salon hang, not a strip.
 
 **True scale.** The floor-plan bar toggles every frame to its real
-paper size (A1 594×841, A2 420×594, A3 297×420 mm) against a 2040 mm
+paper size (A0 841×1189, A1 594×841, A2 420×594, A3 297×420 mm) against a 2040 mm
 door drawn in each room, hung on a 1450 mm centre line. The detail
 view's *On the wall* mode draws the same elevation with an 850 mm sofa
 and dimension lines, 1 SVG unit = 1 mm. Square works are fitted inside

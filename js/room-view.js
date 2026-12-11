@@ -44,7 +44,7 @@
                    !/\bGSA\//.test(navigator.userAgent);
   var TOUCH = window.matchMedia('(pointer: coarse)').matches;
 
-  var SHEETS = { A1: [594, 841], A2: [420, 594], A3: [297, 420] };
+  var SHEETS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420] };
   function sheetFor(aspect, size) {
     var s = SHEETS[size] || SHEETS.A1, portrait = aspect < 1;
     var w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0], iw, ih;

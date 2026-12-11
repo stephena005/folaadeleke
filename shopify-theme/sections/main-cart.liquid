@@ -47,12 +47,16 @@
                 {%- unless item.product.has_only_default_variant -%}
                   <span class="cart-item-spec">{{ size_val }}</span>
                 {%- endunless -%}
+              {%- elsif square_handles contains item.product.handle and size_val == 'A0' -%}
+                <span class="cart-item-spec">A0 — 841 × 841 mm</span>
               {%- elsif square_handles contains item.product.handle and size_val == 'A2' -%}
                 <span class="cart-item-spec">A2 — 420 × 420 mm</span>
               {%- elsif square_handles contains item.product.handle and size_val == 'A3' -%}
                 <span class="cart-item-spec">A3 — 297 × 297 mm</span>
               {%- elsif square_handles contains item.product.handle -%}
                 <span class="cart-item-spec">A1 — 594 × 594 mm</span>
+              {%- elsif size_val == 'A0' -%}
+                <span class="cart-item-spec">A0 — 841 × 1189 mm</span>
               {%- elsif size_val == 'A1' -%}
                 <span class="cart-item-spec">A1 — 594 × 841 mm</span>
               {%- elsif size_val == 'A2' -%}
