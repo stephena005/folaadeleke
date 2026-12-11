@@ -23,6 +23,9 @@
  * are injected here, first in <head>, so each page can lay them out its own way.
  *
  * Public API (window.FA_ROOM):
+ *   launch(spec)            iPhone/iPad only: open Quick Look straight away (no 3D
+ *                           step), from a tap. Returns false where it can't, so
+ *                           the caller falls back to show().
  *   show(container, spec)   spec = { slug, title, img, edition, shop, sold, size,
  *                                    price, frame ('' | 'black' | 'white'; framed: true
  *                                    means black), and sheet {w,h,iw,ih,label} or aspect }
@@ -254,6 +257,11 @@
     cta = root.querySelector('[data-ar-cta]'); note = root.querySelector('[data-ar-note]'); qrBox = root.querySelector('[data-ar-qr]');
     disclaimer = root.querySelector('[data-ar-disclaimer]');
     cta.addEventListener('click', launch);
+  }
+
+  // One hidden rel="ar" anchor for the whole page; Quick Look needs an <img> child
+  function anchor() {
+    if (iosAnchor) return iosAnchor;
     iosAnchor = document.createElement('a');
     iosAnchor.setAttribute('rel', 'ar'); iosAnchor.hidden = true; iosAnchor.appendChild(document.createElement('img'));
     // Tapping "Buy" in the Quick Look banner arrives as a message on the anchor
@@ -263,7 +271,8 @@
         location.href = sizeURL(current.shop, current.size);
       }
     }, false);
-    root.appendChild(iosAnchor);
+    document.body.appendChild(iosAnchor);
+    return iosAnchor;
   }
 
   function createViewer() {
@@ -291,11 +300,16 @@
   function roomParam(s) { return s.size + (s.framed ? '-' + s.frame : ''); }
   function setNote(t) { note.textContent = t || ''; }
 
-  function show(container, spec) {
+  function normalise(spec) {
     if (!spec.sheet) spec.sheet = sheetFor(spec.aspect || 1, spec.size);
     if (spec.framed && !spec.frame) spec.frame = 'black';
     if (!FRAMES[spec.frame]) spec.frame = '';
     spec.framed = !!spec.frame;
+    return spec;
+  }
+
+  function show(container, spec) {
+    normalise(spec);
     mount(container);
     var my = ++token;
     current = spec;
@@ -354,27 +368,36 @@
     }).catch(function () { setNote('Open this page on your phone to place it on your wall.'); });
   }
 
-  function launch() {
-    if (!current) return;
-    if (QUICK_LOOK) {
-      var s = current, hash = ['allowsContentScaling=0'];
-      var href = USDZ_ENDPOINT + encodeURIComponent(s.slug) + '/' + roomParam(s) + '.usdz' +
-                 (AR_ROT !== null ? '?rot=' + encodeURIComponent(AR_ROT) : '');
-      if (s.shop && !s.sold) {
-        hash.push('checkoutTitle=' + encodeURIComponent(s.title),
-                  'checkoutSubtitle=' + encodeURIComponent(s.size + (s.framed ? ' print only · frame not included' : '') + (s.edition ? ' · ' + s.edition : '')),
-                  'callToAction=' + encodeURIComponent('Buy' + (s.price ? ' ' + s.price : '')));
-      }
-      iosAnchor.setAttribute('href', href + '#' + hash.join('&'));
-      iosAnchor.click();
-      track('ar_launch', arParams('quick-look'));
-    } else if (mv && mv.canActivateAR) {
-      mv.activateAR();
+  function launch(spec) {
+    if (spec && spec.slug) {               // direct: FA_ROOM.launch(spec) from a tap
+      if (!QUICK_LOOK) return false;
+      token++; current = normalise(spec);
+      quickLook(current, 'quick-look-direct');
+      return true;
     }
+    if (!current) return false;
+    if (QUICK_LOOK) quickLook(current, 'quick-look');
+    else if (mv && mv.canActivateAR) mv.activateAR();
+    return true;
+  }
+
+  function quickLook(s, via) {
+    var hash = ['allowsContentScaling=0'];
+    var href = USDZ_ENDPOINT + encodeURIComponent(s.slug) + '/' + roomParam(s) + '.usdz' +
+               (AR_ROT !== null ? '?rot=' + encodeURIComponent(AR_ROT) : '');
+    if (s.shop && !s.sold) {
+      hash.push('checkoutTitle=' + encodeURIComponent(s.title),
+                'checkoutSubtitle=' + encodeURIComponent(s.size + (s.framed ? ' print only · frame not included' : '') + (s.edition ? ' · ' + s.edition : '')),
+                'callToAction=' + encodeURIComponent('Buy' + (s.price ? ' ' + s.price : '')));
+    }
+    var a = anchor();
+    a.setAttribute('href', href + '#' + hash.join('&'));
+    a.click();
+    track('ar_launch', arParams(via));
   }
 
   function hide() { token++; }
 
-  window.FA_ROOM = { show: show, hide: hide, sheetFor: sheetFor, supported: { quickLook: QUICK_LOOK, touch: TOUCH },
+  window.FA_ROOM = { show: show, hide: hide, launch: launch, frames: ['black', 'white'], notIncluded: NOT_INCLUDED, sheetFor: sheetFor, supported: { quickLook: QUICK_LOOK, touch: TOUCH },
                      _test: { toGLB: toGLB, buildFront: buildFront } };
 })();
