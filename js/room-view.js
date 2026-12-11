@@ -2,10 +2,13 @@
  *
  * Used by the detail view on /prints (the "In your room" mode). Nothing is
  * pre-generated: the model is built here, in the browser, from the print's
- * web JPEG, the sheet size and the Framed toggle, so a print hung with
+ * web JPEG, the sheet size and the frame choice, so a print hung with
  * scripts/hang-print.mjs works the moment it is on the wall.
  *
  *   - One front texture (sheet, or moulding + mat + sheet) drawn on a canvas.
+ *     Two frames: black or white moulding. Prints never ship framed, so
+ *     whenever a frame is shown the panel, the Buy button and the Quick Look
+ *     banner all say the frame is not included.
  *   - A GLB (a shallow box, front face textured) for the 3D preview in
  *     <model-viewer> and for AR on Android (WebXR, ar-placement="wall").
  *   - iPhone/iPad: a link to the fa-print-ar Worker (ar-worker/), which
@@ -21,7 +24,8 @@
  *
  * Public API (window.FA_ROOM):
  *   show(container, spec)   spec = { slug, title, img, edition, shop, sold, size,
- *                                    price, framed, and sheet {w,h,iw,ih,label} or aspect }
+ *                                    price, frame ('' | 'black' | 'white'; framed: true
+ *                                    means black), and sheet {w,h,iw,ih,label} or aspect }
  *   hide()
  *   sheetFor(aspect, size)  the A-series fit, as WALL.sheetFor on /prints
  */
@@ -34,6 +38,12 @@
   var MAT = 40, MOULDING = 20;              // mm — same as WALL in prints/index.html
   var DEPTH_FRAMED = 30, DEPTH_BARE = 2;    // mm
   var MAX_TEX = 2048;                       // px, long edge of the front texture
+  // Moulding on the canvas (sRGB) and on the box edges (linear), per frame
+  var FRAMES = {
+    black: { face: '#111', line: null, edge: [0.012, 0.012, 0.012] },
+    white: { face: '#e4e4e4', line: '#b8b8b8', edge: [0.8, 0.8, 0.8] }
+  };
+  var NOT_INCLUDED = 'Frame not included. Prints ship unframed; the frame is a preview.';
 
   // ?ar-rot=<-90|0|90|180> passes through to the Worker, for checking the
   // Quick Look wall orientation on a device (the Worker defaults to -90).
@@ -65,6 +75,8 @@
     '.ar-cta[hidden],.ar-qr[hidden]{display:none}' +
     '.ar-note{font-size:9px;letter-spacing:.12em;line-height:1.9;color:#6f6f6f}' +
     '.ar-note:empty{display:none}' +
+    '.ar-disclaimer{font-size:9px;letter-spacing:.12em;line-height:1.8;color:#000;border:1px solid #000;padding:8px 10px}' +
+    '.ar-disclaimer[hidden]{display:none}' +
     '.ar-qr svg{display:block;width:148px;height:148px;padding:12px;border:1px solid #000;background:#fff;box-sizing:content-box}' +
     '.ar-qr p{margin-top:14px;font-size:9px;letter-spacing:.08em;line-height:1.8;color:#6f6f6f}' +
     '.ar-qr b{display:block;font-weight:normal;color:#000;letter-spacing:.25em;text-transform:uppercase;margin-bottom:6px}' +
@@ -111,8 +123,14 @@
       var g = c.getContext('2d');
       g.imageSmoothingQuality = 'high';
       if (spec.framed) {
-        g.fillStyle = '#111'; g.fillRect(0, 0, c.width, c.height);
+        var fr = FRAMES[spec.frame];
+        g.fillStyle = fr.face; g.fillRect(0, 0, c.width, c.height);
         g.fillStyle = '#fff'; g.fillRect(MOULDING * k, MOULDING * k, (W - 2 * MOULDING) * k, (H - 2 * MOULDING) * k);
+        if (fr.line) {   // a pale moulding needs its edges drawn to read against the mat
+          g.strokeStyle = fr.line; g.lineWidth = Math.max(1, 2 * k);
+          g.strokeRect(k, k, (W - 2) * k, (H - 2) * k);
+          g.strokeRect(MOULDING * k, MOULDING * k, (W - 2 * MOULDING) * k, (H - 2 * MOULDING) * k);
+        }
         // the mat's bevelled window, a hairline round the sheet
         g.strokeStyle = '#dcdcdc'; g.lineWidth = Math.max(1, 1.5 * k);
         g.strokeRect(pad * k, pad * k, sh.w * k, sh.h * k);
@@ -124,7 +142,7 @@
       return new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.9); })
         .then(function (b) { return b.arrayBuffer(); })
         .then(function (buf) {
-          return { W: W, H: H, D: spec.framed ? DEPTH_FRAMED : DEPTH_BARE, jpeg: new Uint8Array(buf), framed: spec.framed };
+          return { W: W, H: H, D: spec.framed ? DEPTH_FRAMED : DEPTH_BARE, jpeg: new Uint8Array(buf), framed: spec.framed, frame: spec.frame };
         });
     });
   }
@@ -153,7 +171,7 @@
     ];
     return { front: front, edges: edges };
   }
-  function edgeColour(f) { return f.framed ? [0.012, 0.012, 0.012] : [0.92, 0.92, 0.92]; }
+  function edgeColour(f) { return f.framed ? FRAMES[f.frame].edge : [0.92, 0.92, 0.92]; }
 
   // ── GLB ────────────────────────────────────────────────────
   function toGLB(f) {
@@ -215,7 +233,7 @@
   }
 
   // ── UI ─────────────────────────────────────────────────────
-  var root = null, mv = null, cta = null, note = null, qrBox = null, iosAnchor = null;
+  var root = null, mv = null, cta = null, note = null, disclaimer = null, qrBox = null, iosAnchor = null;
   var current = null, glbURL = null, token = 0;
 
   function mount(container) {
@@ -228,18 +246,20 @@
       '<div class="ar-model" data-ar-model><p class="ar-loading">Building the model…</p></div>' +
       '<div class="ar-side">' +
         '<button class="ar-cta" type="button" data-ar-cta hidden>Place on your wall</button>' +
+        '<p class="ar-disclaimer" data-ar-disclaimer hidden>' + NOT_INCLUDED + '</p>' +
         '<p class="ar-note" data-ar-note></p>' +
         '<div class="ar-qr" data-ar-qr hidden></div>' +
       '</div>';
     container.appendChild(root);
     cta = root.querySelector('[data-ar-cta]'); note = root.querySelector('[data-ar-note]'); qrBox = root.querySelector('[data-ar-qr]');
+    disclaimer = root.querySelector('[data-ar-disclaimer]');
     cta.addEventListener('click', launch);
     iosAnchor = document.createElement('a');
     iosAnchor.setAttribute('rel', 'ar'); iosAnchor.hidden = true; iosAnchor.appendChild(document.createElement('img'));
     // Tapping "Buy" in the Quick Look banner arrives as a message on the anchor
     iosAnchor.addEventListener('message', function (e) {
       if (e.data === '_apple_ar_quicklook_button_tapped' && current && current.shop) {
-        track('ar_buy', { print: current.slug, size: current.size, framed: current.framed });
+        track('ar_buy', { print: current.slug, size: current.size, frame: current.frame || 'none' });
         location.href = sizeURL(current.shop, current.size);
       }
     }, false);
@@ -266,28 +286,33 @@
     return el;
   }
 
-  function arParams(via) { return { print: current.slug, size: current.size, framed: current.framed, via: via }; }
+  function arParams(via) { return { print: current.slug, size: current.size, frame: current.frame || 'none', via: via }; }
+  function frameWords(s) { return s.framed ? ', ' + s.frame + ' frame' : ''; }
+  function roomParam(s) { return s.size + (s.framed ? '-' + s.frame : ''); }
   function setNote(t) { note.textContent = t || ''; }
 
   function show(container, spec) {
     if (!spec.sheet) spec.sheet = sheetFor(spec.aspect || 1, spec.size);
+    if (spec.framed && !spec.frame) spec.frame = 'black';
+    if (!FRAMES[spec.frame]) spec.frame = '';
+    spec.framed = !!spec.frame;
     mount(container);
     var my = ++token;
     current = spec;
-    cta.hidden = true; setNote(''); qrBox.hidden = true;
+    cta.hidden = true; setNote(''); qrBox.hidden = true; disclaimer.hidden = !spec.framed;
     var holder = root.querySelector('[data-ar-model]');
     if (!mv) holder.innerHTML = '<p class="ar-loading">Building the model…</p>';
-    track('ar_view', { print: spec.slug, size: spec.size, framed: spec.framed });
+    track('ar_view', { print: spec.slug, size: spec.size, frame: spec.frame || 'none' });
 
     var front = buildFront(spec);
     Promise.all([front, loadModelViewer()]).then(function (r) {
       if (my !== token) return;
       var f = r[0];
       if (!mv) { mv = createViewer(); holder.innerHTML = ''; holder.appendChild(mv); }
-      mv.setAttribute('alt', spec.title + ' at ' + spec.sheet.label + (spec.framed ? ', framed' : '') + ' — 3D view');
+      mv.setAttribute('alt', spec.title + ' at ' + spec.sheet.label + frameWords(spec) + (spec.framed ? ' (frame not included)' : '') + ' — 3D view');
       var buy = mv.querySelector('[data-ar-overlay]');
       buy.hidden = !spec.shop || spec.sold;
-      if (spec.shop) { buy.href = sizeURL(spec.shop, spec.size); buy.textContent = 'Buy ' + spec.size + (spec.framed ? ' unframed' : '') + (spec.price ? ' — ' + spec.price : ''); }
+      if (spec.shop) { buy.href = sizeURL(spec.shop, spec.size); buy.textContent = 'Buy ' + spec.size + (spec.framed ? ' print, unframed' : '') + (spec.price ? ' — ' + spec.price : ''); }
       if (glbURL) URL.revokeObjectURL(glbURL);
       glbURL = URL.createObjectURL(toGLB(f));
       mv.src = glbURL;
@@ -309,7 +334,7 @@
 
   function ready(f) {
     cta.hidden = false;
-    setNote('Actual size · ' + current.size + (current.framed ? ' framed' : '') + ' · ' + Math.round(f.W) + ' × ' + Math.round(f.H) +
+    setNote('Actual size · ' + current.size + (current.framed ? ' in a ' + current.frame + ' frame' : '') + ' · ' + Math.round(f.W) + ' × ' + Math.round(f.H) +
             ' mm. Point your camera at a clear wall, then tap it.');
   }
 
@@ -318,12 +343,12 @@
       setNote('This browser can’t place prints on your wall. Open this page in Safari on iPhone or iPad, or Chrome on Android.');
       return;
     }
-    var s = current, url = location.origin + '/prints?room=' + s.size + (s.framed ? '-framed' : '') + '#' + s.slug;
+    var s = current, url = location.origin + '/prints?room=' + roomParam(s) + '#' + s.slug;
     loadQR().then(function () {
       if (s !== current) return;
       var qr = window.qrcode(0, 'M'); qr.addData(url); qr.make();
       qrBox.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace('<svg ', '<svg role="img" aria-label="QR code that opens this print in your room on a phone" ') +
-        '<p><b>See it on your wall</b>Scan with your phone’s camera. Opens ' + esc(s.title) + ' at ' + s.size + (s.framed ? ', framed' : '') + ', ready to place at actual size.</p>';
+        '<p><b>See it on your wall</b>Scan with your phone’s camera. Opens ' + esc(s.title) + ' at ' + s.size + frameWords(s) + ', ready to place at actual size.</p>';
       qrBox.hidden = false;
       setNote('Drag to turn it. Your phone puts it on your own wall, at actual size.');
     }).catch(function () { setNote('Open this page on your phone to place it on your wall.'); });
@@ -333,11 +358,11 @@
     if (!current) return;
     if (QUICK_LOOK) {
       var s = current, hash = ['allowsContentScaling=0'];
-      var href = USDZ_ENDPOINT + encodeURIComponent(s.slug) + '/' + s.size + (s.framed ? '-framed' : '') + '.usdz' +
+      var href = USDZ_ENDPOINT + encodeURIComponent(s.slug) + '/' + roomParam(s) + '.usdz' +
                  (AR_ROT !== null ? '?rot=' + encodeURIComponent(AR_ROT) : '');
       if (s.shop && !s.sold) {
         hash.push('checkoutTitle=' + encodeURIComponent(s.title),
-                  'checkoutSubtitle=' + encodeURIComponent(s.size + (s.framed ? ', ships unframed' : '') + (s.edition ? ' · ' + s.edition : '')),
+                  'checkoutSubtitle=' + encodeURIComponent(s.size + (s.framed ? ' print only · frame not included' : '') + (s.edition ? ' · ' + s.edition : '')),
                   'callToAction=' + encodeURIComponent('Buy' + (s.price ? ' ' + s.price : '')));
       }
       iosAnchor.setAttribute('href', href + '#' + hash.join('&'));

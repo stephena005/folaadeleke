@@ -1,7 +1,9 @@
 // fa-print-ar — wall-anchored USDZ models for AR Quick Look (iPhone, iPad).
 //
-//   GET /usdz/<slug>/<A0|A1|A2|A3>[-framed].usdz[?rot=-90|0|90|180]
+//   GET /usdz/<slug>/<A0|A1|A2|A3>[-black|-white].usdz[?rot=-90|0|90|180]
 //   GET /health
+//
+// -framed is the old name for -black and still answers (printed QR codes).
 //
 // Why a Worker: AR Quick Look only reads its Buy banner (the #checkoutTitle=…
 // fragment) from a real https URL, not from a blob: URL built in the page,
@@ -11,14 +13,18 @@
 // The model is built from the print's web JPEG on the live site, so a print
 // hung with scripts/hang-print.mjs works once it is pushed. Sizes match the
 // On the wall elevation in prints/index.html: A-series sheets, the image
-// fitted inside, and for framed a 20 mm black moulding round a 40 mm mat.
+// fitted inside, and with a frame a 20 mm black or white moulding, standing
+// a few millimetres proud, round a 40 mm mat. Prints ship unframed; the
+// frame is only a preview, and the page and Buy banner say so.
 // Geometry is layered half a millimetre apart rather than drawn into one
 // texture, because a Worker has no canvas; the JPEG goes in untouched.
 
 const SHEETS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420] };
-const MAT = 40, MOULDING = 20, DEPTH_FRAMED = 30, DEPTH_BARE = 2, LAYER = 0.5; // mm
+const MAT = 40, MOULDING = 20, DEPTH_FRAMED = 30, DEPTH_BARE = 2, LIP = 6, LAYER = 0.5; // mm
 const ROTATIONS = new Set([-90, 0, 90, 180]);
-const ROUTE = /^\/usdz\/([a-z0-9][a-z0-9-]{0,79})\/(A[0123])(-framed)?\.usdz$/;
+const ROUTE = /^\/usdz\/([a-z0-9][a-z0-9-]{0,79})\/(A[0123])(?:-(framed|black|white))?\.usdz$/;
+// Moulding finishes: [linear diffuse rgb, roughness]
+export const FRAMES = { black: [[0.012, 0.012, 0.012], 0.6], white: [[0.8, 0.8, 0.8], 0.7] };
 
 export default {
   async fetch(req, env, ctx) {
@@ -36,14 +42,15 @@ export default {
     const hit = await cache.match(key);
     if (hit) return hit;
 
-    const [, slug, size, framed] = m;
+    const [, slug, size, finish] = m;
+    const frame = finish === 'framed' ? 'black' : finish || '';
     const img = await fetch(`${env.SITE || 'https://folaadeleke.com'}/images/prints/web/${slug}.jpg`, { cf: { cacheTtl: 3600 } });
     if (!img.ok) return new Response('No such print', { status: 404 });
     const jpeg = new Uint8Array(await img.arrayBuffer());
     const dims = jpegSize(jpeg);
     if (!dims) return new Response('Unreadable image', { status: 502 });
 
-    const usdz = buildUSDZ({ jpeg, aspect: dims.width / dims.height, size, framed: !!framed, rot, title: titleFromSlug(slug) });
+    const usdz = buildUSDZ({ jpeg, aspect: dims.width / dims.height, size, frame, rot, title: titleFromSlug(slug) });
     const res = new Response(usdz, {
       headers: {
         'content-type': 'model/vnd.usdz+zip',
@@ -96,16 +103,26 @@ function rect(w, h, z, withUV) {
     uvs: withUV ? [[0, 0], [1, 0], [1, 1], [0, 1]] : null,
   };
 }
-function box(w, h, d) {
-  const x = w / 2000, y = h / 2000, z = d / 1000;
+// A box w × h (mm) centred on (cx, cy), from z0 to z1
+function box(w, h, z1, cx = 0, cy = 0, z0 = 0) {
+  const l = (cx - w / 2) / 1000, r = (cx + w / 2) / 1000, b = (cy - h / 2) / 1000, t = (cy + h / 2) / 1000;
+  const z = z1 / 1000, o = z0 / 1000;
   const q = (pts, n) => ({ points: pts, normals: Array(4).fill(n), uvs: null });
   return [
-    q([[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]], [0, 0, 1]),
-    q([[-x, y, 0], [-x, y, z], [x, y, z], [x, y, 0]], [0, 1, 0]),
-    q([[-x, -y, 0], [x, -y, 0], [x, -y, z], [-x, -y, z]], [0, -1, 0]),
-    q([[x, -y, 0], [x, y, 0], [x, y, z], [x, -y, z]], [1, 0, 0]),
-    q([[-x, -y, 0], [-x, -y, z], [-x, y, z], [-x, y, 0]], [-1, 0, 0]),
-    q([[-x, -y, 0], [-x, y, 0], [x, y, 0], [x, -y, 0]], [0, 0, -1]),
+    q([[l, b, z], [r, b, z], [r, t, z], [l, t, z]], [0, 0, 1]),
+    q([[l, t, o], [l, t, z], [r, t, z], [r, t, o]], [0, 1, 0]),
+    q([[l, b, o], [r, b, o], [r, b, z], [l, b, z]], [0, -1, 0]),
+    q([[r, b, o], [r, t, o], [r, t, z], [r, b, z]], [1, 0, 0]),
+    q([[l, b, o], [l, b, z], [l, t, z], [l, t, o]], [-1, 0, 0]),
+    q([[l, b, o], [l, t, o], [r, t, o], [r, b, o]], [0, 0, -1]),
+  ];
+}
+// The moulding's raised lip: four strips round the mat, standing LIP proud
+function lip(W, H, z0) {
+  const z1 = z0 + LIP, m = MOULDING;
+  return [
+    ...box(W, m, z1, 0, (H - m) / 2, z0), ...box(W, m, z1, 0, -(H - m) / 2, z0),
+    ...box(m, H - 2 * m, z1, -(W - m) / 2, 0, z0), ...box(m, H - 2 * m, z1, (W - m) / 2, 0, z0),
   ];
 }
 
@@ -152,14 +169,16 @@ function flat(name, rgb, roughness) {
 `;
 }
 
-export function buildUSDA({ aspect, size, framed, rot, title }) {
+export function buildUSDA({ aspect, size, frame, framed, rot, title }) {
   const sh = sheetFor(aspect, size);
-  const white = [0.92, 0.92, 0.92], black = [0.012, 0.012, 0.012];
+  const white = [0.92, 0.92, 0.92];
+  if (framed && !frame) frame = 'black';
+  if (frame && !FRAMES[frame]) frame = '';
   let parts = '', depth;
-  if (framed) {
+  if (frame) {
     const W = sh.w + 2 * (MAT + MOULDING), H = sh.h + 2 * (MAT + MOULDING);
     depth = DEPTH_FRAMED;
-    parts += mesh('Moulding', box(W, H, depth), 'Black');
+    parts += mesh('Moulding', [...box(W, H, depth), ...lip(W, H, depth)], 'Frame');
     parts += mesh('Mat', [rect(sh.w + 2 * MAT, sh.h + 2 * MAT, depth + LAYER)], 'White');
     parts += mesh('Sheet', [rect(sh.w, sh.h, depth + 2 * LAYER)], 'White');
     depth += 2 * LAYER;
@@ -232,7 +251,7 @@ ${parts}    }
         }
 
 ${flat('White', white, 0.9)}
-${flat('Black', black, 0.6)}    }
+${frame ? flat('Frame', FRAMES[frame][0], FRAMES[frame][1]) : ''}    }
 }
 `;
 }
