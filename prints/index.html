@@ -275,6 +275,22 @@
     .g-body.dense .g-grid { gap: 24px 16px; }
     .g-body.dense .g-meta small { display: none; }
     /* ── FAQ — under the grid, same pattern as the Mama Comfort questions ── */
+    /* ── SEARCH — one query for both views (wall dims, grid hides) ── */
+    .search { position: relative; display: flex; align-items: center; }
+    .search input { font: inherit; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; width: 160px; padding: 7px 26px 7px 10px; border: 1px solid var(--black); border-radius: 0; background: var(--white); color: var(--black); -webkit-appearance: none; appearance: none; }
+    .search input::placeholder { color: var(--muted); opacity: 1; }
+    .search input:focus-visible { outline: 1px solid var(--black); outline-offset: 2px; }
+    .search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+    .search-clear { position: absolute; top: 0; right: 0; bottom: 0; width: 26px; border: 0; background: none; color: var(--black); font: inherit; font-size: 11px; cursor: pointer; }
+    body:not(.is-search) .search-clear { display: none; }
+    .hang.miss, .hang-buy.miss { opacity: .18; transition: opacity .15s; }
+    .is-search .plan-room i { background: var(--muted); }
+    .is-search .plan-room i.miss { visibility: hidden; }
+    .is-search .plan-room i.on { background: var(--black); }
+    .g-cell[hidden] { display: none; }
+    .g-empty { padding: 64px 32px 112px; }
+    .g-empty p { font-size: 11px; letter-spacing: .1em; margin-bottom: 18px; }
+    .g-empty[hidden] { display: none; }
     .g-faq { margin: -48px 32px 96px; border-top: 1px solid var(--black); padding-top: 28px; }
     .g-faq h2 { font-size: 9px; font-weight: normal; letter-spacing: 0.4em; text-transform: uppercase; margin-bottom: 8px; }
     .g-faq details { border-bottom: 1px solid var(--divider); }
@@ -339,6 +355,9 @@
       .g-tools { display: none; }
       .g-body { padding: 0 16px 96px; }
       .g-faq { margin: -48px 16px 96px; }
+      .search input { width: 104px; padding: 8px 24px 8px 8px; }
+      .plan .search { display: none; }   /* no room beside the map: phones search from the grid bar, and the wall still dims and steps by it */
+      .g-empty { padding: 48px 16px 96px; }
       .g-room { padding-top: 36px; }
       .g-head { grid-template-columns: 1fr; gap: 10px; margin-bottom: 20px; }
       .g-grid, .g-body.dense .g-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
@@ -877,6 +896,8 @@
     <div class="plan-where"><b id="whereRoom">Entrance</b><span id="whereCount">01 / 60</span></div>
     <div class="plan-map" id="map"><div class="plan-you" id="you"></div></div>
     <div class="plan-tools">
+      <div class="search" role="search"><input type="search" id="wallSearch" data-search placeholder="Search" aria-label="Search prints by title, room, plate number or description" autocomplete="off" spellcheck="false" enterkeyhint="search" /><button class="search-clear" type="button" data-search-clear aria-label="Clear search">&#x2715;</button></div>
+      <span class="plan-gap"></span>
       <div class="view-switch" role="group" aria-label="View">
         <button class="chip" data-view="wall" aria-pressed="true">Wall</button><button class="chip" data-view="grid" aria-pressed="false">Grid</button>
       </div>
@@ -900,6 +921,7 @@
         <button class="chip" data-view="wall" aria-pressed="true">Wall</button><button class="chip" data-view="grid" aria-pressed="false">Grid</button>
       </div>
       <div class="g-rooms" id="gridRooms" role="group" aria-label="Room"></div>
+      <div class="search" role="search"><input type="search" id="gridSearch" data-search placeholder="Search" aria-label="Search prints by title, room, plate number or description" autocomplete="off" spellcheck="false" enterkeyhint="search" /><button class="search-clear" type="button" data-search-clear aria-label="Clear search">&#x2715;</button></div>
       <div class="g-tools">
         <span class="g-count" id="gridCount"></span>
         <div class="g-density" id="gridDensity" role="group" aria-label="Density">
@@ -908,6 +930,10 @@
       </div>
     </div>
     <div class="g-body" id="gridBody"></div>
+    <div class="g-empty" id="gridEmpty" hidden>
+      <p role="status"></p>
+      <button class="chip" type="button" data-search-clear>Clear search</button>
+    </div>
     <section class="g-faq" aria-labelledby="gFaqTitle">
       <h2 id="gFaqTitle">Questions</h2>
       <details>
@@ -1091,11 +1117,16 @@
         hangs.forEach(function (h, i) { var d = Math.abs(h.offsetLeft + h.offsetWidth / 2 - centre); if (d < best) { best = d; cur = i; } });
         var p = PRINTS[cur], r = roomBy[p.room];
         document.getElementById('whereRoom').textContent = r.numeral ? 'Room ' + r.numeral + ' — ' + r.name : r.name;
-        document.getElementById('whereCount').textContent = String(cur + 1).padStart(2, '0') + ' / ' + PRINTS.length + ' · ' + p.title;
+        document.getElementById('whereCount').textContent = !hits ? String(cur + 1).padStart(2, '0') + ' / ' + PRINTS.length + ' · ' + p.title
+          : !hits.length ? 'No works match'
+          : (hits.indexOf(p) + 1 ? String(hits.indexOf(p) + 1).padStart(2, '0') : '—') + ' / ' + String(hits.length).padStart(2, '0') + (hits.length === 1 ? ' match' : ' matches') + ' · ' + p.title;
         map.querySelectorAll('i').forEach(function (i) { i.classList.toggle('on', i.dataset.slug === p.slug); });
       }
       function centreOn(h) { wall.scrollTo({ left: h.offsetLeft + h.offsetWidth / 2 - wall.clientWidth / 2, behavior: behavior }); }
-      function step(d) { var n = Math.min(hangs.length - 1, Math.max(0, cur + d)); centreOn(hangs[n]); }
+      function step(d) {
+        if (hits) { var n = nextHit(d); if (n >= 0) centreOn(hangs[n]); return; }
+        centreOn(hangs[Math.min(hangs.length - 1, Math.max(0, cur + d))]);
+      }
       wall.addEventListener('scroll', update, { passive: true });
       document.getElementById('prevBtn').addEventListener('click', function () { step(-1); });
       document.getElementById('nextBtn').addEventListener('click', function () { step(1); });
@@ -1228,6 +1259,8 @@
       document.addEventListener('keydown', function (e) {
         if (document.getElementById('drawer').classList.contains('open')) { if (e.key === 'Escape') closeDrawer(); return; }
         var open = el.classList.contains('open');
+        if (e.target.closest && e.target.closest('input, textarea, select')) return;
+        if (e.key === '/' && !open && !e.metaKey && !e.ctrlKey) { var si = document.getElementById(isGrid ? 'gridSearch' : 'wallSearch'); if (si.offsetParent) { si.focus(); si.select(); e.preventDefault(); } return; }
         if (e.key === 'Escape' && open) closeDetail();
         if (isGrid && !open) return;
         if (e.key === 'ArrowLeft') { open ? go(idx - 1) : step(-1); e.preventDefault(); }
@@ -1268,7 +1301,7 @@
       gridRooms.addEventListener('click', function (e) {
         var b = e.target.closest('[data-room]'); if (!b) return;
         gridRooms.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b); });
-        gridBody.querySelectorAll('.g-room').forEach(function (s) { s.hidden = !!b.dataset.room && s.dataset.room !== b.dataset.room; });
+        roomPick = b.dataset.room; filterGrid();
         document.getElementById('gridView').scrollTop = 0;
       });
       document.getElementById('gridDensity').addEventListener('click', function (e) {
@@ -1276,6 +1309,75 @@
         this.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b); });
         gridBody.style.setProperty('--cols', b.dataset.cols);
         gridBody.classList.toggle('dense', b.dataset.cols === '6');
+      });
+
+      // ── Search ──
+      // One query drives both views: the wall dims the works that don't match
+      // and ← → step between matches; the grid hides them, and a room with no
+      // match drops out. Every word must match: title, caption, room name,
+      // sizes and prices, New / Sold out / Available, or a plate number
+      // (exact, so 7 finds No. 07, not 17). ?q= keeps the query in the URL.
+      var hits = null, roomPick = '', jumpTimer = 0;
+      var searchInputs = [].slice.call(document.querySelectorAll('[data-search]')), gridEmpty = document.getElementById('gridEmpty');
+      function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9£]+/g, ' ').trim(); }
+      PRINTS.forEach(function (p) {
+        p.hay = ' ' + norm([p.title, p.caption, roomBy[p.room].name, p.edition, p.sizes, p.isNew ? 'new' : '', p.sold ? 'sold out' : 'available'].join(' ')) + ' ';
+      });
+      function hit(p, w) { return /^\d+$/.test(w) ? p.n === +w || p.hay.indexOf('£' + w) >= 0 || p.hay.indexOf(' ' + w + ' ') >= 0 : p.hay.indexOf(w) >= 0; }
+      function nextHit(d) {
+        var list = hits.map(function (p) { return PRINTS.indexOf(p); });
+        if (d > 0) { for (var i = 0; i < list.length; i++) if (list[i] > cur) return list[i]; }
+        else { for (var j = list.length - 1; j >= 0; j--) if (list[j] < cur) return list[j]; }
+        return -1;
+      }
+      function filterGrid() {
+        gridBody.querySelectorAll('.g-room').forEach(function (s) {
+          var room = s.dataset.room;
+          s.hidden = (!!roomPick && room !== roomPick) || (!!hits && !hits.some(function (p) { return p.room === room; }));
+        });
+        var shown = hits ? hits.filter(function (p) { return !roomPick || p.room === roomPick; }).length : -1;
+        document.getElementById('gridCount').textContent = hits ? shown + ' of ' + PRINTS.length + ' works' : PRINTS.length + ' works';
+        gridEmpty.hidden = shown !== 0;
+        if (!shown) gridEmpty.querySelector('p').textContent = 'No works match \u201c' + searchInputs[0].value.trim() + '\u201d' + (hits.length ? ' in this room.' : '.');
+      }
+      // Wall: stay put if the work in front of you matches, else walk to the next match
+      function jump(force) {
+        if (isGrid || !hits || !hits.length) return;
+        if (!force && hits.indexOf(PRINTS[cur]) >= 0) return;
+        var n = nextHit(1); if (n < 0) n = PRINTS.indexOf(hits[0]);
+        centreOn(hangs[n]);
+      }
+      function search(v) {
+        var words = norm(v).split(' ').filter(Boolean);
+        hits = words.length ? PRINTS.filter(function (p) { return words.every(function (w) { return hit(p, w); }); }) : null;
+        searchInputs.forEach(function (i) { if (i.value !== v) i.value = v; });
+        document.body.classList.toggle('is-search', !!hits);
+        PRINTS.forEach(function (p) {
+          var on = !hits || hits.indexOf(p) >= 0;
+          p.el.classList.toggle('miss', !on); if (p.buy) p.buy.classList.toggle('miss', !on);
+          tiles[p.slug].parentNode.hidden = !on;
+        });
+        map.querySelectorAll('i').forEach(function (i) { i.classList.toggle('miss', !!hits && !hits.some(function (p) { return p.slug === i.dataset.slug; })); });
+        filterGrid(); update();
+        if (history.replaceState) {
+          var url = new URL(location.href);
+          if (hits) url.searchParams.set('q', v.trim()); else url.searchParams.delete('q');
+          history.replaceState(null, '', url);
+        }
+      }
+      searchInputs.forEach(function (input) {
+        input.addEventListener('input', function () {
+          search(input.value);
+          clearTimeout(jumpTimer); jumpTimer = setTimeout(function () { jump(false); }, 300);
+        });
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); clearTimeout(jumpTimer); if (isGrid) input.blur(); else jump(true); }
+          if (e.key === 'Escape') { e.stopPropagation(); if (input.value) search(''); else input.blur(); }
+        });
+      });
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-search-clear]'); if (!b) return;
+        search(''); var box = b.parentNode.querySelector('[data-search]'); if (box) box.focus();
       });
 
       // Switching keeps your place: the wall centres on the first work in
@@ -1309,7 +1411,9 @@
         sizePlan(); update(); placeBuy();
         var slug = location.hash.replace('#', '');
         if (slug && byslug[slug]) { wall.scrollLeft = byslug[slug].el.offsetLeft + byslug[slug].el.offsetWidth / 2 - wall.clientWidth / 2; update(); }
+        var q0 = new URLSearchParams(location.search).get('q'); if (q0) search(q0);
         if (new URLSearchParams(location.search).get('view') === 'grid') setView(true);
+        else if (q0 && !slug) jump(false);
         // ?room= opens In your room, ?wall= On the wall (from the home quick view), each
         // with A2, A2-black or A2-white; A2-framed is the old name for black (printed QR codes)
         var params = new URLSearchParams(location.search);
