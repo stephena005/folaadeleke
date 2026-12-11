@@ -346,14 +346,24 @@
     .qv-kicker .flag { position: static; background: var(--black); color: var(--white); }
     .qv h2 { font-weight: normal; font-size: 26px; line-height: 1.15; letter-spacing: .01em; }
     .qv-spec { font-size: 10px; letter-spacing: .08em; line-height: 1.9; color: var(--grey-mid); }
-    .qv-sizes { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); border: 1px solid var(--black); }
-    .qv-sizes button {
+    .qv-sizes, .qv-frames { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); border: 1px solid var(--black); }
+    .qv-frames { grid-template-columns: repeat(3, 1fr); }
+    .qv-frames button { padding: 10px 6px; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; }
+    .qv-sizes button, .qv-frames button {
       background: var(--white); color: var(--black); border: none; padding: 12px 6px; cursor: pointer;
       font-size: 11px; letter-spacing: .2em; display: flex; flex-direction: column; gap: 4px; align-items: center;
     }
-    .qv-sizes button + button { border-left: 1px solid var(--black); }
+    .qv-sizes button + button, .qv-frames button + button { border-left: 1px solid var(--black); }
     .qv-sizes small { font-size: 10px; letter-spacing: .08em; color: var(--grey-mid); }
-    .qv-sizes button[aria-checked="true"] { background: var(--black); color: var(--white); }
+    .qv-sizes button[aria-checked="true"], .qv-frames button[aria-checked="true"] { background: var(--black); color: var(--white); }
+    /* Frames are a preview only (never sold): say so whenever one is picked */
+    .qv-frame-note { font-size: 9px; letter-spacing: .12em; line-height: 1.8; border: 1px solid var(--black); padding: 8px 10px; margin-top: -8px; }
+    .qv-frame-note[hidden] { display: none; }
+    /* the picked frame round the print in the image pane: outline, so the mat (border) stays */
+    .qv-img img { transition: outline-color .2s; }
+    .qv-img.frame-black { background: #f4f4f4; }
+    .qv-img.frame-black img { outline: 12px solid #111; }
+    .qv-img.frame-white img { outline: 12px solid #e4e4e4; }
     .qv-sizes button[aria-checked="true"] small { color: rgba(255,255,255,.75); }
     .qv-buy {
       display: block; width: 100%; text-align: center; background: var(--black); color: var(--white); border: 1px solid var(--black); padding: 15px;
@@ -365,7 +375,9 @@
     .qv-img.room { background: var(--white); border-right: 1px solid var(--grey-light); padding: 56px 32px 32px; align-items: stretch; justify-content: stretch; }
     .qv-img.room .ar-view { width: 100%; }
     .qv-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-    .qv-room { font-family: inherit; background: none; border: none; border-radius: 0; padding: 0 0 2px; cursor: pointer; color: var(--black); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; border-bottom: 1px solid currentColor; }
+    .qv-actions { display: flex; flex-direction: column; gap: 10px; }
+    .qv-room { font-family: inherit; display: block; width: 100%; background: var(--white); color: var(--black); border: 1px solid var(--black); border-radius: 0; padding: 14px; cursor: pointer; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; transition: opacity .15s; }
+    .qv-room:hover { opacity: .7; }
     .qv-wall { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; align-self: flex-start; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
     .qv-offer { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--grey-light); font-size: 10px; letter-spacing: .08em; color: var(--grey-mid); }
     .qv-offer button { background: none; border: none; border-bottom: 1px solid var(--black); padding: 0 0 1px; font-size: inherit; letter-spacing: inherit; color: var(--black); cursor: pointer; }
@@ -376,11 +388,16 @@
 
     @media (max-width: 1100px) { .trust { display: none; } }
     @media (max-width: 760px) {
-      .qv { top: auto; left: 0; width: 100%; height: 88svh; grid-template-columns: 1fr; grid-template-rows: 42% 1fr; transform: translateY(100%); }
-      .qv-img { padding: 20px; }
+      .qv { top: auto; left: 0; width: 100%; height: 88svh; grid-template-columns: 1fr; grid-template-rows: 34% 1fr; transform: translateY(100%); }
+      .qv-img { padding: 24px; }
+      .qv-img.frame-black img, .qv-img.frame-white img { outline-width: 8px; }
+      /* Buy and View on your wall stay in reach while the sheet scrolls */
+      .qv-actions { position: sticky; bottom: 0; margin: 0 -18px; padding: 12px 18px 16px; background: var(--white); border-top: 1px solid var(--grey-light); gap: 8px; z-index: 1; }
+      .qv-actions .qv-buy, .qv-actions .qv-room { padding: 13px; }
       .qv.in-room { grid-template-rows: 64% 1fr; }
       .qv-img.room { padding: 12px; border-right: 0; border-bottom: 1px solid var(--grey-light); }
-      .qv-info { padding: 22px 18px 24px; gap: 14px; }
+      .qv-info { padding: 20px 18px 0; gap: 12px; }
+      .qv-links { padding-bottom: 4px; }
       .qv h2 { font-size: 21px; }
     }
     @media (max-width: 700px) {
@@ -968,6 +985,7 @@
       root.classList.add('js');
 
       var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var FRAMES = [['', 'No frame'], ['black', 'Black frame'], ['white', 'White frame']];
       var SPEC = 'Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered · Digital certificate of authenticity';
 
       // Everything about a print is on its card (from prints/index.html).
@@ -1111,37 +1129,58 @@
               : '<div class="qv-sizes" role="radiogroup" aria-label="Size">' + p.sizes.map(function (s) {
                   return '<button type="button" role="radio" data-size="' + s.id + '" aria-checked="' + (s === pick) + '">' + s.id + '<small>£' + s.price + '</small></button>';
                 }).join('') + '</div>' +
-                '<a class="qv-buy" href="' + p.shop + '"></a>') +
+                (p.product ? '' : '<div class="qv-frames" role="radiogroup" aria-label="Frame preview (frames are not sold)">' +
+                  FRAMES.map(function (f) { return '<button type="button" role="radio" data-frame="' + f[0] + '" aria-checked="' + !f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>' +
+                  '<p class="qv-frame-note" data-frame-note hidden>Frame not included. Every print ships unframed; the frame only shows how it could hang.</p>') +
+                '<div class="qv-actions"><a class="qv-buy" href="' + p.shop + '"></a>' +
+                (window.FA_ROOM && !p.product ? '<button class="qv-room" type="button" aria-pressed="false" data-room>View on your wall</button>' : '') + '</div>') +
             '<div class="qv-links">' +
-              (window.FA_ROOM && !p.product && !p.sold ? '<button class="qv-room" type="button" aria-pressed="false" data-room>In your room</button>' : '') +
-              '<a class="qv-wall" href="' + p.href + '">See it on the wall &rarr;</a>' +
+              '<a class="qv-wall" href="' + p.href + '" data-wall>See it on the wall &rarr;</a>' +
             '</div>' +
             '<p class="qv-offer">First order? <button type="button" data-offer>Take 15% off with the Notes</button></p>' +
           '</div>';
-        var buy = qv.querySelector('a.qv-buy');
-        // Buy opens the Shopify product on the picked size (the theme reads ?size=)
-        function label() { if (buy) { buy.innerHTML = 'Buy ' + pick.id + ' — £' + pick.price + ' &rarr;'; buy.href = p.shop + (p.shop.indexOf('?') < 0 ? '?' : '&') + 'size=' + pick.id; } }
-        label();
-        // In your room: the image pane shows the print at the picked size,
-        // as a 3D model you can place on your wall (or a QR code on desktop)
-        var pane = qv.querySelector('.qv-img'), roomBtn = qv.querySelector('[data-room]'), inRoom = false, paneHTML = pane.innerHTML;
-        function showRoom() {
-          if (!inRoom) return;
-          FA_ROOM.show(pane, { slug: p.slug, title: p.title, img: '/images/prints/web/' + p.slug + '.jpg', edition: p.edition,
-                               shop: p.shop, sold: p.sold, aspect: p.aspect, size: pick.id, price: pick.price ? '£' + pick.price : '', framed: false });
+        var buy = qv.querySelector('a.qv-buy'), frame = '', wallLink = qv.querySelector('[data-wall]'), note = qv.querySelector('[data-frame-note]');
+        // Buy opens the Shopify product on the picked size (the theme reads ?size=);
+        // with a frame picked it says plainly that the print comes unframed
+        function label() {
+          if (buy) { buy.innerHTML = 'Buy ' + pick.id + (frame ? ' print, unframed' : '') + ' — £' + pick.price + ' &rarr;'; buy.href = p.shop + (p.shop.indexOf('?') < 0 ? '?' : '&') + 'size=' + pick.id; }
+          // /prints opens On the wall at the same size and frame (?wall=A2-black)
+          if (!p.product && pick) wallLink.href = '/prints?wall=' + pick.id + (frame ? '-' + frame : '') + '#' + p.slug;
+          if (note) note.hidden = !frame || inRoom;   // the 3D pane carries its own
+          pane.classList.toggle('frame-black', frame === 'black' && !inRoom);
+          pane.classList.toggle('frame-white', frame === 'white' && !inRoom);
         }
+        // View on your wall: iPhone/iPad open AR Quick Look straight away; Android
+        // and desktop swap the image pane for the 3D view (Place on your wall / QR code)
+        var pane = qv.querySelector('.qv-img'), roomBtn = qv.querySelector('[data-room]'), inRoom = false, paneHTML = pane.innerHTML;
+        function roomSpec() {
+          return { slug: p.slug, title: p.title, img: '/images/prints/web/' + p.slug + '.jpg', edition: p.edition,
+                   shop: p.shop, sold: p.sold, aspect: p.aspect, size: pick.id, price: pick.price ? '£' + pick.price : '', frame: frame };
+        }
+        function showRoom() { if (inRoom) FA_ROOM.show(pane, roomSpec()); }
+        label();
         if (roomBtn) roomBtn.addEventListener('click', function () {
+          if (!inRoom && FA_ROOM.launch(roomSpec())) return;
           inRoom = !inRoom;
           roomBtn.setAttribute('aria-pressed', inRoom);
-          roomBtn.textContent = inRoom ? 'Back to the print' : 'In your room';
+          roomBtn.textContent = inRoom ? 'Back to the print' : 'View on your wall';
           pane.classList.toggle('room', inRoom); qv.classList.toggle('in-room', inRoom);
           if (inRoom) { pane.innerHTML = ''; showRoom(); } else { FA_ROOM.hide(); pane.innerHTML = paneHTML; }
+          label();
         });
         [].forEach.call(qv.querySelectorAll('[data-size]'), function (b) {
           b.addEventListener('click', function () {
             pick = p.sizes.filter(function (s) { return s.id === b.dataset.size; })[0];
             [].forEach.call(qv.querySelectorAll('[data-size]'), function (x) { x.setAttribute('aria-checked', x === b); });
             label(); showRoom();
+          });
+        });
+        [].forEach.call(qv.querySelectorAll('[data-frame]'), function (b) {
+          b.addEventListener('click', function () {
+            frame = b.dataset.frame;
+            [].forEach.call(qv.querySelectorAll('[data-frame]'), function (x) { x.setAttribute('aria-checked', x === b); });
+            label(); showRoom();
+            track('frame_preview', { print: p.slug, frame: frame || 'none', where: inRoom ? 'room' : 'quick_view' });
           });
         });
         if (buy) buy.addEventListener('click', function () {

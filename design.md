@@ -380,7 +380,8 @@ place in both directions. The wall stays the default.
 
 **In your room (AR).** The detail view's third mode puts the work on the
 visitor's own wall at true size, using the same size chips and frame chips
-(No frame / Black frame / White frame) as *On the wall*. `js/room-view.js`
+(No frame / Black frame / White frame) as *On the wall*. Both chip rows show
+in every mode; picking a size or frame from *Print* moves to *On the wall*. `js/room-view.js`
 builds the model in the browser from the web JPEG (sheet, or a 20 mm black or
 white moulding + 40 mm white mat, as a shallow box), so nothing is
 pre-generated and `hang-print.mjs` needs nothing extra.
@@ -420,9 +421,17 @@ the shop, not a backdrop.
 New / Sold out flag on it, and a click opens a quick view — size picker
 with prices, a Buy button straight to the Shopify product, "See it on the
 wall" to `/prints#slug`. *In your room* swaps the black image pane for the
-same 3D view as the prints page (§10, `js/room-view.js`) at the size picked,
-unframed: Place on your wall on phones, a QR code on desktop. Not offered
-on sold-out works or product cards. Cmd/Ctrl-click still opens the print page. The
+same 3D view as the prints page (§10, `js/room-view.js`). Under the sizes, a
+No frame / Black frame / White frame row draws the frame round the print in
+the image pane (an outline round the white mat; the pane turns `#f4f4f4`
+for black so the frame shows) and adds the boxed "Frame not included" note;
+Buy then reads "Buy A2 print, unframed". Under Buy, an outlined **View on
+your wall** button: on iPhone/iPad it opens AR Quick Look straight away at
+the picked size and frame (`FA_ROOM.launch`, no 3D step); on Android and
+desktop the image pane becomes the 3D view (Place on your wall / QR code).
+On phones Buy and View on your wall stay pinned to the foot of the sheet.
+"See it on the wall →" carries the size and frame to `/prints?wall=A2-black#slug`.
+Not offered on sold-out works or product cards. Cmd/Ctrl-click still opens the print page. The
 dock along the foot is the till: the print under the cursor with its
 price, the 15% offer (opens the newsletter card), Shop all prints, the
 trust line, and a pause button (motion over five seconds must be
