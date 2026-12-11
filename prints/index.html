@@ -329,18 +329,13 @@
       .hang.tall { --h: 40vh; } .hang.mid { --h: 31vh; } .hang.wide { --h: 24vh; }
       .hang .frame { padding: 6px; }
       .tomb { max-width: 160px; }
-      .plan { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 4px 12px; padding: 8px 16px; }
-      .plan-where { grid-column: 1; font-size: 8px; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; }
-      .plan-where b { display: inline; margin-right: 8px; }
-      .plan-where span { display: inline; }
-      .plan-map { grid-column: 1; height: 16px; }
-      .plan-tools { grid-column: 2; grid-row: 1 / 3; }
+      /* No floor-plan minimap on phones: too narrow to use; swipe and ← → walk the wall */
+      .plan { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 0 16px; }
+      .plan-where { font-size: 8px; line-height: 1.7; }
+      .plan-map { display: none; }
       .plan-tools .chip { padding: 8px 10px; }
       #trueBtn, .plan-sizes, .plan-gap { display: none; }
       .plan-room .tip { display: none; }
-      .plan-map { min-width: 0; }
-      .plan-room { min-width: 0; padding: 0 3px; overflow: hidden; }   /* 60 ticks at 3px won't fit a 360px bar: let them narrow rather than push ← → off-screen */
-      .plan-room i { flex: 0 1 3px; min-width: 1px; }
       .detail-bar { padding: 0 20px; }
       .detail-body { grid-template-columns: 1fr; overflow-y: auto; display: block; }
       .detail-stage { height: 66vh; padding: 20px 56px 136px; }   /* three rows of chips: modes, sizes, frame */
@@ -351,12 +346,13 @@
       .detail-info { border-left: 0; border-top: 1px solid var(--divider); padding: 28px 24px 40px; }
       #music-node { right: 16px; }
       .plan .view-switch [data-view="wall"] { display: none; }   /* room for ← → beside it; the grid bar carries both */
+      .plan .view-switch [data-view="grid"] { border-left: 1px solid var(--black); }   /* its left edge was the hidden Wall chip's */
       .g-bar { gap: 12px; padding: 0 16px; }
       .g-tools { display: none; }
       .g-body { padding: 0 16px 96px; }
       .g-faq { margin: -48px 16px 96px; }
       .search input { width: 104px; padding: 8px 24px 8px 8px; }
-      .plan .search { display: none; }   /* no room beside the map: phones search from the grid bar, and the wall still dims and steps by it */
+      .plan .search { display: none; }   /* phones search from the grid bar; the wall still dims and steps by it */
       .g-empty { padding: 48px 16px 96px; }
       .g-room { padding-top: 36px; }
       .g-head { grid-template-columns: 1fr; gap: 10px; margin-bottom: 20px; }
