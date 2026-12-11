@@ -112,11 +112,13 @@
       </div>
       {%- assign square_handles = 'loud-celebration,drowned-in-cloth,drowned-in-cloth-kehinde,drowned-in-native,if-you-know-you-know-sha,spotlight,kingdom-we-carry,family-council,my-sons-father' | split: ',' -%}
       {%- if square_handles contains product.handle -%}
+        {%- assign dim_a0 = '841 × 841 mm / 33.1 × 33.1 in' -%}
         {%- assign dim_a1 = '594 × 594 mm / 23.4 × 23.4 in' -%}
         {%- assign dim_a2 = '420 × 420 mm / 16.5 × 16.5 in' -%}
         {%- assign dim_a3 = '297 × 297 mm / 11.7 × 11.7 in' -%}
         {%- assign is_square_print = true -%}
       {%- else -%}
+        {%- assign dim_a0 = product.metafields.custom.a0_dimensions | default: '841 × 1189 mm / 33.1 × 46.8 in' -%}
         {%- assign dim_a1 = product.metafields.custom.a1_dimensions | default: '594 × 841 mm / 23.4 × 33.1 in' -%}
         {%- assign dim_a2 = product.metafields.custom.a2_dimensions | default: '420 × 594 mm / 16.5 × 23.4 in' -%}
         {%- assign dim_a3 = product.metafields.custom.a3_dimensions | default: '297 × 420 mm / 11.7 × 16.5 in' -%}
@@ -126,6 +128,7 @@
         <span class="spec-label">Dimensions</span>
         <span class="spec-value" id="size-dimensions">
           {%- case current_variant.option1 -%}
+            {%- when 'A0' -%}{{ dim_a0 }}
             {%- when 'A1' -%}{{ dim_a1 }}
             {%- when 'A2' -%}{{ dim_a2 }}
             {%- when 'A3' -%}{{ dim_a3 }}
@@ -267,6 +270,12 @@
             </tr>
           </thead>
           <tbody>
+            {%- if size_option.values contains 'A0' -%}
+            <tr>
+              <td>A0</td>
+              <td colspan="2">{{ dim_a0 }}</td>
+            </tr>
+            {%- endif -%}
             <tr>
               <td>A1</td>
               <td colspan="2">{{ dim_a1 }}</td>
@@ -286,7 +295,7 @@
         {%- if is_square_print -%}
           <p class="size-guide-note">Prints are unframed. These are custom square formats — we recommend consulting a framing studio for a made-to-measure frame.</p>
         {%- else -%}
-          <p class="size-guide-note">Prints are unframed. Both sizes correspond to standard international paper formats — frames are widely available from most framing studios.</p>
+          <p class="size-guide-note">Prints are unframed. All sizes correspond to standard international paper formats — frames are widely available from most framing studios.</p>
         {%- endif -%}
       </div>
       {%- endif -%}
@@ -316,6 +325,7 @@
   var dimensionsEl = document.getElementById('size-dimensions');
 
   var sizeDimensions = {
+    'A0': 'A0 — {{ dim_a0 }}',
     'A1': 'A1 — {{ dim_a1 }}',
     'A2': 'A2 — {{ dim_a2 }}',
     'A3': 'A3 — {{ dim_a3 }}'

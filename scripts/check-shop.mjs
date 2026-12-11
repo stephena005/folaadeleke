@@ -15,7 +15,7 @@
 //   1. Every shop link on the site — the wall, the products pages, the
 //      live email templates — points at a product that exists.
 //   2. On the wall, each print's data-sizes and tomb price match the
-//      shop's A1/A2/A3 variant prices (--fix rewrites these two).
+//      shop's A0/A1/A2/A3 variant prices (--fix rewrites these two).
 //   3. Sold-out on the wall matches availability in the shop, both ways.
 //      Reported, never fixed: a sold-out edition can be a deliberate
 //      call even while Shopify shows stock.
@@ -39,7 +39,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SHOP = 'https://shop.folaadeleke.com';
 const fix = process.argv.includes('--fix');
-const SIZES = ['A1', 'A2', 'A3'];
+const SIZES = ['A0', 'A1', 'A2', 'A3'];
 
 // Works Stephen has said are NOT for sale (none now: Loud Celebration,
 // listed 2026-09-16, went back on sale 2026-11-01).
@@ -145,13 +145,14 @@ for (const h of hangs) {
   const shopSizes = SIZES.filter((s) => s in p.variants);
   if (h.handle) {
     const want = shopSizes.map((s) => `${s} — ${money(p.variants[s])}`).join(' / ');
-    const wantTomb = `Edition of 15 · A1 — ${money(p.variants.A1 ?? 0)}`;
+    const top = shopSizes[0]; // largest size the shop sells
+    const wantTomb = `Edition of 15 · ${top} — ${money(p.variants[top] ?? 0)}`;
     if (h.sizes !== want) {
       fail('prints/index.html', `${h.title}: data-sizes says "${h.sizes}" but the shop sells ${want}`);
       if (fix) { wall = wall.replace(h.attrs, h.attrs.replace(`data-sizes="${h.sizes}"`, `data-sizes="${want}"`)); fixed++; }
     }
-    if ('A1' in p.variants && h.tomb !== wantTomb && h.tomb.startsWith('Edition of 15')) {
-      fail('prints/index.html', `${h.title}: tomb says "${h.tomb}" but A1 is ${money(p.variants.A1)}`);
+    if (top && h.tomb !== wantTomb && h.tomb.startsWith('Edition of 15')) {
+      fail('prints/index.html', `${h.title}: tomb says "${h.tomb}" but ${top} is ${money(p.variants[top])}`);
       if (fix) { wall = wall.replace(`<b>${h.title.replace(/&/g, '&amp;')}</b><span>${h.tomb}</span>`, `<b>${h.title.replace(/&/g, '&amp;')}</b><span>${wantTomb}</span>`); fixed++; }
     }
   }

@@ -10,7 +10,7 @@
 (function () {
   var R = window.ROOM;
   var SPEC = 'Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered · Digital certificate of authenticity';
-  var SIZES = [{ id: 'A3', price: 100 }, { id: 'A2', price: 150 }, { id: 'A1', price: 200 }];
+  var SIZES = [{ id: 'A3', price: 150 }, { id: 'A2', price: 200 }, { id: 'A1', price: 250 }, { id: 'A0', price: 500 }];
   var SHOP = 'https://shop.folaadeleke.com/products/';
 
   // slug: [title, Shopify handle]
