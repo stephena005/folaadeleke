@@ -329,8 +329,8 @@
       .hang.tall { --h: 40vh; } .hang.mid { --h: 31vh; } .hang.wide { --h: 24vh; }
       .hang .frame { padding: 6px; }
       .tomb { max-width: 160px; }
-      .plan { grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 4px 12px; padding: 8px 16px; }
-      .plan-where { grid-column: 1; font-size: 8px; line-height: 1.5; }
+      .plan { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 4px 12px; padding: 8px 16px; }
+      .plan-where { grid-column: 1; font-size: 8px; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; }
       .plan-where b { display: inline; margin-right: 8px; }
       .plan-where span { display: inline; }
       .plan-map { grid-column: 1; height: 16px; }
@@ -338,6 +338,9 @@
       .plan-tools .chip { padding: 8px 10px; }
       #trueBtn, .plan-sizes, .plan-gap { display: none; }
       .plan-room .tip { display: none; }
+      .plan-map { min-width: 0; }
+      .plan-room { min-width: 0; padding: 0 3px; overflow: hidden; }   /* 60 ticks at 3px won't fit a 360px bar: let them narrow rather than push ← → off-screen */
+      .plan-room i { flex: 0 1 3px; min-width: 1px; }
       .detail-bar { padding: 0 20px; }
       .detail-body { grid-template-columns: 1fr; overflow-y: auto; display: block; }
       .detail-stage { height: 66vh; padding: 20px 56px 136px; }   /* three rows of chips: modes, sizes, frame */
