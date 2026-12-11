@@ -24,8 +24,9 @@
 //   5. The retail column on the trade page (the trade column is a
 //      proposal derived from it, so it is checked as 75% of retail).
 //   6. Shop products the site never links — informational.
-//   7. Shipping weights. International shipping is tiered on order weight
-//      (under 1 kg £19.99, 1 kg and over £27.99), so A0 must weigh 1 kg
+//   7. Shipping weights. EU and International shipping are tiered on order
+//      weight (EU £9.99 / International £19.99 under 1 kg, both £27.99 at
+//      1 kg and over), so A0 must weigh 1 kg
 //      and A1/A2 0.5 kg; any other shipped variant must weigh more than
 //      0 g. A print left at 0 kg ships an A0 basket at the A1 rate.
 //
@@ -44,7 +45,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SHOP = 'https://shop.folaadeleke.com';
 const fix = process.argv.includes('--fix');
 const SIZES = ['A0', 'A1', 'A2'];
-// Grams per print size, as the International shipping tiers expect.
+// Grams per print size, as the EU and International shipping tiers expect.
 const PRINT_GRAMS = { A0: 1000, A1: 500, A2: 500 };
 
 // Works Stephen has said are NOT for sale (none now: Loud Celebration,
@@ -219,7 +220,7 @@ for (const handle of products.keys()) {
 // 7. shipping weights
 for (const w of weights) {
   const want = PRINT_GRAMS[w.size];
-  if (want !== undefined && w.grams !== want) fail('shop', `${w.handle} ${w.size} weighs ${w.grams} g but should be ${want} g — international shipping is tiered on weight (set it in Shopify Admin, variant → Shipping)`);
+  if (want !== undefined && w.grams !== want) fail('shop', `${w.handle} ${w.size} weighs ${w.grams} g but should be ${want} g — EU and international shipping are tiered on weight (set it in Shopify Admin, variant → Shipping)`);
   else if (want === undefined && w.ships && !(w.grams > 0)) fail('shop', `${w.handle} ${w.size} ships but weighs 0 g — set its weight in Shopify Admin`);
 }
 

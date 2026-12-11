@@ -102,8 +102,9 @@ in nav/footer/brand contexts. Keep primary navigation small: Home, Products
 - Work on a branch and open a PR into `main`; don't push straight to `main`.
 - Print prices: A0 £500 / A1 £250 / A2 £200, Edition of 15, unless told
   otherwise. A3 is no longer sold (dropped December 2026).
-- Shipping weights: A0 1 kg, A1/A2 0.5 kg. International shipping is tiered
-  on order weight (under 1 kg £19.99, 1 kg and over £27.99), so a new print
-  left at 0 kg ships too cheaply; `npm run shop` flags it.
+- Shipping weights: A0 1 kg, A1/A2 0.5 kg. EU and International shipping
+  are tiered on order weight (EU: under 1 kg £9.99, 1 kg and over £27.99;
+  International: under 1 kg £19.99, 1 kg and over £27.99; UK is £9.99 flat),
+  so a new print left at 0 kg ships too cheaply; `npm run shop` flags it.
 - Every Beehiiv newsletter draft gets a 1200×630 thumbnail made and uploaded
   with it. Buyer-only sends go to the "Buyers" segment.
