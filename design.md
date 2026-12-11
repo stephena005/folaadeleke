@@ -379,10 +379,18 @@ deep link (`/prints?view=grid#anniversary`). Switching keeps your
 place in both directions. The wall stays the default.
 
 **In your room (AR).** The detail view's third mode puts the work on the
-visitor's own wall at true size, using the same size chips and Framed toggle
-as *On the wall*. `js/room-view.js` builds the model in the browser from the
-web JPEG (sheet, or 20 mm black moulding + 40 mm white mat, as a shallow
-box), so nothing is pre-generated and `hang-print.mjs` needs nothing extra.
+visitor's own wall at true size, using the same size chips and frame chips
+(No frame / Black frame / White frame) as *On the wall*. `js/room-view.js`
+builds the model in the browser from the web JPEG (sheet, or a 20 mm black or
+white moulding + 40 mm white mat, as a shallow box), so nothing is
+pre-generated and `hang-print.mjs` needs nothing extra.
+
+**Frames are a preview, never sold.** Whenever a frame is shown, say so
+everywhere the buyer looks: a hairline-boxed "Frame not included" note under
+Acquire and beside the 3D view, a "FRAME NOT INCLUDED" line on the elevation,
+"print only · frame not included" in the Quick Look banner, and "print,
+unframed" on the Android Buy button. Keep both frames monochrome; a wood or
+colour finish would break the palette.
 iPhone/iPad: AR Quick Look opens a vertical-plane-anchored USDZ, scaling
 locked, with a Buy banner to the Shopify product. That USDZ comes from the
 `fa-print-ar` Worker (`ar-worker/`), not the browser: Quick Look ignores
@@ -390,7 +398,8 @@ the banner on a `blob:` URL. Both the banner and the upright wall hang
 (`rot` -90) were confirmed on an iPhone in December 2026. Android:
 `<model-viewer>` WebXR (`ar-placement="wall"`, fixed scale) with a Buy
 button over the camera. Desktop: a 3D preview on the `--floor` grey and a
-QR code to `/prints?room=A2-framed#slug`, which opens this mode on the
+QR code to `/prints?room=A2-black#slug` (or `-white`; the old `-framed`
+still means black), which opens this mode on the
 phone. Both libraries are vendored in `js/vendor/` and load only when the
 mode opens. Events: `ar_view`, `ar_launch`, `ar_buy`. If Quick Look shows
 the print lying flat or upside down on a wall, the fix is the default `rot`

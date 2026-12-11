@@ -220,7 +220,7 @@
     .detail-acquire { display: block; width: 100%; background: var(--black); color: var(--white); border: 1px solid var(--black); padding: 13px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; text-align: center; text-decoration: none; transition: opacity .15s; }
     .detail-acquire:hover { opacity: .75; }
     .detail-acquire.sold { background: var(--muted); border-color: var(--muted); pointer-events: none; }
-    .detail-frame-note { margin-top: 10px; font-size: 9px; letter-spacing: .12em; line-height: 1.8; color: var(--muted); }
+    .detail-frame-note { margin-top: 10px; font-size: 9px; letter-spacing: .12em; line-height: 1.8; color: var(--black); border: 1px solid var(--black); padding: 8px 10px; }
     .detail-frame-note[hidden] { display: none; }
     .detail-trust { margin-top: 14px; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); line-height: 1.9; }
     .detail-room { margin-top: auto; padding-top: 28px; font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
@@ -324,10 +324,11 @@
       .plan-room .tip { display: none; }
       .detail-bar { padding: 0 20px; }
       .detail-body { grid-template-columns: 1fr; overflow-y: auto; display: block; }
-      .detail-stage { height: 62vh; padding: 20px 56px 100px; }
+      .detail-stage { height: 66vh; padding: 20px 56px 136px; }   /* three rows of chips: modes, sizes, frame */
       .detail-prev { left: 8px; } .detail-next { right: 8px; }
       .detail-modes { flex-wrap: wrap; gap: 8px; padding: 0 12px; }
-      .detail-ar { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 12px; padding: 12px 12px 0; inset: 0 0 92px; }
+      .detail-ar { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 12px; padding: 12px 12px 0; inset: 0 0 128px; }
+      .detail-ar .ar-side { padding: 0 46px; }                 /* clear of the ← → buttons */
       .detail-info { border-left: 0; border-top: 1px solid var(--divider); padding: 28px 24px 40px; }
       #music-node { right: 16px; }
       .plan .view-switch [data-view="wall"] { display: none; }   /* room for ← → beside it; the grid bar carries both */
@@ -931,7 +932,7 @@
         <div class="detail-modes">
           <div class="detail-group"><button class="chip" data-mode="print" aria-pressed="true">Print</button><button class="chip" data-mode="wall" aria-pressed="false">On the wall</button><button class="chip" data-mode="room" aria-pressed="false">In your room</button></div>
           <div class="detail-group" data-sizes-group hidden></div>
-          <button class="chip" data-framed aria-pressed="false" hidden>Framed</button>
+          <div class="detail-group" data-frames-group role="group" aria-label="Frame preview (frames are not sold)" hidden><button class="chip" data-frame="" aria-pressed="true">No frame</button><button class="chip" data-frame="black" aria-pressed="false">Black frame</button><button class="chip" data-frame="white" aria-pressed="false">White frame</button></div>
         </div>
       </div>
       <div class="detail-info">
@@ -942,7 +943,7 @@
         <div class="detail-sizes" data-sizes></div>
         <div class="detail-selected" data-selected></div>
         <a class="detail-acquire" data-acquire target="_blank" rel="noopener">Acquire Print</a>
-        <p class="detail-frame-note" data-frame-note hidden>Prints ship unframed. Framed shows how it could hang.</p>
+        <p class="detail-frame-note" data-frame-note hidden>Frame not included. Every print ships unframed; the frame only shows how it could hang.</p>
         <p class="detail-trust">Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered · Digital certificate of authenticity included · Mixed media &amp; AI-assisted digital artwork</p>
         <div class="detail-room" data-room></div>
         <button class="detail-pair" data-pair></button>
@@ -1006,7 +1007,8 @@
         var hair = 'stroke="#8f8f8f" stroke-width="1" vector-effect="non-scaling-stroke" fill="none"';
         var ink = 'stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke" fill="none"';
         var txt = 'font-family="Courier New, Courier, monospace" font-size="52" letter-spacing="8" fill="#6f6f6f"';
-        var pad = opts.framed ? MAT + MOULDING : 0, L = x - pad, R = x + sh.w + pad, T = y - pad, B = y + sh.h + pad;
+        var frame = opts.frame || (opts.framed ? 'black' : ''), framed = !!frame;
+        var pad = framed ? MAT + MOULDING : 0, L = x - pad, R = x + sh.w + pad, T = y - pad, B = y + sh.h + pad;
         var dimTop = T - 150, dimRight = R + 150;
         var vb = opts.compact ? '1350 250 2000 2450' : '0 0 ' + W + ' 2700';
         var out = '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + p.title + ' at ' + sh.label + ' on a wall, next to a 2040 mm door and an 850 mm sofa">';
@@ -1021,14 +1023,18 @@
         out += '<rect x="1720" y="' + (FLOOR - 450) + '" width="1460" height="200" ' + hair + '/><rect x="1720" y="' + (FLOOR - 250) + '" width="1460" height="130" ' + hair + '/>';
         out += '<line x1="1760" y1="' + (FLOOR - 120) + '" x2="1760" y2="' + FLOOR + '" ' + hair + '/><line x1="3140" y1="' + (FLOOR - 120) + '" x2="3140" y2="' + FLOOR + '" ' + hair + '/>';
         out += '<text x="1650" y="' + (FLOOR - 900) + '" ' + txt + '>SOFA 850 MM</text>';
-        if (opts.framed) {
-          out += '<rect x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '" fill="#fff" stroke="#000" stroke-width="' + MOULDING + '"/>';
+        if (framed) {
+          // the stroke is centred on the rect, so inset it half a moulding to keep the outside at L/T/R/B
+          var hm = MOULDING / 2;
+          out += '<rect x="' + (L + hm) + '" y="' + (T + hm) + '" width="' + (R - L - MOULDING) + '" height="' + (B - T - MOULDING) + '" fill="#fff" stroke="' + (frame === 'white' ? '#e4e4e4' : '#000') + '" stroke-width="' + MOULDING + '"/>';
+          if (frame === 'white') out += '<rect x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '" ' + hair + '/><rect x="' + (L + MOULDING) + '" y="' + (T + MOULDING) + '" width="' + (R - L - 2 * MOULDING) + '" height="' + (B - T - 2 * MOULDING) + '" ' + hair + '/>';
           out += '<rect x="' + (x - MAT) + '" y="' + (y - MAT) + '" width="' + (sh.w + 2 * MAT) + '" height="' + (sh.h + 2 * MAT) + '" fill="#fff" ' + hair + '/>';
         }
         out += '<rect x="' + x + '" y="' + y + '" width="' + sh.w + '" height="' + sh.h + '" fill="#fff" ' + ink + '/>';
         out += '<image href="' + p.img + '" x="' + ix + '" y="' + iy + '" width="' + sh.iw + '" height="' + sh.ih + '" preserveAspectRatio="xMidYMid meet"/>';
         out += '<line x1="' + L + '" y1="' + dimTop + '" x2="' + R + '" y2="' + dimTop + '" ' + ink + '/><line x1="' + L + '" y1="' + (dimTop - 40) + '" x2="' + L + '" y2="' + (dimTop + 40) + '" ' + ink + '/><line x1="' + R + '" y1="' + (dimTop - 40) + '" x2="' + R + '" y2="' + (dimTop + 40) + '" ' + ink + '/>';
-        out += '<text x="' + cx + '" y="' + (dimTop - 50) + '" text-anchor="middle" font-family="Courier New, Courier, monospace" font-size="56" letter-spacing="10" fill="#000">' + (opts.framed ? 'FRAMED ' + Math.round(R - L) + ' MM · ' : '') + sh.label.toUpperCase() + '</text>';
+        out += '<text x="' + cx + '" y="' + (dimTop - 50) + '" text-anchor="middle" font-family="Courier New, Courier, monospace" font-size="56" letter-spacing="10" fill="#000">' + (framed ? frame.toUpperCase() + ' FRAME ' + Math.round(R - L) + ' MM · ' : '') + sh.label.toUpperCase() + '</text>';
+        if (framed) out += '<text x="' + cx + '" y="' + (dimTop - 140) + '" text-anchor="middle" ' + txt + '>FRAME NOT INCLUDED · PRINT SHIPS UNFRAMED</text>';
         out += '<line x1="' + dimRight + '" y1="' + T + '" x2="' + dimRight + '" y2="' + B + '" ' + ink + '/><line x1="' + (dimRight - 40) + '" y1="' + T + '" x2="' + (dimRight + 40) + '" y2="' + T + '" ' + ink + '/><line x1="' + (dimRight - 40) + '" y1="' + B + '" x2="' + (dimRight + 40) + '" y2="' + B + '" ' + ink + '/>';
         out += '<text transform="translate(' + (dimRight + 110) + ' ' + cy + ') rotate(90)" text-anchor="middle" ' + txt + '>' + Math.round(B - T) + ' MM</text>';
         out += '<text x="' + (opts.compact ? 3300 : W - 60) + '" y="' + (FLOOR + 130) + '" text-anchor="end" ' + txt + '>' + (opts.compact ? 'SOFA 850 MM · CENTRE LINE ' + HANG_CENTRE + ' MM' : 'ELEVATION · CENTRE LINE ' + HANG_CENTRE + ' MM FROM FLOOR') + '</text>';
@@ -1151,7 +1157,7 @@
       function sizeURL(shop, s) { return shop + (shop.indexOf('?') < 0 ? '?' : '&') + 'size=' + encodeURIComponent(s); }
 
       // ── Detail ──
-      var el = document.getElementById('detail'), idx = 0, lastFocus = null, mode = 'print', size = 'A1', framed = false;
+      var el = document.getElementById('detail'), idx = 0, lastFocus = null, mode = 'print', size = 'A1', frame = '';
       var q = function (s) { return el.querySelector('[data-' + s + ']'); };
       function renderWall(p) {
         var sizes = WALL.parseSizes(p), ids = sizes.map(function (s) { return s.id; });
@@ -1159,18 +1165,18 @@
         var g = q('sizes-group');
         g.innerHTML = sizes.map(function (s) { return '<button class="chip" data-size="' + s.id + '" aria-pressed="' + (s.id === size) + '">' + s.id + (s.price ? '<small>' + s.price + '</small>' : '') + '</button>'; }).join('');
         var onWall = mode === 'wall', inRoom = mode === 'room' && !!window.FA_ROOM, sized = onWall || inRoom;
-        g.hidden = !sized; q('framed').hidden = !sized; q('framed').setAttribute('aria-pressed', framed);
+        g.hidden = !sized; q('frames-group').hidden = !sized;
+        el.querySelectorAll('[data-frame]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.frame === frame); });
         el.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === mode); });
         q('img').hidden = sized; q('wall').hidden = !onWall; q('ar').hidden = !inRoom;
-        if (onWall) q('wall').innerHTML = WALL.wallSVG(p, size, { framed: framed, compact: q('wall').clientWidth < 700 });
+        if (onWall) q('wall').innerHTML = WALL.wallSVG(p, size, { frame: frame, compact: q('wall').clientWidth < 700 });
         var sh = WALL.sheetFor(p, size), price = (sizes.filter(function (s) { return s.id === size; })[0] || {}).price;
         if (inRoom) FA_ROOM.show(q('ar'), { slug: p.slug, title: p.title, img: p.img, edition: p.edition, shop: p.shop, sold: p.sold,
-                                            sheet: sh, size: size, price: price, framed: framed });
+                                            sheet: sh, size: size, price: price, frame: frame });
         else if (window.FA_ROOM) FA_ROOM.hide();
         q('selected').innerHTML = '<small>Selected</small>' + sh.label + (price ? ' — ' + price : '');
-        // Framing isn't sold: with Framed on, say plainly what Buy gets you
-        var unframed = sized && framed && !p.sold;   // framing isn't sold: say so under the button
-        q('frame-note').hidden = !unframed;
+        // Frames aren't sold: whenever one is shown, say so plainly under Acquire
+        q('frame-note').hidden = !(sized && frame);
         // Shopify's product page opens on this size (shopify-theme main-product.liquid reads ?size=)
         if (!p.sold) q('acquire').href = sizeURL(p.shop, size);
       }
@@ -1213,7 +1219,7 @@
         else if (t.hasAttribute('data-next')) go(idx + 1);
         else if (t.hasAttribute('data-mode')) { mode = t.dataset.mode; renderWall(byslug[order[idx]]); }
         else if (t.hasAttribute('data-size')) { size = t.dataset.size; renderWall(byslug[order[idx]]); }
-        else if (t.hasAttribute('data-framed')) { framed = !framed; renderWall(byslug[order[idx]]); }
+        else if (t.hasAttribute('data-frame')) { frame = t.dataset.frame; renderWall(byslug[order[idx]]); }
         else if (t.hasAttribute('data-pair')) { var p = byslug[order[idx]].pair; if (p) go(order.indexOf(p)); }
       });
       document.addEventListener('keydown', function (e) {
@@ -1303,8 +1309,9 @@
         if (new URLSearchParams(location.search).get('view') === 'grid') setView(true);
         var room = new URLSearchParams(location.search).get('room');
         if (room !== null && slug && byslug[slug]) {
-          var m = /^(A\d)?(-framed)?$/.exec(room) || [];
-          mode = 'room'; if (m[1]) size = m[1]; framed = !!m[2];
+          // ?room=A2, A2-black, A2-white; A2-framed is the old name for black (printed QR codes)
+          var m = /^(A\d)?(?:-(framed|black|white))?$/.exec(room) || [];
+          mode = 'room'; if (m[1]) size = m[1]; frame = m[2] === 'framed' ? 'black' : m[2] || '';
           if (history.replaceState) { var u = new URL(location.href); u.searchParams.delete('room'); history.replaceState(null, '', u); }
         }
         if (slug && byslug[slug]) openDetail(slug);

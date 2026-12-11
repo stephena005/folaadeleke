@@ -50,13 +50,23 @@ for (const part of ['Moulding', 'Mat', 'Sheet', 'Image']) assert.match(usda, new
 // framed outer = 420 + 2*60 = 540 mm wide → half-width 0.27 m
 assert.match(usda, /\(-0\.27, -0\.357, 0\)/);
 const bare = buildUSDA({ aspect: 0.829, size: 'A3', framed: false, rot: 0, title: 'x' });
-assert.doesNotMatch(bare, /Moulding|"Mat"/);
+assert.doesNotMatch(bare, /Moulding|"Mat"|"Frame"/);
+// Two finishes: black (also the old -framed) and white; the lip stands proud of the mat
+const black = buildUSDA({ aspect: 0.829, size: 'A2', frame: 'black', rot: -90, title: 'Naija Chairwoman' });
+const white = buildUSDA({ aspect: 0.829, size: 'A2', frame: 'white', rot: -90, title: 'x' });
+assert.match(black, /diffuseColor = \(0\.012, 0\.012, 0\.012\)/);
+assert.match(white, /def Material "Frame"[\s\S]*diffuseColor = \(0\.8, 0\.8, 0\.8\)/);
+assert.equal(usda, black, 'framed: true is the black frame');
+assert.match(white, /, 0\.036\)/, 'lip front at 30 + 6 mm');
+assert.equal((await get('/usdz/naija-chairwoman/A2-white.usdz')).status, 200);
+assert.equal((await get('/usdz/naija-chairwoman/A2-black.usdz')).status, 200);
+assert.equal((await get('/usdz/naija-chairwoman/A2-oak.usdz')).status, 404);
 
 // Cached second time; rot is part of the key
 await get('/usdz/naija-chairwoman/A2-framed.usdz');
-assert.equal(fetched.length, 1, 'second request served from cache');
+assert.equal(fetched.length, 3, 'second request served from cache');
 assert.equal((await get('/usdz/naija-chairwoman/A2-framed.usdz?rot=90')).status, 200);
-assert.equal(fetched.length, 2);
+assert.equal(fetched.length, 4);
 
 // Refusals
 assert.equal((await get('/usdz/naija-chairwoman/A4.usdz')).status, 404);
