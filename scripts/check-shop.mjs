@@ -24,6 +24,10 @@
 //   5. The retail column on the trade page (the trade column is a
 //      proposal derived from it, so it is checked as 75% of retail).
 //   6. Shop products the site never links — informational.
+//   7. Shipping weights. International shipping is tiered on order weight
+//      (under 1 kg £19.99, 1 kg and over £27.99), so A0 must weigh 1 kg
+//      and A1/A2 0.5 kg; any other shipped variant must weigh more than
+//      0 g. A print left at 0 kg ships an A0 basket at the A1 rate.
 //
 // Sent newsletters (newsletter-*.html) are not checked: they are history.
 // welcome-email.html and coa-email.html are live templates, so they are.
@@ -40,6 +44,8 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SHOP = 'https://shop.folaadeleke.com';
 const fix = process.argv.includes('--fix');
 const SIZES = ['A0', 'A1', 'A2'];
+// Grams per print size, as the International shipping tiers expect.
+const PRINT_GRAMS = { A0: 1000, A1: 500, A2: 500 };
 
 // Works Stephen has said are NOT for sale (none now: Loud Celebration,
 // listed 2026-09-16, went back on sale 2026-11-01).
@@ -60,7 +66,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Shopify's storefront endpoints rate-limit bursts with 429; back off and
 // retry, and give up with exit 2 ("could not read the shop", not "drift").
 async function getJson(url, attempt = 1) {
-  const res = await fetch(url, { headers: { accept: 'application/json' } });
+  // Pin the UK market: from a non-UK IP the storefront answers in that
+  // market's currency (a US runner sees £500 as 661), which reads as drift.
+  const res = await fetch(url, { headers: { accept: 'application/json', cookie: 'localization=GB; cart_currency=GBP' } });
   if (res.status === 404) return null;
   if (res.status === 429 || res.status >= 500) {
     if (attempt >= 5) { console.error(`check-shop: ${url} still answering ${res.status} after ${attempt} tries — try again later`); process.exit(2); }
@@ -80,12 +88,16 @@ async function mapLimit(items, limit, fn) {
 
 // ── the catalogue ────────────────────────────────────────────────────────
 const products = new Map(); // handle -> { title, variants: {A1: pence, ...}, available, variantAvail }
+const weights = []; // { handle, size, grams, ships }
 for (let page = 1; ; page++) {
   const data = await getJson(`${SHOP}/products.json?limit=250&page=${page}`);
   const list = data?.products ?? [];
   for (const p of list) {
     const variants = {};
-    for (const v of p.variants) variants[v.title] = parseMoney(v.price);
+    for (const v of p.variants) {
+      variants[v.title] = parseMoney(v.price);
+      weights.push({ handle: p.handle, size: v.title, grams: v.grams, ships: v.requires_shipping });
+    }
     products.set(p.handle, { title: p.title, variants, available: null });
   }
   if (list.length < 250) break;
@@ -202,6 +214,13 @@ if (ref) {
 // 6. products nobody links
 for (const handle of products.keys()) {
   if (!linked.has(handle)) note(`${SHOP}/products/${handle} ("${products.get(handle).title}") is in the shop but nothing on the site links to it`);
+}
+
+// 7. shipping weights
+for (const w of weights) {
+  const want = PRINT_GRAMS[w.size];
+  if (want !== undefined && w.grams !== want) fail('shop', `${w.handle} ${w.size} weighs ${w.grams} g but should be ${want} g — international shipping is tiered on weight (set it in Shopify Admin, variant → Shipping)`);
+  else if (want === undefined && w.ships && !(w.grams > 0)) fail('shop', `${w.handle} ${w.size} ships but weighs 0 g — set its weight in Shopify Admin`);
 }
 
 // ── report ───────────────────────────────────────────────────────────────
