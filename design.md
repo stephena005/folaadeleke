@@ -343,7 +343,9 @@ JPEG to `images/prints/web/<slug>.jpg` (1400px long edge, quality 74;
 never the master), writes the `.hang` block at the Entrance, moves the
 previous Entrance work into the room you name, renumbers, re-flags the
 three newest, exports its home page thumbnail and rebuilds the home
-wall (§11), and updates this line and the sitemap. `--dry-run` first. By hand, the same steps:
+wall (§11), and updates this line and the sitemap. `--dry-run` first.
+Create the Shopify product in the same job (spec in `CLAUDE.md`, "New
+print"), so the Buy button never points at a 404. By hand, the same steps:
 copy a `.hang` block into the right room, set `data-n` to the next
 number and add `data-new="1"` (remove it from the oldest of the three
 flagged). The floor plan, counts and the detail view pick it up.
