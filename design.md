@@ -343,14 +343,16 @@ JPEG to `images/prints/web/<slug>.jpg` (1400px long edge, quality 74;
 never the master), writes the `.hang` block at the Entrance, moves the
 previous Entrance work into the room you name, renumbers, re-flags the
 three newest, exports its home page thumbnail and rebuilds the home
-wall (§11), and updates this line and the sitemap. `--dry-run` first. By hand, the same steps:
+wall (§11), and updates this line and the sitemap. `--dry-run` first.
+Create the Shopify product in the same job (spec in `CLAUDE.md`, "New
+print"), so the Buy button never points at a 404. By hand, the same steps:
 copy a `.hang` block into the right room, set `data-n` to the next
 number and add `data-new="1"` (remove it from the oldest of the three
 flagged). The floor plan, counts and the detail view pick it up.
 
 **Rooms** (order on the wall): Entrance · I Her · II Love · III Family ·
 IV The Function · V Heritage. The Entrance holds one work, the newest
-drop (No. 62, To Serve Is to Honour, at the time of writing). When the
+drop (No. 63, Self Made, at the time of writing). When the
 next print arrives it takes the Entrance and the previous one moves
 into the room its subject belongs to, not to the end of the wall. Keep
 `data-new="1"` on the three latest drops only.

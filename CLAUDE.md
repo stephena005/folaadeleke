@@ -53,6 +53,24 @@ Local preview: `python3 -m http.server 8123` (configured as `site` in
   "Shop" collection in wall order (`scripts/sync-shop-order.mjs`, also
   `npm run shop-order`; needs `SHOPIFY_STORE` and `SHOPIFY_ADMIN_TOKEN` in
   `.env`, skipped with a note without them).
+  **Always create the Shopify product in the same job**, if it doesn't exist
+  yet. Don't leave it to the user. Copy the setup from the last print that
+  went on sale:
+  - Handle the same as `--shop`. Title as hung. Vendor `fola adeleke`. Status
+    Active.
+  - Collections "Prints" and "Shop". Published to every sales channel the
+    last print is on.
+  - Option "Size" with A0 / A1 / A2 at the house prices. Weights 1 kg /
+    0.5 kg / 0.5 kg. Tracked stock of 15 per size. Deny overselling.
+  - Image: the web export, alt `<Title> — fine art print by Fola Adeleke`.
+  - Description: the caption as italic `<h2>`s, then the stock paper/size
+    block. Square works list "A0 square (841 x 841 mm)" and so on. Every
+    other work lists the A-size dimensions.
+  - Then put the "Shop" collection in wall order: the Entrance work first,
+    and the outgoing work at its new room position.
+  - With no `.env` token, use the Shopify connector instead. Before the
+    branch merges, the image can come from the branch's
+    `raw.githubusercontent.com` URL.
 - **Home wall** is generated from `prints/index.html` by
   `scripts/build-home-wall.mjs`; never hand-edit the wall cards on
   `index.html`, the guardrails will reject a mismatch.
