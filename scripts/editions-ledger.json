@@ -1,0 +1,161 @@
+{
+  "asOf": "2026-12-14",
+  "works": {
+    "sundays-best": {
+      "title": "Sundays Best",
+      "edition": "Edition of 15"
+    }
+  },
+  "offShop": [
+    {
+      "handle": "drowned-in-cloth-kehinde",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "drowned-in-cloth",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "elders-guidance",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "husband-and-wife",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "lagbaja",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "loud-ancestors",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "loud-community",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "sundays-best",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "tradition-imagination",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "uncles-stay-lit",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "novc",
+      "qty": 1,
+      "place": "London",
+      "source": "Shopify order (A2), refunded in part; the buyer kept the print. Shopify reports the line as refunded, so it is counted here."
+    }
+  ],
+  "declared": {
+    "anniversary": "Edition of 15",
+    "at-ease": "Edition of 15",
+    "black-excellence": "Edition of 15",
+    "bound": "Edition of 15",
+    "brotherhood": "Edition of 15",
+    "celebration": "Edition of 15",
+    "centre-of-stage": "Edition of 15",
+    "city-girls": "Edition of 15",
+    "drowned-in-cloth": "Edition of 15",
+    "drowned-in-cloth-kehinde": "Edition of 15",
+    "drowned-in-native": "Edition of 15",
+    "elders-guidance": "Edition of 15",
+    "elegant-roots": "Edition of 15",
+    "husband-and-wife": "Edition of 15",
+    "if-you-know-you-know-sha": "Edition of 15",
+    "kingdom-we-carry": "Edition of 15",
+    "lagbaja": "Edition of 15",
+    "loud-ancestors": "Edition of 15",
+    "loud-celebration": "Edition of 15",
+    "loud-community": "Edition of 15",
+    "mother-of-a-nation": "Edition of 15",
+    "mummys-boy": "Edition of 15",
+    "novc": "Edition of 15",
+    "papa-s-girl": "Edition of 15",
+    "right-of-way": "Edition of 15",
+    "self-made": "Edition of 15",
+    "sisterhood": "Edition of 15",
+    "sundays-best": "Edition of 15",
+    "throne": "Edition of 15",
+    "tradition-imagination": "Edition of 15",
+    "uncles-stay-lit": "Edition of 15",
+    "water-arrival": "Edition of 15",
+    "we-give-thanks": "Edition of 15",
+    "you-already-know-sha": "Edition of 15"
+  },
+  "shop": {
+    "sold": {
+      "anniversary": 2,
+      "at-ease": 1,
+      "black-excellence": 3,
+      "bound": 1,
+      "brotherhood": 1,
+      "celebration": 3,
+      "centre-of-stage": 3,
+      "city-girls": 3,
+      "drowned-in-native": 2,
+      "elders-guidance": 2,
+      "elegant-roots": 2,
+      "husband-and-wife": 1,
+      "if-you-know-you-know-sha": 3,
+      "kingdom-we-carry": 1,
+      "lagbaja": 1,
+      "loud-celebration": 10,
+      "mother-of-a-nation": 1,
+      "mummys-boy": 2,
+      "novc": 6,
+      "papa-s-girl": 1,
+      "right-of-way": 1,
+      "self-made": 1,
+      "sisterhood": 9,
+      "throne": 1,
+      "water-arrival": 1,
+      "we-give-thanks": 1,
+      "you-already-know-sha": 1
+    },
+    "places": {
+      "Belgium": 1,
+      "California": 5,
+      "Florida": 1,
+      "France": 2,
+      "Georgia": 2,
+      "Hertfordshire": 3,
+      "Illinois": 4,
+      "London": 14,
+      "New Hampshire": 1,
+      "New York tri-state": 18,
+      "North Carolina": 1,
+      "Ontario": 1,
+      "Texas": 4,
+      "Washington": 1,
+      "Washington, D.C. area": 6
+    }
+  }
+}

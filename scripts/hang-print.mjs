@@ -22,7 +22,7 @@
 //   --caption / --caption-file   The hidden caption shown in the detail view.
 //   --slug        Override the slug derived from the title.
 //   --number      Plate number; defaults to the next after the highest.
-//   --edition     Default "Edition of 15".      --sizes  Default A0/A1/A2 prices.
+//   --edition     Default "Edition of 15 + 2 AP". Or e.g. "Edition of 10".      --sizes  Default A0/A1/A2 prices.
 //   --dry-run     Export to a temp file and describe the edits; write nothing.
 //
 // What it does, in order:
@@ -53,6 +53,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { THUMB_DIR, jpegSize, renderWall, replaceWall } from './build-home-wall.mjs';
 import { syncShopOrder } from './sync-shop-order.mjs';
+import { parseEdition, rebuildEditions } from './build-editions.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '..');
@@ -89,7 +90,10 @@ caption = curly(caption.replace(/\s+/g, ' ')).trim();
 if (!opts.shop && !opts['sold-out']) die('--shop <handle> is required, or --sold-out');
 const shopUrl = opts['sold-out'] ? null : (/^https?:/.test(opts.shop) ? opts.shop : SHOP + opts.shop.replace(/^\/+|\/+$/g, ''));
 const pair = opts.pair ?? null;
-const edition = opts.edition ?? 'Edition of 15';
+// New works carry two artist's proofs (from 14 Dec 2026). Works hung before
+// stay "Edition of 15": their editions were sold without proofs.
+const edition = opts.edition ?? 'Edition of 15 + 2 AP';
+if (!parseEdition(edition)) die(`--edition "${edition}" must read "Edition of N" or "Edition of N + M AP" (the /editions page counts from it)`);
 const sizes = opts.sizes ?? 'A0 — £500 / A1 — £250 / A2 — £200';
 const slug = opts.slug ?? slugify(title);
 const today = new Date().toISOString().slice(0, 10);
@@ -225,6 +229,12 @@ writeFileSync(PRINTS, prints);
 writeFileSync(HOME, home);
 writeFileSync(DESIGN, design);
 const touched = ['prints/index.html', 'index.html', 'design.md', webRel, thumbRel];
+// A new work is a new row on /editions, and its label is checked there.
+try {
+  touched.push(...rebuildEditions());
+} catch (e) {
+  die(`editions page not rebuilt: ${e.message}`);
+}
 execFileSync('git', ['add', '--', ...touched], { cwd: repoRoot });
 // Sitemap dates move here too, not only in the pre-commit hook, so a commit
 // made without the hook (agent sessions, --no-verify) still passes CI.

@@ -331,7 +331,7 @@ are shown in the detail view as `No. 11`.
 
 **Price and Buy.** Every tombstone is always shown (it used to appear on
 hover only, and not at all on phones). For a work with `data-shop` the
-script rewrites it to "Edition of 15 · From £<lowest size>" and hangs a
+script rewrites it to "<edition> · From £<lowest size>" (e.g. "Edition of 15 · From £200") and hangs a
 black Buy button under it, linking straight to the Shopify product. The
 button is the `.hang`'s next sibling (a link can't nest inside the
 `.hang` link), absolutely placed and re-placed on resize; True scale

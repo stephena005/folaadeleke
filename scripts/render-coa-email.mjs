@@ -38,6 +38,11 @@ import { dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { readCertificate, CertificateError, decodeEntities, escapeHtml, slugify } from './lib/certificate.mjs';
+import { certificateEdition, EditionError, editionPhrase, editionRef, editionWords, editionNote, editionMark, editionTag } from './lib/edition.mjs';
+
+// Edition wording goes in with the template's own entities, so a certificate
+// without proofs renders byte for byte as it did before proofs existed.
+const ent = (s) => escapeHtml(s).replace(/’/g, '&rsquo;').replace(/·/g, '&middot;');
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '..');
@@ -337,6 +342,14 @@ const certificates = sources.map(({ sourcePath, data }) => {
   const missing = required.filter((key) => !data[key]);
   if (missing.length) fail(`${label} is missing: ${missing.join(', ')}`);
 
+  let edition;
+  try {
+    edition = certificateEdition(data, label);
+  } catch (error) {
+    if (error instanceof EditionError) fail(error.message);
+    throw error;
+  }
+
   const signedDate = data.signedDate ?? args['signed-date'];
   if (!signedDate) {
     fail(`no signed date for ${label} — add "signedDate" to the certificate data, or pass --signed-date "04 Sep 2026"`);
@@ -378,7 +391,7 @@ const certificates = sources.map(({ sourcePath, data }) => {
     }
   }
 
-  return { label, data, signedDate, workImage, token, verifyUrl };
+  return { label, data, edition, signedDate, workImage, token, verifyUrl };
 });
 
 // One email, one buyer. Two certificates in different names are two emails.
@@ -398,14 +411,25 @@ const data = first.data;
 const many = certificates.length > 1;
 
 // Per-certificate values, filled inside each TILE, PANEL and BUTTON copy.
-function certificateFields({ data, signedDate, workImage, verifyUrl }, index) {
+function certificateFields({ data, edition, signedDate, workImage, verifyUrl }, index) {
   return {
     '[WORK TITLE]': escapeHtml(data.title),
     '[YEAR]': escapeHtml(data.year),
-    '[EDITION NO]': escapeHtml(data.editionNumber),
+    // A proof's "AP" is set smaller, so "AP 1/2" fits the numeral's 42% cell
+    // on one line beside the note, and the number still leads.
+    '[EDITION NO]': escapeHtml(edition.proof ? editionMark(edition) : data.editionNumber),
+    '[EDITION NUMERAL]': edition.proof
+      ? `<span style="font-size:30px; letter-spacing:0.04em;">AP&nbsp;</span>${edition.number}`
+      : escapeHtml(data.editionNumber),
+    '[EDITION TAG]': ent(editionTag(edition)),
     '[EDITION TOTAL]': escapeHtml(data.editionTotal),
     '[EDITION NO WORD]': capitalise(toWords(data.editionNumber)),
     '[EDITION TOTAL WORD]': toWords(data.editionTotal),
+    '[EDITION PHRASE]': ent(editionPhrase(edition)),
+    '[EDITION OF]': ent(edition.label),
+    '[EDITION NOTE]': ent(editionNote(edition)),
+    '[EDITION WORDS]': ent(editionWords(edition)),
+    '[EDITION REF]': ent(editionRef(edition)),
     '[MEDIUM]': escapeHtml(data.medium),
     '[DIMENSIONS]': escapeHtml(data.dimensions),
     '[SIGNED DATE]': escapeHtml(signedDate),
@@ -420,7 +444,7 @@ function certificateFields({ data, signedDate, workImage, verifyUrl }, index) {
 // Values shared by the whole email.
 const count = certificates.length;
 const countWord = toWords(count);
-const editionOf = (c) => `${c.data.editionNumber}/${c.data.editionTotal}`;
+const editionOf = (c) => `${c.edition.proof ? editionMark(c.edition) : c.data.editionNumber}/${c.data.editionTotal}`;
 const shared = {
   '[COLLECTOR NAME]': escapeHtml(data.issuedTo),
   '[FIRST NAME]': escapeHtml(String(data.issuedTo).trim().split(/\s+/)[0]),
@@ -431,10 +455,10 @@ const shared = {
   '[TILE WIDTH]': `${(100 / count).toFixed(count === 3 ? 2 : 0)}%`,
   '[TILE PX]': String(Math.floor(560 / count)),
   '[WORKS LIST]': escapeHtml(joinList(certificates.map((c) => `${c.data.title} ${editionOf(c)}`))),
-  '[EDITIONS LIST]': escapeHtml(joinList(certificates.map((c) => `edition ${editionOf(c)} of ${c.data.title}`))),
-  '[EDITION WORDS LIST]': escapeHtml(joinList(certificates.map((c, i) => {
-    const words = `${toWords(c.data.editionNumber)} of ${toWords(c.data.editionTotal)}`;
-    return i === 0 ? capitalise(words) : words;
+  '[EDITIONS LIST]': ent(joinList(certificates.map((c) => `${editionRef(c.edition)} of ${c.data.title}`))),
+  '[EDITION WORDS LIST]': ent(joinList(certificates.map((c, i) => {
+    const words = editionWords(c.edition);
+    return i === 0 ? words : words.charAt(0).toLowerCase() + words.slice(1);
   })).replace(/ and /, ', and ')),
   // With one certificate the ONE blocks use these directly.
   ...(many ? {} : certificateFields(first, 0)),

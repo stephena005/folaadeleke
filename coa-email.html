@@ -90,8 +90,10 @@
 
       title          "If You Know You Know Sha"   → [WORK TITLE]
       year           "2026"                       → [YEAR]
-      editionNumber  "2"                          → [EDITION NO]
-      editionTotal   "15"                         → [EDITION TOTAL]
+      editionNumber  "2", or "AP 1" for a proof   → [EDITION NO]
+      editionTotal   "15", or "2" (proofs)        → [EDITION TOTAL]
+      editionLabel   "Edition of 15 + 2 AP"       — the certificate's
+                     data-edition; required on a proof (lib/edition.mjs)
       issuedTo       "Ada Nwosu"                  → [COLLECTOR NAME]
       medium         "Archival giclée, …"         → [MEDIUM]
       dimensions     "297 × 420 mm (A3)"          → [DIMENSIONS]
@@ -101,8 +103,17 @@
   Derived by the renderer:
 
       [FIRST NAME]         first word of issuedTo
-      [EDITION NO WORD]    "Two"     — the sign-off reads better in words
-      [EDITION TOTAL WORD] "fifteen"
+      [EDITION PHRASE]     "Edition 2 of 15" / "Artist’s proof 1 of 2"
+      [EDITION OF]         "Edition of 15" / "Edition of 15 + 2 AP"
+      [EDITION NOTE]       the line under the big number
+      [EDITION WORDS]      "Two of fifteen" — the sign-off reads better
+                           in words / "Artist’s proof one of two"
+      [EDITION REF]        "edition 2/15" / "artist’s proof 1/2"
+      [EDITION TAG]        "No restock" / "Artist’s proof"
+      [EDITION NUMERAL]    the panel's big number: [EDITION NO], with a
+                           proof's "AP" set smaller so "AP 1/2" fits
+      (wording from scripts/lib/edition.mjs, shared with the verify page;
+      a certificate without proofs reads as it always did)
       [VERIFY URL]         matched against verify/, or --verify-url
       [BUTTON LABEL]       "View certificate", or the work's title when
                            there is a button per work
@@ -233,7 +244,7 @@
 <body id="body" style="margin:0; padding:0; background-color:#faf9f7;">
 
   <div style="display:none; font-size:1px; color:#faf9f7; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">
-    <!-- ONE:START -->Edition [EDITION NO] of [EDITION TOTAL], recorded in your name. Your numbered digital certificate is inside.<!-- ONE:END --><!-- MANY:START -->[COUNT WORD CAP] editions, recorded in your name. Every numbered digital certificate is inside.<!-- MANY:END -->
+    <!-- ONE:START -->[EDITION PHRASE], recorded in your name. Your numbered digital certificate is inside.<!-- ONE:END --><!-- MANY:START -->[COUNT WORD CAP] editions, recorded in your name. Every numbered digital certificate is inside.<!-- MANY:END -->
   </div>
 
   <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#faf9f7;">
@@ -280,7 +291,7 @@
                   </td>
                   <td align="right" style="padding-bottom:16px;">
                     <p style="margin:0; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#6f6f6f;">
-                      [YEAR] &nbsp;&middot;&nbsp; Edition of [EDITION TOTAL]
+                      [YEAR] &nbsp;&middot;&nbsp; [EDITION OF]
                     </p>
                   </td>
                 </tr>
@@ -366,7 +377,7 @@
                         </td>
                         <td align="right">
                           <p style="margin:0; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#6f6f6f;">
-                            No restock
+                            [EDITION TAG]
                           </p>
                         </td>
                       </tr>
@@ -391,12 +402,12 @@
                       <tr>
                         <td width="42%" valign="middle" class="mobile-stack">
                           <p class="mobile-numeral" style="margin:0; font-family:'Courier New',Courier,monospace; font-size:56px; font-weight:bold; line-height:1; color:#111111;">
-                            [EDITION NO]<span style="font-weight:normal; color:#8a8a8a;">/</span><span style="color:#7a7a7a;">[EDITION TOTAL]</span>
+                            [EDITION NUMERAL]<span style="font-weight:normal; color:#8a8a8a;">/</span><span style="color:#7a7a7a;">[EDITION TOTAL]</span>
                           </p>
                         </td>
                         <td width="58%" valign="middle" class="mobile-stack">
                           <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:15px; line-height:1.6; color:#4f4f4f;">
-                            Once they&rsquo;re gone, they&rsquo;re gone. There will be no further prints in this edition.
+                            [EDITION NOTE]
                           </p>
                         </td>
                       </tr>
@@ -558,7 +569,7 @@
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr><td style="border-top:1px solid #dcdcdc; padding-top:28px;">
                   <p style="margin:0 0 14px; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#111111;">
-                    <!-- ONE:START -->Thank you for taking one. [EDITION NO WORD] of [EDITION TOTAL WORD] &mdash; that is a small room to be in.<!-- ONE:END --><!-- MANY:START -->Thank you for taking [COUNT WORD]. [EDITION WORDS LIST] &mdash; those are small rooms to be in.<!-- MANY:END -->
+                    <!-- ONE:START -->Thank you for taking one. [EDITION WORDS] &mdash; that is a small room to be in.<!-- ONE:END --><!-- MANY:START -->Thank you for taking [COUNT WORD]. [EDITION WORDS LIST] &mdash; those are small rooms to be in.<!-- MANY:END -->
                   </p>
                   <p style="margin:0; font-family:'Courier New',Courier,monospace; font-size:14px; letter-spacing:0.18em; color:#111111;">
                     &mdash; Fola
@@ -581,7 +592,7 @@
                 &copy; 2026 Fola Adeleke. All rights reserved.
               </p>
               <p style="margin:0; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.03em; color:#666666; line-height:1.9;">
-                You're receiving this because you bought <!-- ONE:START -->edition [EDITION NO]/[EDITION TOTAL] of [WORK TITLE]<!-- ONE:END --><!-- MANY:START -->[EDITIONS LIST]<!-- MANY:END -->.<br />
+                You're receiving this because you bought <!-- ONE:START -->[EDITION REF] of [WORK TITLE]<!-- ONE:END --><!-- MANY:START -->[EDITIONS LIST]<!-- MANY:END -->.<br />
                 Questions about the order? <a href="mailto:hello@folaadeleke.com" style="color:#111111; text-decoration:underline;">hello@folaadeleke.com</a>
                 &nbsp;&middot;&nbsp;
                 <a href="https://folaadeleke.com" style="color:#111111; text-decoration:underline;">Visit the site</a><br />

@@ -118,8 +118,11 @@ in nav/footer/brand contexts. Keep primary navigation small: Home, Products
   the outcome ("Hang Throne at the Entrance", "Correct print dimensions on
   eight verify pages").
 - Work on a branch and open a PR into `main`; don't push straight to `main`.
-- Print prices: A0 £500 / A1 £250 / A2 £200, Edition of 15, unless told
-  otherwise. A3 is no longer sold (dropped December 2026).
+- Print prices: A0 £500 / A1 £250 / A2 £200, unless told otherwise. New
+  prints are "Edition of 15 + 2 AP" (the `hang` default since 14 Dec 2026);
+  works hung before stay "Edition of 15". An edition that has sold a print
+  is locked (`scripts/build-editions.mjs`): never enlarge it or add proofs,
+  release a new edition under its own handle instead. A3 is no longer sold (dropped December 2026).
 - Shipping weights: A0 1 kg, A1/A2 0.5 kg. International shipping is tiered
   on order weight (under 1 kg £19.99, 1 kg and over £27.99), so a new print
   left at 0 kg ships too cheaply; `npm run shop` flags it.
