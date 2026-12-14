@@ -158,12 +158,13 @@ for (const h of hangs) {
   if (h.handle) {
     const want = shopSizes.map((s) => `${s} — ${money(p.variants[s])}`).join(' / ');
     const top = shopSizes[0]; // largest size the shop sells
-    const wantTomb = `Edition of 15 · ${top} — ${money(p.variants[top] ?? 0)}`;
+    const tombEdition = h.tomb.split(' · ')[0]; // "Edition of 15", "Edition of 15 + 2 AP"…
+    const wantTomb = `${tombEdition} · ${top} — ${money(p.variants[top] ?? 0)}`;
     if (h.sizes !== want) {
       fail('prints/index.html', `${h.title}: data-sizes says "${h.sizes}" but the shop sells ${want}`);
       if (fix) { wall = wall.replace(h.attrs, h.attrs.replace(`data-sizes="${h.sizes}"`, `data-sizes="${want}"`)); fixed++; }
     }
-    if (top && h.tomb !== wantTomb && h.tomb.startsWith('Edition of 15')) {
+    if (top && h.tomb !== wantTomb && h.tomb.startsWith('Edition of ')) {
       fail('prints/index.html', `${h.title}: tomb says "${h.tomb}" but ${top} is ${money(p.variants[top])}`);
       if (fix) { wall = wall.replace(`<b>${h.title.replace(/&/g, '&amp;')}</b><span>${h.tomb}</span>`, `<b>${h.title.replace(/&/g, '&amp;')}</b><span>${wantTomb}</span>`); fixed++; }
     }

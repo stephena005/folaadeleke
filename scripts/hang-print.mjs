@@ -22,7 +22,7 @@
 //   --caption / --caption-file   The hidden caption shown in the detail view.
 //   --slug        Override the slug derived from the title.
 //   --number      Plate number; defaults to the next after the highest.
-//   --edition     Default "Edition of 15". With proofs: "Edition of 10 + 2 AP".      --sizes  Default A0/A1/A2 prices.
+//   --edition     Default "Edition of 15 + 2 AP". Or e.g. "Edition of 10".      --sizes  Default A0/A1/A2 prices.
 //   --dry-run     Export to a temp file and describe the edits; write nothing.
 //
 // What it does, in order:
@@ -90,7 +90,9 @@ caption = curly(caption.replace(/\s+/g, ' ')).trim();
 if (!opts.shop && !opts['sold-out']) die('--shop <handle> is required, or --sold-out');
 const shopUrl = opts['sold-out'] ? null : (/^https?:/.test(opts.shop) ? opts.shop : SHOP + opts.shop.replace(/^\/+|\/+$/g, ''));
 const pair = opts.pair ?? null;
-const edition = opts.edition ?? 'Edition of 15';
+// New works carry two artist's proofs (from 14 Dec 2026). Works hung before
+// stay "Edition of 15": their editions were sold without proofs.
+const edition = opts.edition ?? 'Edition of 15 + 2 AP';
 if (!parseEdition(edition)) die(`--edition "${edition}" must read "Edition of N" or "Edition of N + M AP" (the /editions page counts from it)`);
 const sizes = opts.sizes ?? 'A0 — £500 / A1 — £250 / A2 — £200';
 const slug = opts.slug ?? slugify(title);

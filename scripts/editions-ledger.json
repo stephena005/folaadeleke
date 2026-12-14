@@ -66,6 +66,12 @@
       "qty": 1,
       "place": "Lagos",
       "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "novc",
+      "qty": 1,
+      "place": "London",
+      "source": "Shopify order (A2), refunded in part; the buyer kept the print. Shopify reports the line as refunded, so it is counted here."
     }
   ],
   "declared": {
