@@ -334,7 +334,7 @@ export function render(ledger, works, land) {
       : '<span class="nothumb"></span>';
     const placed = r.proofsPlaced ? `${r.sold}<span class="apn"> + ${r.proofsPlaced} AP</span>` : `${r.sold}`;
     const share = (r.sold + r.proofsPlaced) / (r.ed.size + r.ed.proofs);
-    return `        <tr data-wall="${i}" data-sold="${share.toFixed(4)}"${r.parent ? ' class="sub"' : ''}>
+    return `        <tr${r.id ? ` id="${esc(r.id)}"` : ''} data-wall="${i}" data-sold="${share.toFixed(4)}"${r.parent ? ' class="sub"' : ''}>
           <td class="no">${r.n ? String(r.n).padStart(2, '0') : '—'}</td>
           <td class="th">${thumb}</td>
           <td class="ti">${name}${note ? `<span class="off">${note}</span>` : ''}</td>
@@ -443,6 +443,8 @@ ${tableRows}
     th { font-size: 10px; font-weight: normal; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); text-align: left; padding: 0 8px 10px; border-bottom: 1px solid var(--black); }
     td { font-size: 12px; letter-spacing: 0.04em; padding: 8px; border-bottom: 1px solid var(--grey-light); vertical-align: middle; }
     tr.sub td.ti { padding-left: 24px; }
+    tbody tr { scroll-margin-top: calc(var(--nav-height) + 24px); }
+    tr:target td { background: var(--grey-light); }
     .no { width: 40px; color: var(--grey-mid); font-size: 10px; }
     .th { width: 56px; }
     .th img, .nothumb { display: block; width: 40px; height: 40px; object-fit: cover; background: var(--grey-light); }

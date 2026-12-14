@@ -213,6 +213,8 @@
     .detail-plate { font-size: 9px; letter-spacing: .3em; color: var(--muted); margin-bottom: 18px; text-transform: uppercase; }
     .detail-title { font-size: 13px; font-weight: normal; letter-spacing: .2em; text-transform: uppercase; line-height: 1.7; }
     .detail-edition { font-size: 10px; letter-spacing: .05em; color: var(--muted); margin: 8px 0 24px; }
+    .detail-edlink { align-self: flex-start; margin: -16px 0 24px; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--black); text-decoration: none; border-bottom: 1px solid var(--divider); padding-bottom: 2px; }
+    .detail-edlink:hover { border-bottom-color: var(--black); }
     .detail-caption { font-style: italic; font-size: 11px; line-height: 1.8; color: var(--muted); margin-bottom: 20px; }
     .detail-sizes { font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; }
     .detail-selected { font-size: 9px; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 24px; }
@@ -951,6 +953,10 @@
     <section class="g-faq" aria-labelledby="gFaqTitle">
       <h2 id="gFaqTitle">Questions</h2>
       <details>
+        <summary>How many of each print are left?</summary>
+        <p>Every edition is counted on the <a href="/editions">Editions</a> page: how many of each work have been placed, how many remain, and where the prints now live. When an edition sells out, it is closed for good.</p>
+      </details>
+      <details>
         <summary>Do you sell original pieces?</summary>
         <p>Not at the moment. Fola&#8217;s originals aren&#8217;t for sale. The work is released in numbered editions of 15 (newer works add two artist&#8217;s proofs), each with a numbered digital certificate of authenticity you can verify online, so collectors still hold something genuinely scarce. Prints aren&#8217;t hand-signed: the certificate is the record of authenticity. If you&#8217;re after something one-off, Fola does take commissions: <a href="/contact">Contact</a>.</p>
       </details>
@@ -981,6 +987,7 @@
         <div class="detail-plate" data-plate></div>
         <h1 class="detail-title" data-title></h1>
         <div class="detail-edition" data-edition></div>
+        <a class="detail-edlink" data-edlink href="/editions">See what&#8217;s left</a>
         <p class="detail-caption" data-caption></p>
         <div class="detail-sizes" data-sizes></div>
         <div class="detail-selected" data-selected></div>
@@ -1233,7 +1240,7 @@
         q('img').src = p.img; q('img').alt = p.title + ' — fine art print by Fola Adeleke';
         q('count').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(order.length).padStart(2, '0');
         q('plate').textContent = 'No. ' + String(p.n).padStart(2, '0') + (p.isNew ? '  ·  New' : '');
-        q('title').textContent = p.title; q('edition').textContent = p.edition; q('caption').textContent = p.caption; q('sizes').textContent = p.sizes;
+        q('title').textContent = p.title; q('edition').textContent = p.edition; q('edlink').href = '/editions#' + p.slug; q('caption').textContent = p.caption; q('sizes').textContent = p.sizes;
         var a = q('acquire');
         if (p.sold) { a.textContent = 'Sold out'; a.classList.add('sold'); a.removeAttribute('href'); }
         else { a.textContent = 'Acquire Print'; a.classList.remove('sold'); a.href = p.shop; }

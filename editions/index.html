@@ -112,6 +112,8 @@
     th { font-size: 10px; font-weight: normal; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); text-align: left; padding: 0 8px 10px; border-bottom: 1px solid var(--black); }
     td { font-size: 12px; letter-spacing: 0.04em; padding: 8px; border-bottom: 1px solid var(--grey-light); vertical-align: middle; }
     tr.sub td.ti { padding-left: 24px; }
+    tbody tr { scroll-margin-top: calc(var(--nav-height) + 24px); }
+    tr:target td { background: var(--grey-light); }
     .no { width: 40px; color: var(--grey-mid); font-size: 10px; }
     .th { width: 56px; }
     .th img, .nothumb { display: block; width: 40px; height: 40px; object-fit: cover; background: var(--grey-light); }
@@ -249,7 +251,7 @@
           <tr><th class="no" scope="col">No.</th><th class="th"><span class="vh">Image</span></th><th class="ti" scope="col">Work</th><th class="me" scope="col"><span class="vh">Edition</span></th><th class="num" scope="col">Placed</th><th class="num" scope="col">Available</th></tr>
         </thead>
         <tbody id="eds">
-        <tr data-wall="0" data-sold="0.0667">
+        <tr id="self-made" data-wall="0" data-sold="0.0667">
           <td class="no">63</td>
           <td class="th"><img src="/images/prints/thumbs/self-made.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#self-made">Self Made</a></td>
@@ -257,7 +259,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="1" data-sold="0.2000">
+        <tr id="city-girls" data-wall="1" data-sold="0.2000">
           <td class="no">01</td>
           <td class="th"><img src="/images/prints/thumbs/city-girls.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#city-girls">City Girls</a></td>
@@ -265,7 +267,7 @@
           <td class="num">3</td>
           <td class="num left">12<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="2" data-sold="0.0000">
+        <tr id="yemaya" data-wall="2" data-sold="0.0000">
           <td class="no">07</td>
           <td class="th"><img src="/images/prints/thumbs/yemaya.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#yemaya">Yemaya</a></td>
@@ -273,7 +275,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="3" data-sold="0.0000">
+        <tr id="unapologetic" data-wall="3" data-sold="0.0000">
           <td class="no">23</td>
           <td class="th"><img src="/images/prints/thumbs/unapologetic.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#unapologetic">Unapologetic</a></td>
@@ -281,7 +283,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="4" data-sold="0.4667">
+        <tr id="no-vc" data-wall="4" data-sold="0.4667">
           <td class="no">24</td>
           <td class="th"><img src="/images/prints/thumbs/no-vc.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#no-vc">No VC / No Vacation</a></td>
@@ -289,7 +291,7 @@
           <td class="num">7</td>
           <td class="num left">8<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="5" data-sold="0.6000">
+        <tr id="sisterhood" data-wall="5" data-sold="0.6000">
           <td class="no">26</td>
           <td class="th"><img src="/images/prints/thumbs/sisterhood.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#sisterhood">Sisterhood</a></td>
@@ -297,7 +299,7 @@
           <td class="num">9</td>
           <td class="num left">6<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="6" data-sold="0.0000">
+        <tr id="the-crown-she-carries" data-wall="6" data-sold="0.0000">
           <td class="no">29</td>
           <td class="th"><img src="/images/prints/thumbs/the-crown-she-carries.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#the-crown-she-carries">The Crown She Carries</a></td>
@@ -305,7 +307,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="7" data-sold="0.2000">
+        <tr id="centre-of-the-stage" data-wall="7" data-sold="0.2000">
           <td class="no">32</td>
           <td class="th"><img src="/images/prints/thumbs/centre-of-the-stage.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#centre-of-the-stage">Centre of the Stage</a></td>
@@ -313,7 +315,7 @@
           <td class="num">3</td>
           <td class="num left">12<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="8" data-sold="0.0000">
+        <tr id="attention-seeker" data-wall="8" data-sold="0.0000">
           <td class="no">33</td>
           <td class="th"><img src="/images/prints/thumbs/attention-seeker.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#attention-seeker">Attention Seeker</a></td>
@@ -321,7 +323,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="9" data-sold="0.0000">
+        <tr id="on-point" data-wall="9" data-sold="0.0000">
           <td class="no">35</td>
           <td class="th"><img src="/images/prints/thumbs/on-point.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#on-point">On Point</a></td>
@@ -329,7 +331,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="10" data-sold="0.0000">
+        <tr id="spotlight" data-wall="10" data-sold="0.0000">
           <td class="no">39</td>
           <td class="th"><img src="/images/prints/thumbs/spotlight.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#spotlight">Spotlight</a></td>
@@ -337,7 +339,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="11" data-sold="0.0000">
+        <tr id="red-carpet-ready" data-wall="11" data-sold="0.0000">
           <td class="no">41</td>
           <td class="th"><img src="/images/prints/thumbs/red-carpet-ready.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#red-carpet-ready">Red Carpet Ready</a></td>
@@ -345,7 +347,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="12" data-sold="0.0667">
+        <tr id="at-ease" data-wall="12" data-sold="0.0667">
           <td class="no">46</td>
           <td class="th"><img src="/images/prints/thumbs/at-ease.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#at-ease">At Ease</a></td>
@@ -353,7 +355,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="13" data-sold="0.0000">
+        <tr id="naija-chairwoman" data-wall="13" data-sold="0.0000">
           <td class="no">56</td>
           <td class="th"><img src="/images/prints/thumbs/naija-chairwoman.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#naija-chairwoman">Naija Chairwoman</a></td>
@@ -361,7 +363,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="14" data-sold="0.0000">
+        <tr id="one-vow" data-wall="14" data-sold="0.0000">
           <td class="no">05</td>
           <td class="th"><img src="/images/prints/thumbs/one-vow.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#one-vow">One Vow</a></td>
@@ -369,7 +371,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="15" data-sold="0.1333">
+        <tr id="anniversary" data-wall="15" data-sold="0.1333">
           <td class="no">11</td>
           <td class="th"><img src="/images/prints/thumbs/anniversary.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#anniversary">Anniversary</a></td>
@@ -377,7 +379,7 @@
           <td class="num">2</td>
           <td class="num left">13<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="16" data-sold="0.2000">
+        <tr id="black-excellence" data-wall="16" data-sold="0.2000">
           <td class="no">14</td>
           <td class="th"><img src="/images/prints/thumbs/black-excellence.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#black-excellence">Black Excellence</a></td>
@@ -385,7 +387,7 @@
           <td class="num">3</td>
           <td class="num left">12<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="17" data-sold="0.1333">
+        <tr id="husband-and-wife" data-wall="17" data-sold="0.1333">
           <td class="no">19</td>
           <td class="th"><img src="/images/prints/thumbs/husband-and-wife.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#husband-and-wife">Husband &amp; Wife</a></td>
@@ -393,7 +395,7 @@
           <td class="num">2</td>
           <td class="num left">13<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="18" data-sold="0.0667">
+        <tr id="kingdom-we-carry" data-wall="18" data-sold="0.0667">
           <td class="no">27</td>
           <td class="th"><img src="/images/prints/thumbs/kingdom-we-carry.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#kingdom-we-carry">The Kingdom We Carry</a></td>
@@ -401,7 +403,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="19" data-sold="0.0000">
+        <tr id="state-of-the-union" data-wall="19" data-sold="0.0000">
           <td class="no">28</td>
           <td class="th"><img src="/images/prints/thumbs/state-of-the-union.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#state-of-the-union">State of the Union</a></td>
@@ -409,7 +411,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="20" data-sold="0.0000">
+        <tr id="i-do" data-wall="20" data-sold="0.0000">
           <td class="no">31</td>
           <td class="th"><img src="/images/prints/thumbs/i-do.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#i-do">I Do</a></td>
@@ -417,7 +419,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="21" data-sold="0.0000">
+        <tr id="loud-cloth" data-wall="21" data-sold="0.0000">
           <td class="no">37</td>
           <td class="th"><img src="/images/prints/thumbs/loud-cloth.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#loud-cloth">Loud Cloth</a></td>
@@ -425,7 +427,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="22" data-sold="0.0667">
+        <tr id="bound" data-wall="22" data-sold="0.0667">
           <td class="no">44</td>
           <td class="th"><img src="/images/prints/thumbs/bound.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#bound">Bound</a></td>
@@ -433,7 +435,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="23" data-sold="0.0667">
+        <tr id="right-of-way" data-wall="23" data-sold="0.0667">
           <td class="no">47</td>
           <td class="th"><img src="/images/prints/thumbs/right-of-way.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#right-of-way">Right of Way</a></td>
@@ -441,7 +443,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="24" data-sold="0.0000">
+        <tr id="funke-plays-the-harp" data-wall="24" data-sold="0.0000">
           <td class="no">50</td>
           <td class="th"><img src="/images/prints/thumbs/funke-plays-the-harp.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#funke-plays-the-harp">Funke plays the harp</a></td>
@@ -449,7 +451,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="25" data-sold="0.0000">
+        <tr id="intimacy" data-wall="25" data-sold="0.0000">
           <td class="no">55</td>
           <td class="th"><img src="/images/prints/thumbs/intimacy.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#intimacy">Unspoken Intimacy</a></td>
@@ -457,7 +459,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="26" data-sold="0.0000">
+        <tr id="royalty" data-wall="26" data-sold="0.0000">
           <td class="no">60</td>
           <td class="th"><img src="/images/prints/thumbs/royalty.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#royalty">Royalty</a></td>
@@ -465,7 +467,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="27" data-sold="0.0000">
+        <tr id="to-serve-is-to-honour" data-wall="27" data-sold="0.0000">
           <td class="no">62</td>
           <td class="th"><img src="/images/prints/thumbs/to-serve-is-to-honour.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#to-serve-is-to-honour">To Serve Is to Honour</a></td>
@@ -473,7 +475,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="28" data-sold="0.0667">
+        <tr id="mother-of-a-nation" data-wall="28" data-sold="0.0667">
           <td class="no">02</td>
           <td class="th"><img src="/images/prints/thumbs/mother-of-a-nation.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#mother-of-a-nation">Mother of a Nation</a></td>
@@ -481,7 +483,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="29" data-sold="0.0000">
+        <tr id="girl-dad" data-wall="29" data-sold="0.0000">
           <td class="no">03</td>
           <td class="th"><img src="/images/prints/thumbs/girl-dad.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#girl-dad">Girl Dad</a></td>
@@ -489,7 +491,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="30" data-sold="0.0000">
+        <tr id="family-council" data-wall="30" data-sold="0.0000">
           <td class="no">13</td>
           <td class="th"><img src="/images/prints/thumbs/family-council.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#family-council">Family Council</a></td>
@@ -497,7 +499,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="31" data-sold="0.0000">
+        <tr id="my-sons-father" data-wall="31" data-sold="0.0000">
           <td class="no">15</td>
           <td class="th"><img src="/images/prints/thumbs/my-sons-father.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#my-sons-father">My Son’s Father Was Fatherless</a></td>
@@ -505,7 +507,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="32" data-sold="0.2000">
+        <tr id="elders-guidance" data-wall="32" data-sold="0.2000">
           <td class="no">18</td>
           <td class="th"><img src="/images/prints/thumbs/elders-guidance.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#elders-guidance">Elders Guidance</a></td>
@@ -513,7 +515,7 @@
           <td class="num">3</td>
           <td class="num left">12<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="33" data-sold="0.0667">
+        <tr id="papas-girl" data-wall="33" data-sold="0.0667">
           <td class="no">30</td>
           <td class="th"><img src="/images/prints/thumbs/papas-girl.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#papas-girl">Papa’s Girl</a></td>
@@ -521,7 +523,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="34" data-sold="0.0000">
+        <tr id="bearing-fruit" data-wall="34" data-sold="0.0000">
           <td class="no">36</td>
           <td class="th"><img src="/images/prints/thumbs/bearing-fruit.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#bearing-fruit">Bearing Fruit</a></td>
@@ -529,7 +531,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="35" data-sold="0.1333">
+        <tr id="mummys-boy" data-wall="35" data-sold="0.1333">
           <td class="no">38</td>
           <td class="th"><img src="/images/prints/thumbs/mummys-boy.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#mummys-boy">Mummy’s Boy</a></td>
@@ -537,7 +539,7 @@
           <td class="num">2</td>
           <td class="num left">13<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="36" data-sold="0.0667">
+        <tr id="throne" data-wall="36" data-sold="0.0667">
           <td class="no">43</td>
           <td class="th"><img src="/images/prints/thumbs/throne.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#throne">Throne</a></td>
@@ -545,7 +547,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="37" data-sold="0.0667">
+        <tr id="water-arrival" data-wall="37" data-sold="0.0667">
           <td class="no">52</td>
           <td class="th"><img src="/images/prints/thumbs/water-arrival.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#water-arrival">Water Arrival</a></td>
@@ -553,7 +555,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="38" data-sold="0.0000">
+        <tr id="the-apple-fell-far-from-the-tree" data-wall="38" data-sold="0.0000">
           <td class="no">54</td>
           <td class="th"><img src="/images/prints/thumbs/the-apple-fell-far-from-the-tree.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#the-apple-fell-far-from-the-tree">The Apple Fell Far From The Tree</a></td>
@@ -561,7 +563,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="39" data-sold="0.0667">
+        <tr id="brotherhood" data-wall="39" data-sold="0.0667">
           <td class="no">04</td>
           <td class="th"><img src="/images/prints/thumbs/brotherhood.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#brotherhood">Brotherhood</a></td>
@@ -569,7 +571,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="40" data-sold="0.0000">
+        <tr id="community" data-wall="40" data-sold="0.0000">
           <td class="no">06</td>
           <td class="th"><img src="/images/prints/thumbs/community.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#community">Community</a></td>
@@ -577,7 +579,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="41" data-sold="0.0667">
+        <tr id="uncles-stay-lit" data-wall="41" data-sold="0.0667">
           <td class="no">09</td>
           <td class="th"><img src="/images/prints/thumbs/uncles-stay-lit.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#uncles-stay-lit">Uncles Stay Lit</a></td>
@@ -585,7 +587,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="42" data-sold="0.0667">
+        <tr id="we-give-thanks" data-wall="42" data-sold="0.0667">
           <td class="no">12</td>
           <td class="th"><img src="/images/prints/thumbs/we-give-thanks.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#we-give-thanks">We Give Thanks</a></td>
@@ -593,7 +595,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="43" data-sold="0.0000">
+        <tr id="birthday-function" data-wall="43" data-sold="0.0000">
           <td class="no">16</td>
           <td class="th"><img src="/images/prints/thumbs/birthday-function.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#birthday-function">Birthday Function</a></td>
@@ -601,7 +603,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="44" data-sold="0.0000">
+        <tr id="saturday-function" data-wall="44" data-sold="0.0000">
           <td class="no">17</td>
           <td class="th"><img src="/images/prints/thumbs/saturday-function.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#saturday-function">Saturday Function</a></td>
@@ -609,7 +611,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="45" data-sold="0.6667">
+        <tr id="loud-celebration" data-wall="45" data-sold="0.6667">
           <td class="no">25</td>
           <td class="th"><img src="/images/prints/thumbs/loud-celebration.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#loud-celebration">Loud Celebration</a></td>
@@ -617,7 +619,7 @@
           <td class="num">10</td>
           <td class="num left">5<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="46" data-sold="0.0000">
+        <tr id="h-enjoyment" data-wall="46" data-sold="0.0000">
           <td class="no">48</td>
           <td class="th"><img src="/images/prints/thumbs/h-enjoyment.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#h-enjoyment">H’Enjoyment</a></td>
@@ -625,7 +627,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="47" data-sold="0.2000">
+        <tr id="celebration" data-wall="47" data-sold="0.2000">
           <td class="no">53</td>
           <td class="th"><img src="/images/prints/thumbs/celebration.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#celebration">Celebration</a></td>
@@ -633,7 +635,7 @@
           <td class="num">3</td>
           <td class="num left">12<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="48" data-sold="0.0667">
+        <tr id="loud-community" data-wall="48" data-sold="0.0667">
           <td class="no">58</td>
           <td class="th"><img src="/images/prints/thumbs/loud-community.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#loud-community">Loud Community</a></td>
@@ -641,7 +643,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="49" data-sold="0.0667">
+        <tr id="loud-ancestors" data-wall="49" data-sold="0.0667">
           <td class="no">08</td>
           <td class="th"><img src="/images/prints/thumbs/loud-ancestors.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#loud-ancestors">Loud Ancestors</a></td>
@@ -649,7 +651,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="50" data-sold="0.0000">
+        <tr id="life-of-a-masquerade" data-wall="50" data-sold="0.0000">
           <td class="no">10</td>
           <td class="th"><img src="/images/prints/thumbs/life-of-a-masquerade.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#life-of-a-masquerade">Life of a Masquerade</a></td>
@@ -657,7 +659,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="51" data-sold="0.2000">
+        <tr id="iykyk" data-wall="51" data-sold="0.2000">
           <td class="no">20</td>
           <td class="th"><img src="/images/prints/thumbs/iykyk.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#iykyk">If You Know, You Know, Sha</a></td>
@@ -665,7 +667,7 @@
           <td class="num">3</td>
           <td class="num left">12<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="52" data-sold="0.0667">
+        <tr id="drowned-kehinde" data-wall="52" data-sold="0.0667">
           <td class="no">21</td>
           <td class="th"><img src="/images/prints/thumbs/drowned-kehinde.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#drowned-kehinde">Drowned in Native Cloth — Kehinde</a></td>
@@ -673,7 +675,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="53" data-sold="0.0667">
+        <tr id="drowned-taiwo" data-wall="53" data-sold="0.0667">
           <td class="no">22</td>
           <td class="th"><img src="/images/prints/thumbs/drowned-taiwo.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#drowned-taiwo">Drowned in Native Cloth — Taiwo</a></td>
@@ -681,7 +683,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="54" data-sold="0.0000">
+        <tr id="the-land-is-green" data-wall="54" data-sold="0.0000">
           <td class="no">34</td>
           <td class="th"><img src="/images/prints/thumbs/the-land-is-green.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#the-land-is-green">The Land Is Green</a></td>
@@ -689,7 +691,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="55" data-sold="0.1333">
+        <tr id="drowned-in-native" data-wall="55" data-sold="0.1333">
           <td class="no">40</td>
           <td class="th"><img src="/images/prints/thumbs/drowned-in-native.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#drowned-in-native">Drowned in Native</a></td>
@@ -697,7 +699,7 @@
           <td class="num">2</td>
           <td class="num left">13<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="56" data-sold="0.1333">
+        <tr id="elegant-roots" data-wall="56" data-sold="0.1333">
           <td class="no">42</td>
           <td class="th"><img src="/images/prints/thumbs/elegant-roots.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#elegant-roots">Elegant Roots</a></td>
@@ -705,7 +707,7 @@
           <td class="num">2</td>
           <td class="num left">13<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="57" data-sold="0.0000">
+        <tr id="native-denim" data-wall="57" data-sold="0.0000">
           <td class="no">45</td>
           <td class="th"><img src="/images/prints/thumbs/native-denim.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#native-denim">Native Denim</a></td>
@@ -713,7 +715,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="58" data-sold="0.0667">
+        <tr id="you-already-know-sha" data-wall="58" data-sold="0.0667">
           <td class="no">49</td>
           <td class="th"><img src="/images/prints/thumbs/you-already-know-sha.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#you-already-know-sha">You already know sha</a></td>
@@ -721,7 +723,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="59" data-sold="0.0000">
+        <tr id="beyond-the-ocean" data-wall="59" data-sold="0.0000">
           <td class="no">51</td>
           <td class="th"><img src="/images/prints/thumbs/beyond-the-ocean.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#beyond-the-ocean">Beyond the Ocean</a></td>
@@ -729,7 +731,7 @@
           <td class="num">0</td>
           <td class="num left">15<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="60" data-sold="0.1333">
+        <tr id="lagbaja" data-wall="60" data-sold="0.1333">
           <td class="no">57</td>
           <td class="th"><img src="/images/prints/thumbs/lagbaja.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#lagbaja">Lagbaja</a></td>
@@ -737,7 +739,7 @@
           <td class="num">2</td>
           <td class="num left">13<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="61" data-sold="0.0667">
+        <tr id="tradition-imagination" data-wall="61" data-sold="0.0667">
           <td class="no">59</td>
           <td class="th"><img src="/images/prints/thumbs/tradition-imagination.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#tradition-imagination">Tradition Imagination</a></td>
@@ -745,7 +747,7 @@
           <td class="num">1</td>
           <td class="num left">14<span class="of"> / 15</span></td>
         </tr>
-        <tr data-wall="62" data-sold="0.0000">
+        <tr id="never-easy" data-wall="62" data-sold="0.0000">
           <td class="no">61</td>
           <td class="th"><img src="/images/prints/thumbs/never-easy.jpg" alt="" width="40" height="40" loading="lazy" decoding="async" /></td>
           <td class="ti"><a href="/prints#never-easy">Never Easy</a></td>
