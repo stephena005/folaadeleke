@@ -251,7 +251,7 @@
           </div>
           <div class="content-panel">
             <div class="top-meta">
-              <div class="top-meta-text">NO RESTOCK<span>&middot;</span><span>ONE OF {{EDITION_TOTAL_WORD}}</span></div>
+              <div class="top-meta-text">{{STRIP_LEFT}}<span>&middot;</span><span>{{STRIP_RIGHT}}</span></div>
             </div>
             <div class="body-main">
               <div class="label">The Work</div>
@@ -260,9 +260,9 @@
                 <div class="year">{{YEAR}}</div>
                 <div class="year-line"></div>
               </div>
-              <div class="edition-section">
-                <div><span class="edition-num">{{EDITION_NUM}}</span><span class="edition-slash">/</span><span class="edition-total">{{EDITION_TOTAL}}</span></div>
-                <div class="edition-text">Once they&rsquo;re gone, they&rsquo;re gone. There will be no further prints in this edition.</div>
+              <div class="edition-section"{{EDITION_ATTR}}>
+                <div><span class="edition-num">{{EDITION_MARK}}</span><span class="edition-slash">/</span><span class="edition-total">{{EDITION_TOTAL}}</span></div>
+                <div class="edition-text">{{EDITION_NOTE}}</div>
               </div>
             </div>
             <div class="footer-block">
@@ -296,7 +296,7 @@
     <div class="verify-details">
       <dl>
         <dt>Work</dt><dd>{{TITLE}}</dd>
-        <dt>Edition</dt><dd>{{EDITION_NUM}} of {{EDITION_TOTAL}}</dd>
+        <dt>Edition</dt><dd>{{EDITION_LINE}}</dd>
         <dt>Dimensions</dt><dd>{{DIMENSIONS}}</dd>
         <dt>Medium</dt><dd>{{MEDIUM}}</dd>
         <dt>Issued to</dt><dd>{{ISSUED_TO}}</dd>

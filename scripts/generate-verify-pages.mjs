@@ -21,6 +21,7 @@ import { dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { readCertificate, decodeEntities, escapeHtml, CertificateError } from './lib/certificate.mjs';
+import { editionMark, editionNote, editionStrip, editionLine } from './lib/edition.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '..');
@@ -55,9 +56,11 @@ function artworkFor(cert, manifest) {
   return cert.artSrc;
 }
 
-const NUMBER_WORDS = ['', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE',
-  'TEN', 'ELEVEN', 'TWELVE', 'THIRTEEN', 'FOURTEEN', 'FIFTEEN', 'SIXTEEN', 'SEVENTEEN',
-  'EIGHTEEN', 'NINETEEN', 'TWENTY'];
+// The edition wording (top strip, the line under the number, the detail row)
+// comes from lib/edition.mjs, shared with the delivery email, so a proof and a
+// numbered print are described the same way everywhere. Typographic marks go
+// in as entities, the way the template has always written them.
+const ent = (s) => escapeHtml(s).replace(/’/g, '&rsquo;').replace(/·/g, '&middot;');
 
 function fail(message) {
   console.error(`generate-verify-pages: ${message}`);
@@ -79,17 +82,20 @@ function displayName(issuedTo) {
 }
 
 function render(template, cert, token, manifest) {
-  const total = Number(cert.text.editionTotal);
-  const totalWord = NUMBER_WORDS[total];
-  if (!totalWord) fail(`${cert.file} has an edition total of ${cert.text.editionTotal}, which has no word form here`);
+  const e = cert.edition;
+  const [stripLeft, stripRight] = editionStrip(e);
 
   const values = {
     TOKEN: token,
     TITLE: cert.raw.title,
     YEAR: cert.raw.year,
-    EDITION_NUM: cert.raw.editionNumber,
+    STRIP_LEFT: ent(stripLeft),
+    STRIP_RIGHT: ent(stripRight),
+    EDITION_ATTR: e.stated ? ` data-edition="${ent(e.label)}"` : '',
+    EDITION_MARK: e.proof ? ent(editionMark(e)) : cert.raw.editionNumber,
     EDITION_TOTAL: cert.raw.editionTotal,
-    EDITION_TOTAL_WORD: totalWord,
+    EDITION_NOTE: ent(editionNote(e)),
+    EDITION_LINE: e.proof || e.proofs ? ent(editionLine(e)) : `${cert.raw.editionNumber} of ${cert.raw.editionTotal}`,
     MEDIUM: cert.raw.medium,
     DIMENSIONS: cert.raw.dimensions,
     ISSUED_TO: displayName(cert.raw.issuedTo),

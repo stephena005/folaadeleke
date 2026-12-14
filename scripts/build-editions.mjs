@@ -55,6 +55,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseEdition } from './lib/edition.mjs';
 
 const API_VERSION = '2026-10';
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -116,13 +117,8 @@ export function placeFor(addr) {
   return COUNTRIES[country] ?? null;
 }
 
-/** "Edition of 15" / "Edition of 15 + 2 AP" → { size, proofs, label }; null if it does not parse. */
-export function parseEdition(label) {
-  const m = String(label ?? '').trim().match(/^Edition of (\d+)(?:\s*\+\s*(\d+)\s*APs?)?$/i);
-  if (!m || +m[1] < 1) return null;
-  const size = +m[1], proofs = m[2] ? +m[2] : 0;
-  return { size, proofs, label: proofs ? `Edition of ${size} + ${proofs} AP` : `Edition of ${size}` };
-}
+// One parser for every edition label: the wall, the ledger and the certificates.
+export { parseEdition };
 
 /** Reduce orders to { sold: {handle: n}, places: {place: n} }. */
 export function tally(orders, known) {
