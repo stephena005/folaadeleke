@@ -1,0 +1,123 @@
+{
+  "asOf": "2026-12-14",
+  "offShop": [
+    {
+      "handle": "drowned-in-cloth-kehinde",
+      "title": "Drowned in Native Cloth — Kehinde",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "drowned-in-cloth",
+      "title": "Drowned in Native Cloth — Taiwo",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "elders-guidance",
+      "title": "Elders Guidance",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "husband-and-wife",
+      "title": "Husband & Wife",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "lagbaja",
+      "title": "Lagbaja",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "loud-ancestors",
+      "title": "Loud Ancestors",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "loud-community",
+      "title": "Loud Community",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "sundays-best",
+      "title": "Sundays Best",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "tradition-imagination",
+      "title": "Tradition Imagination",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    },
+    {
+      "handle": "uncles-stay-lit",
+      "title": "Uncles Stay Lit",
+      "qty": 1,
+      "place": "Lagos",
+      "source": "The Wheatbaker, Lagos — commission, A2"
+    }
+  ],
+  "shop": {
+    "sold": {
+      "anniversary": 2,
+      "at-ease": 1,
+      "black-excellence": 3,
+      "bound": 1,
+      "brotherhood": 1,
+      "celebration": 3,
+      "centre-of-stage": 3,
+      "city-girls": 3,
+      "drowned-in-native": 2,
+      "elders-guidance": 2,
+      "elegant-roots": 2,
+      "husband-and-wife": 1,
+      "if-you-know-you-know-sha": 3,
+      "kingdom-we-carry": 1,
+      "lagbaja": 1,
+      "loud-celebration": 10,
+      "mother-of-a-nation": 1,
+      "mummys-boy": 2,
+      "novc": 6,
+      "papa-s-girl": 1,
+      "right-of-way": 1,
+      "self-made": 1,
+      "sisterhood": 9,
+      "throne": 1,
+      "water-arrival": 1,
+      "we-give-thanks": 1,
+      "you-already-know-sha": 1
+    },
+    "places": {
+      "Belgium": 1,
+      "California": 5,
+      "Florida": 1,
+      "France": 2,
+      "Georgia": 2,
+      "Hertfordshire": 3,
+      "Illinois": 4,
+      "London": 14,
+      "New Hampshire": 1,
+      "New York tri-state": 18,
+      "North Carolina": 1,
+      "Ontario": 1,
+      "Texas": 4,
+      "Washington": 1,
+      "Washington, D.C. area": 6
+    }
+  }
+}
