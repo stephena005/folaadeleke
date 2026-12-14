@@ -9,7 +9,7 @@
    taken from the render, so a swapped print sits in the same sunlight. */
 (function () {
   var R = window.ROOM;
-  var SPEC = 'Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered certificate of authenticity';
+  var SPEC = 'Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered digital certificate of authenticity';
   var SIZES = [{ id: 'A2', price: 200 }, { id: 'A1', price: 250 }, { id: 'A0', price: 500 }];
   var SHOP = 'https://shop.folaadeleke.com/products/';
 
