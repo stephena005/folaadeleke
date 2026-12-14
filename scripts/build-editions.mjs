@@ -1,23 +1,40 @@
 #!/usr/bin/env node
-// Builds /editions: how many of each edition of 15 are placed and how many
-// remain, and a map of where the placed prints now hang.
+// Builds /editions: how many of each edition are placed and how many remain,
+// and a map of where the placed prints now hang.
 //
 //   npm run editions                          # rebuild the page from the ledger
 //   npm run editions -- --refresh             # pull orders from Shopify first
 //   npm run editions -- --orders orders.json  # …or from a saved orders query
 //   npm run editions -- --dry-run             # print the figures, write nothing
 //
-// AN EDITION IS 15 PER ARTWORK, ACROSS ALL SIZES. The certificates are
-// numbered that way (Loud Celebration 1–9 spans A1 and A2), and the A3s sold
-// before December 2026 count too. Shopify stock is per size, so it cannot
-// say how many of an edition are left: this page counts orders instead.
+// EDITION SIZE. A work's edition is its wall label, data-edition on
+// prints/index.html: "Edition of 15", or with artist's proofs
+// "Edition of 15 + 2 AP". hang-print.mjs --edition sets it. Works that are not
+// on the wall (a grand edition sold from its own product, a retired work)
+// take theirs from `works` in the ledger. The count is per artwork across all
+// sizes, the way the certificates are numbered (Loud Celebration 1–9 spans A1
+// and A2); the A3s sold before December 2026 count too. Shopify stock is per
+// size, so it cannot say how many of an edition are left: this counts orders.
 //
-// Sources, both in scripts/editions-ledger.json:
-//   shop     — generated. Shopify orders, less test, cancelled and refunded
-//              lines (currentQuantity). Rewritten by --refresh / --orders.
-//   offShop  — kept by hand. Sales that never went through Shopify (the
-//              Wheatbaker commission). Add a line per print when one is sold
-//              directly, with the place it went to.
+// THE LOCK. Once a work has placed a print, its edition is the promise that
+// buyer paid for. The first build after its first sale records the label in
+// `declared`, and from then on this script and check-site.mjs refuse a label
+// that differs: no larger edition, no proofs added after the fact. To offer
+// more, release a new edition under its own handle (add it to `works`, with
+// `after` to sit it under the original) — never re-label the old one.
+//
+// ARTIST'S PROOFS. Shown beside the numbered edition, never counted in
+// "Available": proofs are not on general sale. Record a placed proof in
+// `offShop` with "proof": true. Shopify orders always count as numbered.
+//
+// Sources, in scripts/editions-ledger.json:
+//   shop      — generated. Shopify orders, less test, cancelled and refunded
+//               lines (currentQuantity). Rewritten by --refresh / --orders.
+//   declared  — generated. The lock above.
+//   offShop   — by hand. Sales that never went through Shopify (the
+//               Wheatbaker commission, proofs). One line per print, with the
+//               place it went to.
+//   works     — by hand. Editions not on the wall: { title, edition, after? }.
 //
 // PRIVACY. This repository and the page are public. Nothing about a buyer is
 // stored here: orders are reduced to a count per work and a count per place,
@@ -37,10 +54,9 @@
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve, basename } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const API_VERSION = '2026-10';
-const EDITION = 15;
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '..');
 const PRINTS = resolve(repoRoot, 'prints/index.html');
@@ -100,8 +116,16 @@ export function placeFor(addr) {
   return COUNTRIES[country] ?? null;
 }
 
+/** "Edition of 15" / "Edition of 15 + 2 AP" → { size, proofs, label }; null if it does not parse. */
+export function parseEdition(label) {
+  const m = String(label ?? '').trim().match(/^Edition of (\d+)(?:\s*\+\s*(\d+)\s*APs?)?$/i);
+  if (!m || +m[1] < 1) return null;
+  const size = +m[1], proofs = m[2] ? +m[2] : 0;
+  return { size, proofs, label: proofs ? `Edition of ${size} + ${proofs} AP` : `Edition of ${size}` };
+}
+
 /** Reduce orders to { sold: {handle: n}, places: {place: n} }. */
-export function tally(orders, wall) {
+export function tally(orders, known) {
   const sold = {};
   const places = {};
   const unplaced = [];
@@ -111,7 +135,7 @@ export function tally(orders, wall) {
     for (const li of o.lineItems?.nodes ?? []) {
       const handle = li.product?.handle;
       const qty = li.currentQuantity ?? 0;
-      if (!handle || qty <= 0 || !wall.has(handle)) continue; // figures, wallpapers, refunds
+      if (!handle || qty <= 0 || !known.has(handle)) continue; // figures, wallpapers, refunds
       sold[handle] = (sold[handle] ?? 0) + qty;
       prints += qty;
     }
@@ -127,16 +151,70 @@ function sortObj(o) {
   return Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
 }
 
-/** Works on the wall, in hanging order: { handle, title, n, id, thumb }. */
+/** Works on the wall, in hanging order: { handle, title, n, id, thumb, edition }. */
 export function wallWorks(html) {
   const wall = html.slice(Math.max(0, html.indexOf('id="track"')));
   const works = [];
-  const re = /<a class="hang[^"]*" href="#([^"]+)"[^>]*?\s+data-n="(\d+)" data-title="([^"]+)"[^>]*?data-shop="https:\/\/shop\.folaadeleke\.com\/products\/([^"?#/]+)"[\s\S]*?<img src="\/images\/prints\/web\/([^"]+)"/g;
+  const re = /<a class="hang[^"]*" href="#([^"]+)"[^>]*?\s+data-n="(\d+)" data-title="([^"]+)" data-edition="([^"]*)"[^>]*?data-shop="https:\/\/shop\.folaadeleke\.com\/products\/([^"?#/]+)"[\s\S]*?<img src="\/images\/prints\/web\/([^"]+)"/g;
   for (const m of wall.matchAll(re)) {
-    if (works.some((w) => w.handle === m[4])) continue;
-    works.push({ id: m[1], n: +m[2], title: m[3], handle: m[4], thumb: `/images/prints/thumbs/${m[5]}` });
+    if (works.some((w) => w.handle === m[5])) continue;
+    works.push({ id: m[1], n: +m[2], title: m[3], edition: m[4], handle: m[5], thumb: `/images/prints/thumbs/${m[6]}` });
   }
   return works;
+}
+
+/**
+ * Every row the page shows, in order, with its parsed edition and counts.
+ * Throws on a label that does not parse.
+ */
+export function editionRows(ledger, works) {
+  const offShop = ledger.offShop ?? [];
+  const extra = ledger.works ?? {};
+  const sold = { ...(ledger.shop?.sold ?? {}) };
+  const proofs = {};
+  for (const s of offShop) {
+    if (s.proof) proofs[s.handle] = (proofs[s.handle] ?? 0) + s.qty;
+    else sold[s.handle] = (sold[s.handle] ?? 0) + s.qty;
+  }
+
+  const rows = works.map((w) => ({ ...w, source: `prints/index.html (${w.title})` }));
+  const seen = new Set(rows.map((r) => r.handle));
+  const pending = [...new Set([...Object.keys(extra), ...Object.keys(sold), ...Object.keys(proofs)])]
+    .filter((h) => !seen.has(h)).sort();
+  for (const h of pending) {
+    const cfg = extra[h];
+    if (!cfg) throw new Error(`"${h}" has sales but is neither on the wall nor in the ledger's works — add { "title", "edition" } for it`);
+    const row = { handle: h, title: cfg.title, edition: cfg.edition, n: null, id: null, thumb: cfg.thumb ?? null, offWall: true, source: `editions-ledger.json works["${h}"]` };
+    const at = cfg.after ? rows.findIndex((r) => r.handle === cfg.after) : -1;
+    if (at >= 0) {
+      let i = at + 1;
+      while (i < rows.length && rows[i].parent === cfg.after) i++;
+      rows.splice(i, 0, { ...row, parent: cfg.after });
+    } else rows.push(row);
+  }
+
+  return rows.map((r) => {
+    const ed = parseEdition(r.edition);
+    if (!ed) throw new Error(`${r.source}: edition "${r.edition}" does not read as "Edition of N" or "Edition of N + M AP"`);
+    return { ...r, ed, sold: sold[r.handle] ?? 0, proofsPlaced: proofs[r.handle] ?? 0 };
+  });
+}
+
+/** Problems with the lock: a work with placed prints whose label moved. */
+export function lockProblems(ledger, rows) {
+  const declared = ledger.declared ?? {};
+  const out = [];
+  for (const r of rows) {
+    const was = declared[r.handle];
+    const placed = r.sold + r.proofsPlaced;
+    if (placed && !was) out.push(`${r.title}: has ${placed} placed but no declared edition — run: npm run editions`);
+    if (was && was !== r.ed.label) {
+      out.push(`${r.title}: sold as "${was}" but ${r.source} now says "${r.ed.label}". A sold edition cannot change — release a new edition under its own handle instead (see scripts/build-editions.mjs).`);
+    }
+    if (r.sold > r.ed.size) out.push(`${r.title}: ${r.sold} numbered prints placed, more than an edition of ${r.ed.size}`);
+    if (r.proofsPlaced > r.ed.proofs) out.push(`${r.title}: ${r.proofsPlaced} proofs placed, but the edition has ${r.ed.proofs} AP`);
+  }
+  return out;
 }
 
 function loadEnv() {
@@ -212,31 +290,23 @@ function renderMap(places, land) {
       </svg>`;
 }
 
-function meter(sold) {
+// Numbered cells, then the proofs after a gap, drawn as rings.
+function meter(r) {
   let cells = '';
-  for (let i = 1; i <= EDITION; i++) cells += `<i${i <= sold ? ' class="on"' : ''}></i>`;
+  for (let i = 1; i <= r.ed.size; i++) cells += `<i${i <= r.sold ? ' class="on"' : ''}></i>`;
+  if (r.ed.proofs) {
+    cells += '<b></b>';
+    for (let i = 1; i <= r.ed.proofs; i++) cells += `<i class="ap${i <= r.proofsPlaced ? ' on' : ''}"></i>`;
+  }
   return `<span class="meter" aria-hidden="true">${cells}</span>`;
 }
 
-function render(ledger, works, land) {
-  const offTitles = {};
-  const sold = { ...ledger.shop.sold };
-  const placeCounts = { ...ledger.shop.places };
-  for (const s of ledger.offShop) {
-    sold[s.handle] = (sold[s.handle] ?? 0) + s.qty;
-    placeCounts[s.place] = (placeCounts[s.place] ?? 0) + s.qty;
-    offTitles[s.handle] = s.title;
-  }
+export function render(ledger, works, land) {
+  const rows = editionRows(ledger, works);
+  const placeCounts = { ...(ledger.shop?.places ?? {}) };
+  for (const s of ledger.offShop ?? []) placeCounts[s.place] = (placeCounts[s.place] ?? 0) + s.qty;
 
-  const onWall = new Set(works.map((w) => w.handle));
-  const rows = [
-    ...works,
-    // Works sold but no longer on the wall still count against their edition.
-    ...Object.keys(sold).filter((h) => !onWall.has(h)).sort()
-      .map((h) => ({ handle: h, title: offTitles[h] ?? h, n: null, id: null, thumb: null })),
-  ];
-
-  const totalSold = Object.values(sold).reduce((a, b) => a + b, 0);
+  const totalPlaced = rows.reduce((a, r) => a + r.sold + r.proofsPlaced, 0);
   const places = Object.entries(placeCounts)
     .map(([name, count]) => {
       if (!PLACES[name]) throw new Error(`no map position for place "${name}" — add it to PLACES`);
@@ -245,38 +315,59 @@ function render(ledger, works, land) {
     })
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const countries = new Set(places.map((p) => p.country));
-  const startedCount = rows.filter((r) => sold[r.handle]).length;
+  const collected = rows.filter((r) => r.sold + r.proofsPlaced).length;
 
-  const tableRows = rows.map((w, i) => {
-    const s = sold[w.handle] ?? 0;
-    const left = Math.max(0, EDITION - s);
-    const title = w.id
-      ? `<a href="/prints#${esc(w.id)}">${esc(w.title)}</a>`
-      : `${esc(w.title)}<span class="off">Off the wall</span>`;
-    const thumb = w.thumb
-      ? `<img src="${esc(w.thumb)}" alt="" width="40" height="40" loading="lazy" decoding="async" />`
+  // The commonest edition is the house edition; others are called out per row.
+  const freq = {};
+  for (const r of rows) freq[r.ed.label] = (freq[r.ed.label] ?? 0) + 1;
+  const house = Object.entries(freq).sort((a, b) => b[1] - a[1])[0][0];
+  const houseEd = parseEdition(house);
+  const anyProofs = rows.some((r) => r.ed.proofs);
+  const uniform = Object.keys(freq).length === 1;
+  const maxCells = Math.max(...rows.map((r) => r.ed.size + (r.ed.proofs ? r.ed.proofs + 1 : 0)));
+
+  const tableRows = rows.map((r, i) => {
+    const left = Math.max(0, r.ed.size - r.sold);
+    const note = [
+      r.ed.label !== house ? esc(r.ed.label) : null,
+      r.parent ? null : (r.offWall ? 'Off the wall' : null),
+    ].filter(Boolean).join(' · ');
+    const name = r.id ? `<a href="/prints#${esc(r.id)}">${esc(r.title)}</a>` : esc(r.title);
+    const thumb = r.thumb
+      ? `<img src="${esc(r.thumb)}" alt="" width="40" height="40" loading="lazy" decoding="async" />`
       : '<span class="nothumb"></span>';
-    return `        <tr data-wall="${i}" data-sold="${s}">
-          <td class="no">${w.n ? String(w.n).padStart(2, '0') : '—'}</td>
+    const placed = r.proofsPlaced ? `${r.sold}<span class="apn"> + ${r.proofsPlaced} AP</span>` : `${r.sold}`;
+    const share = (r.sold + r.proofsPlaced) / (r.ed.size + r.ed.proofs);
+    return `        <tr data-wall="${i}" data-sold="${share.toFixed(4)}"${r.parent ? ' class="sub"' : ''}>
+          <td class="no">${r.n ? String(r.n).padStart(2, '0') : '—'}</td>
           <td class="th">${thumb}</td>
-          <td class="ti">${title}</td>
-          <td class="me">${meter(s)}</td>
-          <td class="num">${s}</td>
-          <td class="num left">${left ? left : 'Sold out'}</td>
+          <td class="ti">${name}${note ? `<span class="off">${note}</span>` : ''}</td>
+          <td class="me">${meter(r)}</td>
+          <td class="num">${placed}</td>
+          <td class="num left">${left ? `${left}<span class="of"> / ${r.ed.size}</span>` : 'Sold out'}</td>
         </tr>`;
   }).join('\n');
 
   const placeList = places.map((p) =>
     `<li><span>${esc(p.name)}</span><span class="pc">${p.count}</span></li>`).join('\n          ');
 
+  const lede = [
+    uniform
+      ? `Every work is an edition of ${houseEd.size}${houseEd.proofs ? `, plus ${houseEd.proofs} artist’s proof${houseEd.proofs === 1 ? '' : 's'}` : ''}, counted across all sizes.`
+      : `Every work is a numbered edition, counted across all sizes: ${houseEd.size} unless stated.`,
+    'Each print is numbered and comes with a certificate of authenticity.',
+    anyProofs ? 'Artist’s proofs (AP) are shown as rings and are not on general sale.' : null,
+    'When the last of an edition is placed, the work is closed. An edition is never enlarged.',
+  ].filter(Boolean).join(' ');
+
   const body = `  <main class="ed-wrap">
     <h1>Editions</h1>
-    <p class="lede">Every work is an edition of ${EDITION}, counted across all sizes. Each print is numbered and comes with a certificate of authenticity. When the ${EDITION}th is placed, the work is closed.</p>
+    <p class="lede">${lede}</p>
     <p class="asof">As of ${dateLabel(ledger.asOf)}</p>
 
     <dl class="stats">
-      <div><dt>Prints placed</dt><dd>${totalSold}</dd></div>
-      <div><dt>Works collected</dt><dd>${startedCount} of ${rows.length}</dd></div>
+      <div><dt>Prints placed</dt><dd>${totalPlaced}</dd></div>
+      <div><dt>Works collected</dt><dd>${collected} of ${rows.length}</dd></div>
       <div><dt>Countries</dt><dd>${countries.size}</dd></div>
     </dl>
 
@@ -330,7 +421,7 @@ ${tableRows}
 
   const css = `    .ed-wrap { max-width: 860px; margin: 0 auto; padding: 110px 24px 80px; }
     .ed-wrap h1 { font-size: 36px; font-weight: 200; letter-spacing: 0.4em; text-transform: uppercase; text-align: center; margin-bottom: 28px; }
-    .lede { font-size: 12px; line-height: 1.9; letter-spacing: 0.04em; max-width: 520px; margin: 0 auto 10px; text-align: center; }
+    .lede { font-size: 12px; line-height: 1.9; letter-spacing: 0.04em; max-width: 540px; margin: 0 auto 10px; text-align: center; }
     .asof { font-size: 10px; letter-spacing: var(--spacing); text-transform: uppercase; color: var(--grey-mid); text-align: center; margin-bottom: 40px; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--grey-light); border-bottom: 1px solid var(--grey-light); margin-bottom: 64px; }
     .stats div { padding: 20px 8px; text-align: center; }
@@ -355,18 +446,21 @@ ${tableRows}
     table { width: 100%; border-collapse: collapse; }
     th { font-size: 10px; font-weight: normal; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); text-align: left; padding: 0 8px 10px; border-bottom: 1px solid var(--black); }
     td { font-size: 12px; letter-spacing: 0.04em; padding: 8px; border-bottom: 1px solid var(--grey-light); vertical-align: middle; }
+    tr.sub td.ti { padding-left: 24px; }
     .no { width: 40px; color: var(--grey-mid); font-size: 10px; }
-    th.no { color: var(--grey-mid); }
     .th { width: 56px; }
     .th img, .nothumb { display: block; width: 40px; height: 40px; object-fit: cover; background: var(--grey-light); }
     .ti a { color: var(--black); text-decoration: none; border-bottom: 1px solid transparent; }
     .ti a:hover { border-bottom-color: var(--black); }
     .off { display: block; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); margin-top: 3px; }
-    .me { width: 200px; }
-    .meter { display: inline-grid; grid-template-columns: repeat(${EDITION}, 8px); gap: 3px; vertical-align: middle; }
+    .me { width: ${Math.max(200, maxCells * 11 + 16)}px; }
+    .meter { display: inline-flex; gap: 3px; vertical-align: middle; }
     .meter i { width: 8px; height: 8px; border: 1px solid var(--black); }
     .meter i.on { background: var(--black); }
-    .num { width: 84px; text-align: right; font-variant-numeric: tabular-nums; }
+    .meter i.ap { border-radius: 50%; }
+    .meter b { width: 5px; }
+    .num { width: 96px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .apn, .of { color: var(--grey-mid); font-weight: normal; font-size: 10px; }
     td.left { font-weight: bold; }
     .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .cta { display: block; width: max-content; margin: 40px auto 0; font-size: 11px; letter-spacing: var(--spacing); text-transform: uppercase; color: var(--white); background: var(--black); text-decoration: none; padding: 14px 28px; }
@@ -377,11 +471,37 @@ ${tableRows}
       .stats dt { font-size: 9px; letter-spacing: 0.12em; }
       .places { columns: 2; }
       .me { display: none; }
-      .num { width: 64px; }
+      .num { width: 72px; }
+      .of { display: none; }
       td { font-size: 11px; padding: 8px 4px; }
     }`;
 
   return readFileSync(TEMPLATE, 'utf8').replace('{{CSS}}', css).replace('{{BODY}}', body);
+}
+
+/** Record the edition of every work that has placed a print and none yet. */
+function declare(ledger, rows) {
+  const declared = { ...(ledger.declared ?? {}) };
+  for (const r of rows) if (r.sold + r.proofsPlaced && !declared[r.handle]) declared[r.handle] = r.ed.label;
+  return sortObj(declared);
+}
+
+/**
+ * Rebuild editions/index.html from the ledger and the wall as they stand, with
+ * no Shopify call. hang-print.mjs runs this, since a new work is a new row.
+ * Returns the paths written, relative to the repo; throws on a lock problem.
+ */
+export function rebuildEditions() {
+  const ledger = JSON.parse(readFileSync(LEDGER, 'utf8'));
+  const works = wallWorks(readFileSync(PRINTS, 'utf8'));
+  const rows = editionRows(ledger, works);
+  const problems = lockProblems({ ...ledger, declared: declare(ledger, rows) }, rows);
+  if (problems.length) throw new Error(problems.join('\n'));
+  ledger.declared = declare(ledger, rows);
+  writeFileSync(LEDGER, JSON.stringify(ledger, null, 2) + '\n');
+  mkdirSync(dirname(OUT), { recursive: true });
+  writeFileSync(OUT, render(ledger, works, JSON.parse(readFileSync(LAND, 'utf8'))));
+  return ['editions/index.html', 'scripts/editions-ledger.json'];
 }
 
 async function main() {
@@ -408,9 +528,8 @@ async function main() {
   }
 
   if (orders) {
-    const wall = new Set(works.map((w) => w.handle));
-    for (const s of ledger.offShop) wall.add(s.handle);
-    const { sold, places, unplaced } = tally(orders, wall);
+    const known = new Set([...works.map((w) => w.handle), ...Object.keys(ledger.works ?? {}), ...(ledger.offShop ?? []).map((s) => s.handle)]);
+    const { sold, places, unplaced } = tally(orders, known);
     if (unplaced.length) {
       console.error(`build-editions: ${unplaced.length} order(s) ship to no known place (${[...new Set(unplaced)].join(', ')}).`);
       console.error('  Their prints count against the edition but are left off the map. Add the place to PLACES and placeFor().');
@@ -419,20 +538,30 @@ async function main() {
     ledger.asOf = new Date().toISOString().slice(0, 10);
   }
 
-  const html = render(ledger, works, land);
-  const sold = { ...ledger.shop.sold };
-  for (const s of ledger.offShop) sold[s.handle] = (sold[s.handle] ?? 0) + s.qty;
-  const top = Object.entries(sold).sort((a, b) => b[1] - a[1]);
-  console.log(`${top.reduce((a, [, n]) => a + n, 0)} prints placed across ${top.length} works (as of ${ledger.asOf}).`);
-  for (const [h, n] of top) if (n > EDITION) console.warn(`  warning: ${h} shows ${n} placed — more than an edition of ${EDITION}.`);
+  // The lock is checked against what was declared before this build: a new
+  // sale records its work's current label, but never overwrites an old one.
+  let rows = editionRows(ledger, works);
+  const problems = lockProblems({ ...ledger, declared: declare(ledger, rows) }, rows);
+  if (problems.length) {
+    for (const p of problems) console.error(`build-editions: ${p}`);
+    process.exit(1);
+  }
+  ledger.declared = declare(ledger, rows);
+
+  const placed = rows.reduce((a, r) => a + r.sold + r.proofsPlaced, 0);
+  console.log(`${placed} prints placed across ${rows.filter((r) => r.sold + r.proofsPlaced).length} works (as of ${ledger.asOf}).`);
   if (dryRun) {
-    for (const [h, n] of top) console.log(`  ${String(n).padStart(2)}  ${h}`);
+    for (const r of [...rows].filter((r) => r.sold + r.proofsPlaced).sort((a, b) => b.sold - a.sold)) {
+      console.log(`  ${String(r.sold).padStart(2)}${r.proofsPlaced ? ` + ${r.proofsPlaced} AP` : ''} of ${r.ed.label.replace('Edition of ', '')}  ${r.title}`);
+    }
     return;
   }
-  if (orders) writeFileSync(LEDGER, JSON.stringify(ledger, null, 2) + '\n');
+  writeFileSync(LEDGER, JSON.stringify(ledger, null, 2) + '\n');
   mkdirSync(dirname(OUT), { recursive: true });
-  writeFileSync(OUT, html);
+  writeFileSync(OUT, render(ledger, works, land));
   console.log(`wrote ${basename(dirname(OUT))}/index.html`);
 }
 
-main().catch((e) => { console.error(`build-editions: ${e.message}`); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((e) => { console.error(`build-editions: ${e.message}`); process.exit(1); });
+}

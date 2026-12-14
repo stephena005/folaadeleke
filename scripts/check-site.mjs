@@ -36,6 +36,10 @@
 //      prints/index.html (scripts/build-home-wall.mjs), so a print added,
 //      re-priced, flagged New or sold out on the wall is never stale on home.
 //      Same for the Entrance list (the landscape prints that rotate full-screen).
+//   9. Editions — every wall label reads as "Edition of N" (+ "M AP"), no
+//      edition that has placed a print has changed its label since, none is
+//      oversold, and editions/index.html matches a fresh build
+//      (scripts/build-editions.mjs), so re-labelling a print forces a rebuild.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -43,6 +47,7 @@ import { dirname, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeSitemap } from './update-sitemap.mjs';
 import { currentWall, renderWall, currentEntrance, renderEntrance } from './build-home-wall.mjs';
+import { wallWorks, editionRows, lockProblems, render as renderEditions } from './build-editions.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_HOST = 'folaadeleke.com';
@@ -283,6 +288,21 @@ if (trackedSet.has('index.html') && trackedSet.has('prints/index.html')) {
   const entrance = currentEntrance(home);
   if (entrance && entrance !== renderEntrance(contents('prints/index.html'), (p) => trackedSet.has(p))) {
     fail('index.html', 'the Entrance list does not match the landscape prints on prints/index.html — run: node scripts/build-home-wall.mjs', lineOf(home, home.indexOf('/* ENTRANCE:START')));
+  }
+}
+
+// ── 9: editions ──────────────────────────────────────────────────────────
+if (trackedSet.has('scripts/editions-ledger.json') && trackedSet.has('prints/index.html')) {
+  try {
+    const ledger = JSON.parse(contents('scripts/editions-ledger.json'));
+    const works = wallWorks(contents('prints/index.html'));
+    for (const p of lockProblems(ledger, editionRows(ledger, works))) fail('scripts/editions-ledger.json', p);
+    const land = JSON.parse(contents('scripts/templates/editions-land.json'));
+    if (contents('editions/index.html') !== renderEditions(ledger, works, land)) {
+      fail('editions/index.html', 'does not match prints/index.html and the ledger — run: npm run editions');
+    }
+  } catch (e) {
+    fail('scripts/editions-ledger.json', e.message);
   }
 }
 
