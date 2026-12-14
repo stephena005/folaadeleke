@@ -109,6 +109,7 @@ body {
   position: relative;
   display: flex;
   align-items: center;
+  gap: 6px;
   font-family: var(--font);
   font-size: 11px;
   letter-spacing: var(--spacing);
@@ -121,9 +122,7 @@ body {
   font-family: var(--font);
   font-size: 9px;
   letter-spacing: 0;
-  position: absolute;
-  top: -6px;
-  right: -8px;
+  /* inline after the word, so it never sits on the last letter */
   background: var(--black);
   color: var(--white);
   width: 14px;

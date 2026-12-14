@@ -67,6 +67,7 @@
 
 .cart-item-image img {
   width: 80px;
+  height: auto; /* the tag's height attribute would otherwise override the ratio */
   aspect-ratio: 3 / 4;
   object-fit: cover;
   object-position: center top;
