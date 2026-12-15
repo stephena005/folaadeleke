@@ -22,7 +22,7 @@
 //   --caption / --caption-file   The hidden caption shown in the detail view.
 //   --slug        Override the slug derived from the title.
 //   --number      Plate number; defaults to the next after the highest.
-//   --edition     Default "Edition of 15 + 2 AP". Or e.g. "Edition of 10".      --sizes  Default A0/A1/A2 prices.
+//   --edition     Default "Edition of 15 + 2 AP". Or e.g. "Edition of 10".      --sizes  Default A0/A1/A2 house prices (scripts/prices.mjs).
 //   --dry-run     Export to a temp file and describe the edits; write nothing.
 //
 // What it does, in order:
@@ -44,6 +44,10 @@
 //      product to the Shopify "Shop" collection and reorders it to match the
 //      wall. Needs SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN in .env; without
 //      them it says so and carries on. --dry-run shows the planned changes.
+//   7. Sets the house prices in Shopify (scripts/sync-shop-prices.mjs): GBP
+//      on every print's variants, and fixed USD prices on the US market's
+//      price list, so the new print doesn't sell at a converted dollar price.
+//      Same .env; without it it says so and carries on.
 // It does not commit. It does not touch the newsletter.
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -53,6 +57,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { THUMB_DIR, jpegSize, renderWall, replaceWall } from './build-home-wall.mjs';
 import { syncShopOrder } from './sync-shop-order.mjs';
+import { syncShopPrices } from './sync-shop-prices.mjs';
+import { wallSizes } from './prices.mjs';
 import { parseEdition, rebuildEditions } from './build-editions.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -94,7 +100,7 @@ const pair = opts.pair ?? null;
 // stay "Edition of 15": their editions were sold without proofs.
 const edition = opts.edition ?? 'Edition of 15 + 2 AP';
 if (!parseEdition(edition)) die(`--edition "${edition}" must read "Edition of N" or "Edition of N + M AP" (the /editions page counts from it)`);
-const sizes = opts.sizes ?? 'A0 — £500 / A1 — £250 / A2 — £200';
+const sizes = opts.sizes ?? wallSizes();
 const slug = opts.slug ?? slugify(title);
 const today = new Date().toISOString().slice(0, 10);
 
@@ -215,6 +221,11 @@ async function syncShop(o = {}) {
     await syncShopOrder(o);
   } catch (e) {
     console.log(`warn    shop order not synced (${e.message}) — run npm run shop-order once it's fixed`);
+  }
+  try {
+    await syncShopPrices({ dryRun: o.dryRun });
+  } catch (e) {
+    console.log(`warn    shop prices not synced (${e.message}) — run npm run shop-prices once it's fixed`);
   }
 }
 

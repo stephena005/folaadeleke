@@ -28,6 +28,10 @@
 //      (under 1 kg £19.99, 1 kg and over £27.99), so A0 must weigh 1 kg
 //      and A1/A2 0.5 kg; any other shipped variant must weigh more than
 //      0 g. A print left at 0 kg ships an A0 basket at the A1 rate.
+//   8. US prices. Every print sells in the US at the fixed USD house prices
+//      in scripts/prices.mjs. A print without fixed USD prices on the US
+//      market falls back to a converted price that drifts with the
+//      exchange rate; npm run shop-prices sets them.
 //
 // Sent newsletters (newsletter-*.html) are not checked: they are history.
 // welcome-email.html and coa-email.html are live templates, so they are.
@@ -39,6 +43,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PRINT_PRICES } from './prices.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SHOP = 'https://shop.folaadeleke.com';
@@ -65,15 +70,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Shopify's storefront endpoints rate-limit bursts with 429; back off and
 // retry, and give up with exit 2 ("could not read the shop", not "drift").
-async function getJson(url, attempt = 1) {
-  // Pin the UK market: from a non-UK IP the storefront answers in that
+async function getJson(url, attempt = 1, country = 'GB') {
+  // Pin the market: from a non-UK IP the storefront answers in that
   // market's currency (a US runner sees £500 as 661), which reads as drift.
-  const res = await fetch(url, { headers: { accept: 'application/json', cookie: 'localization=GB; cart_currency=GBP' } });
+  const currency = country === 'US' ? 'USD' : 'GBP';
+  const res = await fetch(url, { headers: { accept: 'application/json', cookie: `localization=${country}; cart_currency=${currency}` } });
   if (res.status === 404) return null;
   if (res.status === 429 || res.status >= 500) {
     if (attempt >= 5) { console.error(`check-shop: ${url} still answering ${res.status} after ${attempt} tries — try again later`); process.exit(2); }
     await sleep((Number(res.headers.get('retry-after')) || 2 ** attempt) * 1000);
-    return getJson(url, attempt + 1);
+    return getJson(url, attempt + 1, country);
   }
   if (!res.ok) throw new Error(`${url} → ${res.status}`);
   return res.json();
@@ -222,6 +228,19 @@ for (const w of weights) {
   const want = PRINT_GRAMS[w.size];
   if (want !== undefined && w.grams !== want) fail('shop', `${w.handle} ${w.size} weighs ${w.grams} g but should be ${want} g — international shipping is tiered on weight (set it in Shopify Admin, variant → Shipping)`);
   else if (want === undefined && w.ships && !(w.grams > 0)) fail('shop', `${w.handle} ${w.size} ships but weighs 0 g — set its weight in Shopify Admin`);
+}
+
+// 8. US prices
+for (let page = 1; ; page++) {
+  const list = (await getJson(`${SHOP}/products.json?limit=250&page=${page}`, 1, 'US'))?.products ?? [];
+  for (const p of list) {
+    if (!p.variants.length || !p.variants.every((v) => v.title in PRINT_PRICES)) continue;
+    for (const v of p.variants) {
+      const want = PRINT_PRICES[v.title].USD;
+      if (parseMoney(v.price) !== want * 100) fail('shop', `${p.handle} ${v.title} sells in the US at $${Number(v.price)}, not the house $${want} — run npm run shop-prices (or set a fixed USD price on the US market)`);
+    }
+  }
+  if (list.length < 250) break;
 }
 
 // ── report ───────────────────────────────────────────────────────────────

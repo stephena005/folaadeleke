@@ -11,6 +11,7 @@
     "sitemap": "node scripts/update-sitemap.mjs",
     "shop": "node scripts/check-shop.mjs",
     "shop-order": "node scripts/sync-shop-order.mjs",
+    "shop-prices": "node scripts/sync-shop-prices.mjs",
     "live": "node scripts/check-live.mjs",
     "newsletter": "node scripts/new-newsletter.mjs",
     "editions": "node scripts/build-editions.mjs",
