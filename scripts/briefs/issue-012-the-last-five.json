@@ -1,0 +1,43 @@
+{
+  "number": 12,
+  "subject": "The last {left-words:loud-celebration}",
+  "preheader": "{Left-words:loud-celebration} Loud Celebrations remain in the edition of 15. Then it closes.",
+  "hero": "loud-celebration",
+  "headline": "The last {left-words:loud-celebration}",
+  "intro": "Loud Celebration is the most collected work on the wall. {Placed-words:loud-celebration} of its fifteen are placed. {Left-words:loud-celebration} remain, across A0, A1 and A2.",
+  "intro2": "When the last one is placed, the edition closes. It is never reprinted or enlarged.",
+  "items": [
+    {
+      "label": "The edition",
+      "headline": "Loud Celebration",
+      "meter": "loud-celebration",
+      "copy": "A piece about loudness beyond sound: joy, pride and release, felt rather than heard. Archival giclée on Hahnemühle Photo Rag 308gsm, each numbered, with its own certificate of authenticity. A0 £500, A1 £250, A2 £200.",
+      "link": "https://shop.folaadeleke.com/products/loud-celebration",
+      "linkText": "Choose a size"
+    },
+    {
+      "label": "Where they live",
+      "headline": "{placed} prints, {countries} countries",
+      "image": "images/newsletter/the-last-five/where-they-live.png",
+      "alt": "A dot map marking where Fola Adeleke prints now hang: the New York area, London and Lagos the largest, with more across the United States, Canada, France and Belgium",
+      "copy": "{Placed} prints from {works} works now hang on walls in {countries} countries. Most are in the New York area, London and Lagos, with more from California to Ontario, and in France and Belgium. Every edition, and what is left of it, is on one page.",
+      "link": "https://folaadeleke.com/editions",
+      "linkText": "See every edition"
+    },
+    {
+      "label": "Closest after it",
+      "headline": "Sisterhood",
+      "meter": "sisterhood",
+      "copy": "{Left-words:sisterhood} left of fifteen.",
+      "link": "https://shop.folaadeleke.com/products/sisterhood",
+      "linkText": "Choose a size"
+    }
+  ],
+  "band": {
+    "label": "Edition of 15",
+    "headline": "{Left-words:loud-celebration} left",
+    "copy": "Loud Celebration. A0, A1 and A2, counted together. As of {asof}.",
+    "link": "https://shop.folaadeleke.com/products/loud-celebration",
+    "button": "Shop the print"
+  }
+}

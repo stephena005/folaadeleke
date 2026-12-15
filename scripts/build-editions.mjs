@@ -297,7 +297,11 @@ function meter(r) {
   return `<span class="meter" aria-hidden="true">${cells}</span>`;
 }
 
-export function render(ledger, works, land) {
+/**
+ * The figures the page and the newsletter share: rows, places (biggest first),
+ * countries, and how many prints and works are placed.
+ */
+export function editionSummary(ledger, works) {
   const rows = editionRows(ledger, works);
   const placeCounts = { ...(ledger.shop?.places ?? {}) };
   for (const s of ledger.offShop ?? []) placeCounts[s.place] = (placeCounts[s.place] ?? 0) + s.qty;
@@ -312,6 +316,27 @@ export function render(ledger, works, land) {
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const countries = new Set(places.map((p) => p.country));
   const collected = rows.filter((r) => r.sold + r.proofsPlaced).length;
+  return { asOf: ledger.asOf, asOfLabel: dateLabel(ledger.asOf), rows, places, countries, totalPlaced, collected };
+}
+
+/** The summary as the repo stands now, read from the ledger and the wall. */
+export function editionStanding() {
+  const ledger = JSON.parse(readFileSync(LEDGER, 'utf8'));
+  return editionSummary(ledger, wallWorks(readFileSync(PRINTS, 'utf8')));
+}
+
+/** The map as a standalone SVG string, for exporting to an image. */
+export function editionMapSvg(places) {
+  return renderMap(places, JSON.parse(readFileSync(LAND, 'utf8')));
+}
+
+/** Where a place sits on the map, in the land grid's coordinates. */
+export function mapPoint(place) {
+  return project([place.lon, place.lat], JSON.parse(readFileSync(LAND, 'utf8')));
+}
+
+export function render(ledger, works, land) {
+  const { rows, places, countries, totalPlaced, collected } = editionSummary(ledger, works);
 
   // The commonest edition is the house edition; others are called out per row.
   const freq = {};
