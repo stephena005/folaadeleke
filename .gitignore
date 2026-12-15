@@ -31,3 +31,6 @@ scripts/relief/out/
 
 # Python bytecode (Blender scripts in scripts/relief import each other)
 __pycache__/
+
+# Reel renders and the data they are built from (scripts/reel/render.mjs)
+scripts/reel/out/
