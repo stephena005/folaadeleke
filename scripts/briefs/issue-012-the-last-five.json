@@ -11,7 +11,7 @@
       "label": "The edition",
       "headline": "Loud Celebration",
       "meter": "loud-celebration",
-      "copy": "A piece about loudness beyond sound: joy, pride and release, felt rather than heard. Archival giclée on Hahnemühle Photo Rag 308gsm, each numbered, with its own certificate of authenticity. A0 £500, A1 £250, A2 £200.",
+      "copy": "A piece about loudness beyond sound: joy, pride and release, felt rather than heard. Archival giclée on Hahnemühle Photo Rag 308gsm, each numbered, with its own certificate of authenticity.",
       "link": "https://shop.folaadeleke.com/products/loud-celebration",
       "linkText": "Choose a size"
     },
@@ -30,7 +30,9 @@
       "meter": "sisterhood",
       "copy": "{Left-words:sisterhood} left of fifteen.",
       "link": "https://shop.folaadeleke.com/products/sisterhood",
-      "linkText": "Choose a size"
+      "linkText": "Choose a size",
+      "image": "images/prints/web/sisterhood.jpg",
+      "alt": "Sisterhood — fine art print by Fola Adeleke"
     }
   ],
   "band": {
