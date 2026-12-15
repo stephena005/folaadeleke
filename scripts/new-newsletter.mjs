@@ -26,13 +26,14 @@
 // EDITION FIGURES. Any string in a brief can quote the editions ledger
 // (scripts/editions-ledger.json, the source of /editions), so the numbers
 // are never typed by hand:
-//   {left:HANDLE} {placed:HANDLE} {size:HANDLE}   one work's edition
+//   {left:HANDLE} {placed:HANDLE} {size:HANDLE} {pct:HANDLE}   one work's edition
+//   ({pct:…} is the share collected, a whole percentage)
 //   {placed} {works} {countries} {places} {asof}   the whole estate
 // Add -words for words ("{left-words:loud-celebration}" → "five"); start
 // the key with a capital to capitalise ("{Left-words:…}" → "Five").
-// An item with "meter": HANDLE shows that edition as a row of squares,
-// placed filled, with "10 placed · 5 left · as of …" under it, in tables
-// so it survives every inbox. Refresh the ledger first
+// An item with "meter": HANDLE shows the share of that edition collected
+// as a bar, with "67% collected" under it, in tables so it survives every
+// inbox. Shares, not counts: readers see how far an edition has gone. Refresh the ledger first
 // (npm run editions -- --refresh), then build the issue.
 //
 // The template is read block by block using its own ══ markers, so this
@@ -97,7 +98,7 @@ function figure(str) {
     let v;
     if (handle) {
       const r = editionOf(handle, token);
-      v = { left: Math.max(0, r.ed.size - r.sold), placed: r.sold, size: r.ed.size }[k];
+      v = { left: Math.max(0, r.ed.size - r.sold), placed: r.sold, size: r.ed.size, pct: Math.round(100 * r.sold / r.ed.size) }[k];
     } else {
       v = { asof: standing.asOfLabel, placed: standing.totalPlaced, works: standing.collected, countries: standing.countries.size, places: standing.places.length }[k];
     }
@@ -113,23 +114,19 @@ function withFigures(v) {
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withFigures(x)]));
   return v;
 }
-// An edition as a row of squares in tables (no CSS an inbox can strip):
-// placed filled, open ones outlined, proofs as rings after a gap.
+// The share of an edition collected, as a bar in tables (no CSS an inbox
+// can strip): the collected share filled, the rest outlined.
 function meterHtml(handle) {
   const r = editionOf(handle, `meter ${handle}`);
-  const left = Math.max(0, r.ed.size - r.sold);
-  const cell = (on, ring) => `<td width="12" height="12" style="width:12px; height:12px; padding:0; background:${on ? '#111111' : '#ffffff'}; border:1px solid #111111;${ring ? ' border-radius:50%;' : ''} font-size:0; line-height:0;">&nbsp;</td>`;
-  const gap = (w) => `<td width="${w}" style="width:${w}px; padding:0; font-size:0; line-height:0;">&nbsp;</td>`;
-  const cells = [];
-  for (let i = 1; i <= r.ed.size; i++) cells.push(cell(i <= r.sold));
-  for (let i = 1; i <= r.ed.proofs; i++) cells.push((i === 1 ? gap(7) : '') + cell(i <= r.proofsPlaced, true));
-  const ap = r.ed.proofs ? ` &nbsp;&middot;&nbsp; ${r.proofsPlaced} of ${r.ed.proofs} AP` : '';
-  return `              <!-- edition meter: ${esc(r.title)}, from the editions ledger -->
-              <table role="presentation" aria-hidden="true" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px; border-collapse:separate;">
-                <tr>${cells.join(gap(4))}</tr>
+  const pct = Math.round(100 * r.sold / r.ed.size);
+  const w = 300, on = Math.round(w * pct / 100);
+  const td = (width, fill) => `<td width="${width}" height="12" style="width:${width}px; height:12px; padding:0; background:${fill ? '#111111' : '#ffffff'}; font-size:0; line-height:0;">&nbsp;</td>`;
+  return `              <!-- edition meter: ${esc(r.title)}, share collected, from the editions ledger -->
+              <table role="presentation" aria-hidden="true" width="${w}" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px; width:${w}px; max-width:100%; border:1px solid #111111; border-collapse:collapse;">
+                <tr>${on ? td(on, true) : ''}${on < w ? td(w - on, false) : ''}</tr>
               </table>
               <p style="margin:0 0 18px; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#6f6f6f;">
-                ${r.sold} of ${r.ed.size} placed &nbsp;&middot;&nbsp; ${left} left${ap}
+                ${pct}% collected
               </p>
 
 `;
