@@ -13,7 +13,8 @@
     "shop-order": "node scripts/sync-shop-order.mjs",
     "live": "node scripts/check-live.mjs",
     "newsletter": "node scripts/new-newsletter.mjs",
-    "editions": "node scripts/build-editions.mjs"
+    "editions": "node scripts/build-editions.mjs",
+    "reel": "node scripts/reel/render.mjs"
   },
   "repository": {
     "type": "git",
@@ -30,5 +31,11 @@
   "dependencies": {
     "docx": "^9.7.1",
     "puppeteer": "^24.43.1"
+  },
+  "devDependencies": {
+    "d3-array": "^3.2.5",
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   }
 }

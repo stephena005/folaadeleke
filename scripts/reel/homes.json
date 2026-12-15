@@ -1,0 +1,7 @@
+[
+  { "file": "stair-landing.jpg", "render": false },
+  { "file": "no-vacation-wall.jpg", "render": false },
+  { "file": "barber-studio.jpg", "render": false },
+  { "file": "render-chair.jpg", "render": true },
+  { "file": "render-sofa.jpg", "render": true }
+]
