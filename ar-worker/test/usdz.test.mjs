@@ -24,6 +24,7 @@ assert.equal(sh.w, 420); assert.equal(sh.h, 594);
 assert.ok(Math.abs(sh.iw - 420) < 1e-9 || Math.abs(sh.ih - 594) < 1e-9, 'image fills one side of the sheet');
 const sq = sheetFor(1, 'A3');
 assert.equal(sq.iw, 297); assert.equal(sq.ih, 297);
+assert.equal(sq.w, 297); assert.equal(sq.h, 297, 'a square work is printed on a square sheet');
 
 // A framed A2: 200, a zip whose data start on 64-byte boundaries, stage first
 let res = await get('/usdz/naija-chairwoman/A2-framed.usdz');

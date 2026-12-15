@@ -87,6 +87,8 @@ export function jpegSize(b) {
 // Same fit as WALL.sheetFor in prints/index.html
 export function sheetFor(aspect, size) {
   const s = SHEETS[size] || SHEETS.A1, portrait = aspect < 1;
+  // A square work is printed square: the short side of the A size, squared
+  if (Math.abs(aspect - 1) < 0.005) return { w: s[0], h: s[0], iw: s[0], ih: s[0] };
   const w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0];
   let iw, ih;
   if (aspect < w / h) { ih = h; iw = h * aspect; } else { iw = w; ih = w / aspect; }

@@ -60,6 +60,8 @@
   var SHEETS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420] };
   function sheetFor(aspect, size) {
     var s = SHEETS[size] || SHEETS.A1, portrait = aspect < 1;
+    // A square work is printed square: the short side of the A size, squared
+    if (Math.abs(aspect - 1) < 0.005) return { w: s[0], h: s[0], iw: s[0], ih: s[0], label: size + ' square · ' + s[0] + ' × ' + s[0] + ' mm' };
     var w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0], iw, ih;
     if (aspect < w / h) { ih = h; iw = h * aspect; } else { iw = w; ih = w / aspect; }
     return { w: w, h: h, iw: iw, ih: ih, label: size + ' · ' + w + ' × ' + h + ' mm' };
