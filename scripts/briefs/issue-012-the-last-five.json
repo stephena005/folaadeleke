@@ -1,10 +1,10 @@
 {
   "number": 12,
-  "subject": "The last {left-words:loud-celebration}",
-  "preheader": "{Left-words:loud-celebration} Loud Celebrations remain in the edition of 15. Then it closes.",
+  "subject": "Loud Celebration, {pct:loud-celebration}% collected",
+  "preheader": "The most collected work on the wall. When the edition is fully collected, it closes.",
   "hero": "loud-celebration",
-  "headline": "The last {left-words:loud-celebration}",
-  "intro": "Loud Celebration is the most collected work on the wall. {Placed-words:loud-celebration} of its fifteen are placed. {Left-words:loud-celebration} remain, across A0, A1 and A2.",
+  "headline": "{pct:loud-celebration}% collected",
+  "intro": "Loud Celebration is the most collected work on the wall: {pct:loud-celebration}% of its edition of fifteen is placed, across A0, A1 and A2.",
   "intro2": "When the last one is placed, the edition closes. The edition itself is never reprinted or enlarged.",
   "items": [
     {
@@ -17,10 +17,10 @@
     },
     {
       "label": "Where they live",
-      "headline": "{placed} prints, {countries} countries",
-      "image": "images/newsletter/the-last-five/where-they-live.png",
-      "alt": "A dot map marking where Fola Adeleke prints now hang: the New York area, London and Lagos the largest, with more across the United States, Canada, France and Belgium",
-      "copy": "{Placed} prints from {works} works now hang on walls in {countries} countries. Most are in the New York area, London and Lagos, with more from California to Ontario, and in France and Belgium. Every edition, and what is left of it, is on one page.",
+      "headline": "{places} places, {countries} countries",
+      "image": "images/newsletter/the-last-five/where-collected.png",
+      "alt": "A dot map marking every place a Fola Adeleke print now hangs: the New York area, London and Lagos labelled, with more across the United States, Canada, France and Belgium",
+      "copy": "Prints from {works} works now hang on walls in {countries} countries: the New York area, London and Lagos, from California to Ontario, and in France and Belgium. Every edition, and how much of it is collected, is on one page.",
       "link": "https://folaadeleke.com/editions",
       "linkText": "See every edition"
     },
@@ -28,7 +28,7 @@
       "label": "Closest after it",
       "headline": "Sisterhood",
       "meter": "sisterhood",
-      "copy": "{Left-words:sisterhood} left of fifteen.",
+      "copy": "The next closest to closing: {pct:sisterhood}% of its edition of fifteen is collected.",
       "link": "https://shop.folaadeleke.com/products/sisterhood",
       "linkText": "Choose a size",
       "image": "images/prints/web/sisterhood.jpg",
@@ -37,7 +37,7 @@
   ],
   "band": {
     "label": "Edition of 15",
-    "headline": "{Left-words:loud-celebration} left",
+    "headline": "{pct:loud-celebration}% collected",
     "copy": "Loud Celebration. A0, A1 and A2, counted together. As of {asof}.",
     "link": "https://shop.folaadeleke.com/products/loud-celebration",
     "button": "Shop the print"
