@@ -365,9 +365,11 @@ centre line so the wall reads as a salon hang, not a strip.
 paper size (A0 841×1189, A1 594×841, A2 420×594, A3 297×420 mm) against a 2040 mm
 door drawn in each room, hung on a 1450 mm centre line. The detail
 view's *On the wall* mode draws the same elevation with an 850 mm sofa
-and dimension lines, 1 SVG unit = 1 mm. Square works are fitted inside
-A-series paper with white borders; if a work is printed square, add a
-sheet size to `WALL.SHEETS` rather than faking it.
+and dimension lines, 1 SVG unit = 1 mm. Square works (aspect 1) are printed
+square, the short side of the A size squared (A0 841×841, A1 594×594,
+A2 420×420 mm), and `sheetFor` draws them so, with no white borders;
+other works are fitted inside A-series paper. `js/room-view.js` and
+`ar-worker/` carry the same rule.
 
 **Grid view.** A Wall / Grid switch (in the floor-plan bar, and in the
 grid's own bar) shows the same works as a catalogue: one section per

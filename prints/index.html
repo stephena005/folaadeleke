@@ -1043,8 +1043,11 @@
           var m = /(A\d)\s*(?:—\s*(£\d+))?/.exec(s); return m ? { id: m[1], price: m[2] || '' } : null;
         }).filter(Boolean);
       }
+      // A square work is printed square: the short side of the A size, squared (A0 841 × 841 mm)
+      function isSquare(aspect) { return Math.abs(aspect - 1) < 0.005; }
       function sheetFor(p, size) {
         var s = SHEETS[size] || SHEETS.A1, portrait = p.aspect < 1;
+        if (isSquare(p.aspect)) return { w: s[0], h: s[0], iw: s[0], ih: s[0], label: size + ' square · ' + s[0] + ' × ' + s[0] + ' mm' };
         var w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0], iw, ih;
         if (p.aspect < w / h) { ih = h; iw = h * p.aspect; } else { iw = w; ih = w / p.aspect; }
         return { w: w, h: h, iw: iw, ih: ih, label: size + ' · ' + w + ' × ' + h + ' mm' };
