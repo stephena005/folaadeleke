@@ -378,7 +378,7 @@ export function render(ledger, works, land) {
       : `Every work is a numbered edition, counted across all sizes: ${houseEd.size} unless stated.`,
     'Each print is numbered and comes with a certificate of authenticity.',
     anyProofs ? 'Artist’s proofs (AP) are shown as rings and are not on general sale.' : null,
-    'When the last of an edition is placed, the work is closed. An edition is never enlarged.',
+    'When the last of an edition is placed, the edition is closed. It is never reprinted or enlarged. Open-edition posters, if any, are separate products: unnumbered, unsigned, without a certificate, and labelled as open editions.',
   ].filter(Boolean).join(' ');
 
   const body = `  <main class="ed-wrap">
