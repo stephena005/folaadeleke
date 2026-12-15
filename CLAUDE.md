@@ -39,6 +39,7 @@ npm run close-drop     # close puzzle drops whose window has ended
 npm run shop           # check site vs Shopify
 npm run live           # check the live estate
 npm run shop-order     # put the Shopify Shop collection in wall order
+npm run shop-prices    # set every print to the house GBP and USD prices
 ```
 
 Local preview: `python3 -m http.server 8123` (configured as `site` in
@@ -60,7 +61,9 @@ Local preview: `python3 -m http.server 8123` (configured as `site` in
     Active.
   - Collections "Prints" and "Shop". Published to every sales channel the
     last print is on.
-  - Option "Size" with A0 / A1 / A2 at the house prices. Weights 1 kg /
+  - Option "Size" with A0 / A1 / A2 at the house GBP prices, plus fixed
+    USD prices on the US market price list (`npm run shop-prices`, or
+    `priceListFixedPricesAdd` via the connector). Weights 1 kg /
     0.5 kg / 0.5 kg. Tracked stock of 15 per size. Deny overselling.
   - Image: the web export, alt `<Title> — fine art print by Fola Adeleke`.
   - Description: the caption as italic `<h2>`s, then the stock paper/size
@@ -118,7 +121,11 @@ in nav/footer/brand contexts. Keep primary navigation small: Home, Products
   the outcome ("Hang Throne at the Entrance", "Correct print dimensions on
   eight verify pages").
 - Work on a branch and open a PR into `main`; don't push straight to `main`.
-- Print prices: A0 £500 / A1 £250 / A2 £200, unless told otherwise. New
+- Print prices (from 15 Dec 2026, in `scripts/prices.mjs`): A0 £500 /
+  A1 £300 / A2 £250 in the UK (Shopify's base price; the EU converts from
+  it), and fixed A0 $700 / A1 $350 / A2 $250 on the "United States and
+  Canada" market price list. `npm run shop-prices` sets both; `hang` runs
+  it, and `npm run shop` flags any print selling at anything else. New
   prints are "Edition of 15 + 2 AP" (the `hang` default since 14 Dec 2026);
   works hung before stay "Edition of 15". An edition that has sold a print
   is locked (`scripts/build-editions.mjs`): never enlarge it or add proofs,

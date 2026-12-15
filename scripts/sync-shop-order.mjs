@@ -39,7 +39,7 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '..');
 const PRINTS = resolve(repoRoot, 'prints/index.html');
 
-function loadEnv() {
+export function loadEnv() {
   const env = { ...process.env };
   const file = resolve(repoRoot, '.env');
   if (existsSync(file)) {
@@ -69,7 +69,7 @@ export function desiredOrder(current, wall) {
   return [...head, ...current.filter((h) => !onWall.has(h))];
 }
 
-function client(store, token) {
+export function client(store, token) {
   return async function gql(query, variables = {}) {
     const res = await fetch(`https://${store}/admin/api/${API_VERSION}/graphql.json`, {
       method: 'POST',
