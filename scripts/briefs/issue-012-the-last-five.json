@@ -5,7 +5,7 @@
   "hero": "loud-celebration",
   "headline": "The last {left-words:loud-celebration}",
   "intro": "Loud Celebration is the most collected work on the wall. {Placed-words:loud-celebration} of its fifteen are placed. {Left-words:loud-celebration} remain, across A0, A1 and A2.",
-  "intro2": "When the last one is placed, the edition closes. It is never reprinted or enlarged.",
+  "intro2": "When the last one is placed, the edition closes. The edition itself is never reprinted or enlarged.",
   "items": [
     {
       "label": "The edition",
