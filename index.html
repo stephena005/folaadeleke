@@ -25,6 +25,7 @@
   <script defer src="/js/analytics.js"></script>
   <script defer src="/js/newsletter-popup.js"></script>
   <script defer src="/js/room-view.js"></script>
+  <script defer src="/js/share.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -380,6 +381,15 @@
     .qv-room { font-family: inherit; display: block; width: 100%; background: var(--white); color: var(--black); border: 1px solid var(--black); border-radius: 0; padding: 14px; cursor: pointer; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; transition: opacity .15s; }
     .qv-room:hover { opacity: .7; }
     .qv-wall { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; align-self: flex-start; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+    /* Share this print — markup and behaviour in js/share.js, shared with /prints */
+    .share-label { display: block; font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--grey-mid); margin-bottom: 8px; }
+    .share-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--black); }
+    .share-chip { font-family: inherit; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; padding: 10px 4px; text-align: center; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 0; border-radius: 0; background: var(--white); color: var(--black); cursor: pointer; transition: opacity .15s; }
+    .share-chip:hover { opacity: .7; }
+    .share-chip + .share-chip { border-left: 1px solid var(--black); }
+    .share-copy { margin-top: 10px; font-family: inherit; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--black); background: none; border: 0; border-bottom: 1px solid var(--grey-light); padding: 0 0 2px; cursor: pointer; }
+    .share-copy:hover { border-bottom-color: var(--black); }
+    .share-note { margin-top: 6px; min-height: 1.8em; font-size: 9px; letter-spacing: .12em; line-height: 1.8; }
     .qv-offer { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--grey-light); font-size: 10px; letter-spacing: .08em; color: var(--grey-mid); }
     .qv-offer button { background: none; border: none; border-bottom: 1px solid var(--black); padding: 0 0 1px; font-size: inherit; letter-spacing: inherit; color: var(--black); cursor: pointer; }
 
@@ -1126,7 +1136,7 @@
       document.getElementById('offerBtn').addEventListener('click', offer);
 
       // ── quick view ──
-      var qv = document.getElementById('qv'), scrim = document.getElementById('qvScrim'), opener = null;
+      var qv = document.getElementById('qv'), scrim = document.getElementById('qvScrim'), opener = null, shown = null, shareBound = false;
       function setModal(on) { modal = on; root.classList.toggle('fa-hold-popup', on); }
 
       function openQuick(p, from) {
@@ -1154,6 +1164,7 @@
             '<div class="qv-links">' +
               '<a class="qv-wall" href="' + p.href + '" data-wall>See it on the wall &rarr;</a>' +
             '</div>' +
+            (window.FA_SHARE && !p.product ? FA_SHARE.markup() : '') +
             '<p class="qv-offer">First order? <button type="button" data-offer>Take 15% off with the Notes</button></p>' +
           '</div>';
         var buy = qv.querySelector('a.qv-buy'), frame = '', wallLink = qv.querySelector('[data-wall]'), note = qv.querySelector('[data-frame-note]');
@@ -1176,6 +1187,12 @@
         }
         function showRoom() { if (inRoom) FA_ROOM.show(pane, roomSpec()); }
         label();
+        // Share this print (js/share.js): one listener on the panel, which outlives each open
+        if (window.FA_SHARE && !p.product) {
+          shown = p;
+          if (!shareBound) { FA_SHARE.bind(qv, function () { return shown; }, 'quick_view'); shareBound = true; }
+          FA_SHARE.update(qv, p);
+        }
         if (roomBtn) roomBtn.addEventListener('click', function () {
           if (!inRoom && FA_ROOM.launch(roomSpec())) return;
           inRoom = !inRoom;

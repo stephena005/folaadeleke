@@ -225,15 +225,16 @@
     .detail-frame-note { margin-top: 10px; font-size: 9px; letter-spacing: .12em; line-height: 1.8; color: var(--black); border: 1px solid var(--black); padding: 8px 10px; }
     .detail-frame-note[hidden] { display: none; }
     .detail-trust { margin-top: 14px; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); line-height: 1.9; }
-    /* Share this print — links go to prints/<slug>/ (scripts/build-share-pages.mjs), whose og: tags carry the print */
-    .detail-share { margin-top: 24px; }
-    .detail-share-label { display: block; font-size: 8px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-    .detail-share-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .detail-share-row .chip { font-family: inherit; font-size: 9px; letter-spacing: .12em; padding: 8px 4px; text-align: center; text-decoration: none; cursor: pointer; overflow: hidden; text-overflow: ellipsis; }
-    .detail-share-row .chip + .chip { border-left: 0; }
-    .detail-share-copy { margin-top: 10px; font-family: inherit; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--black); background: none; border: 0; border-bottom: 1px solid var(--divider); padding: 0 0 2px; cursor: pointer; }
-    .detail-share-copy:hover { border-bottom-color: var(--black); }
-    .detail-share-note { margin-top: 8px; min-height: 1.8em; font-size: 9px; letter-spacing: .12em; line-height: 1.8; color: var(--black); }
+    /* Share this print — markup and behaviour in js/share.js */
+    .share { margin-top: 24px; }
+    .share-label { display: block; font-size: 8px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .share-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .share-chip { font-family: inherit; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; padding: 8px 4px; text-align: center; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid var(--black); background: var(--white); color: var(--black); cursor: pointer; transition: opacity .15s; }
+    .share-chip:hover { opacity: .75; }
+    .share-chip + .share-chip { border-left: 0; }
+    .share-copy { align-self: flex-start; margin-top: 10px; font-family: inherit; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--black); background: none; border: 0; border-bottom: 1px solid var(--divider); padding: 0 0 2px; cursor: pointer; }
+    .share-copy:hover { border-bottom-color: var(--black); }
+    .share-note { margin-top: 8px; min-height: 1.8em; font-size: 9px; letter-spacing: .12em; line-height: 1.8; color: var(--black); }
     .detail-room { margin-top: auto; padding-top: 28px; font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
     .detail-room b { font-weight: normal; color: var(--black); }
     .detail-pair { margin-top: 16px; display: flex; gap: 12px; align-items: center; text-align: left; padding: 0; }
@@ -1009,17 +1010,7 @@
         <a class="detail-acquire" data-acquire target="_blank" rel="noopener">Acquire Print</a>
         <p class="detail-frame-note" data-frame-note hidden>Frame not included. Every print ships unframed; the frame only shows how it could hang.</p>
         <p class="detail-trust">Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered digital certificate of authenticity included · Mixed media &amp; AI-assisted digital artwork</p>
-        <div class="detail-share" role="group" aria-labelledby="shareLabel">
-          <span class="detail-share-label" id="shareLabel">Share this print</span>
-          <div class="detail-share-row">
-            <a class="chip" data-share-to="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
-            <a class="chip" data-share-to="facebook" target="_blank" rel="noopener">Facebook</a>
-            <button class="chip" type="button" data-share-to="instagram">Instagram</button>
-            <a class="chip" data-share-to="x" target="_blank" rel="noopener" aria-label="X (Twitter)">X</a>
-          </div>
-          <button class="detail-share-copy" type="button" data-share-to="copy">Copy link</button>
-          <p class="detail-share-note" data-share-note aria-live="polite"></p>
-        </div>
+        <div data-share-slot></div>
         <div class="detail-room" data-room></div>
         <button class="detail-pair" data-pair></button>
       </div>
@@ -1045,6 +1036,7 @@
   </div>
 
   <script src="/js/room-view.js"></script>
+  <script src="/js/share.js"></script>
   <script>
     function openDrawer() {
       document.getElementById('drawer').classList.add('open');
@@ -1277,47 +1269,14 @@
         var pair = p.pair ? byslug[p.pair] : null;
         q('pair').hidden = !pair;
         if (pair) q('pair').innerHTML = '<img src="' + pair.img + '" alt="" /><span><small>Hangs well with</small>' + pair.title + '</span>';
-        renderShare(p);
+        FA_SHARE.update(el, p);
         q('prev').disabled = idx === 0; q('next').disabled = idx === order.length - 1;
         renderWall(p);
         if (history.replaceState) history.replaceState(null, '', '#' + p.slug);
       }
-      // ── Share this print ──
-      // Always the live site's URL (a branch preview would share a dead link). The
-      // share page carries the print's own preview card and sends people on to /prints#slug.
-      function shareURL(p, src) { return 'https://folaadeleke.com/prints/' + p.slug + '/' + (src ? '?utm_source=' + src + '&utm_medium=social&utm_campaign=share' : ''); }
-      function shareText(p) { return p.title + ' by Fola Adeleke'; }
-      function renderShare(p) {
-        var e = encodeURIComponent, t = shareText(p);
-        el.querySelector('[data-share-to="whatsapp"]').href = 'https://wa.me/?text=' + e(t + ' ' + shareURL(p, 'whatsapp'));
-        el.querySelector('[data-share-to="facebook"]').href = 'https://www.facebook.com/sharer/sharer.php?u=' + e(shareURL(p, 'facebook'));
-        el.querySelector('[data-share-to="x"]').href = 'https://twitter.com/intent/tweet?text=' + e(t) + '&url=' + e(shareURL(p, 'x'));
-        q('share-note').textContent = '';
-      }
-      function copyText(text) {
-        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
-        return new Promise(function (ok, fail) {
-          var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select();
-          try { document.execCommand('copy') ? ok() : fail(); } catch (err) { fail(err); }
-          document.body.removeChild(ta);
-        });
-      }
-      el.addEventListener('click', function (e) {
-        var t = e.target.closest('[data-share-to]'); if (!t) return;
-        var p = byslug[order[idx]], to = t.dataset.shareTo, note = q('share-note');
-        if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: to, content_type: 'print', item_id: p.slug });
-        if (to !== 'instagram' && to !== 'copy') return;   // the network links open in a new tab
-        // Instagram has no web share link: hand the link to the phone's share sheet (Instagram
-        // is in it when installed); elsewhere copy it to paste into a story, post or DM.
-        if (to === 'instagram' && navigator.share) {
-          navigator.share({ title: p.title + ' — Fola Adeleke®', text: shareText(p), url: shareURL(p, 'instagram') }).catch(function () {});
-          return;
-        }
-        copyText(shareURL(p, to === 'instagram' ? 'instagram' : '')).then(function () {
-          note.textContent = to === 'instagram' ? 'Link copied. Paste it into an Instagram story or message.' : 'Link copied.';
-        }, function () { note.textContent = shareURL(p, ''); });
-      });
+      // ── Share this print (js/share.js) ──
+      el.querySelector('[data-share-slot]').outerHTML = FA_SHARE.markup();
+      FA_SHARE.bind(el, function () { return byslug[order[idx]]; }, 'detail');
       function go(n) { if (n < 0 || n >= order.length) return; idx = n; render(); if (!isGrid) centreOn(byslug[order[idx]].el); }
       function openDetail(slug) {
         idx = Math.max(0, order.indexOf(slug)); lastFocus = document.activeElement;
