@@ -84,6 +84,12 @@ Local preview: `python3 -m http.server 8123` (configured as `site` in
 - **Certificate verify pages** → `scripts/generate-verify-pages.mjs`
   (`verify/<token>/`). The token comes from the already-printed QR; never mint
   a new one.
+- **Editions** → `/editions` refreshes from Shopify daily
+  (`.github/workflows/editions-refresh.yml`, 03:17 UTC, pushes to `main`
+  only when a figure changed). It needs the `SHOPIFY_STORE` and
+  `SHOPIFY_ADMIN_TOKEN` Actions secrets, the token with `read_orders` and
+  `read_all_orders`. A count that would go down is refused: make a real
+  refund by hand with `npm run editions -- --refresh`.
 - **Puzzle drops** (`find/`, `guess/`, `match/`, `rearrange/`) close
   automatically via `.github/workflows/close-drops.yml`; once closed, the
   discount code must be gone from the page source.

@@ -50,7 +50,15 @@
 // outside the repository: it is personal data.
 //
 // --refresh needs SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN (read_orders) in .env,
-// the same as scripts/sync-shop-order.mjs.
+// the same as scripts/sync-shop-order.mjs. The token also needs
+// read_all_orders: without it Shopify returns only the last 60 days of
+// orders, and every older sale would silently drop off the count.
+//
+// --no-decrease refuses a refresh in which any work's Shopify count goes
+// down (exit 1, nothing written). The daily workflow
+// (.github/workflows/editions-refresh.yml) always passes it: a fall is far
+// more likely a token that cannot see old orders than a refund, and a
+// genuine refund is a change a person should make by hand.
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve, basename } from 'node:path';
@@ -553,6 +561,14 @@ async function main() {
   if (orders) {
     const known = new Set([...works.map((w) => w.handle), ...Object.keys(ledger.works ?? {}), ...(ledger.offShop ?? []).map((s) => s.handle)]);
     const { sold, places, unplaced } = tally(orders, known);
+    if (args.includes('--no-decrease')) {
+      const fell = Object.entries(ledger.shop?.sold ?? {}).filter(([h, n]) => (sold[h] ?? 0) < n).map(([h, n]) => `${h} ${n} → ${sold[h] ?? 0}`);
+      if (fell.length) {
+        console.error(`build-editions: refused, ${fell.length} work(s) would lose sales: ${fell.join(', ')}.`);
+        console.error('  Check the token has read_all_orders (older orders are hidden without it). For a real refund, run the refresh by hand without --no-decrease.');
+        process.exit(1);
+      }
+    }
     if (unplaced.length) {
       console.error(`build-editions: ${unplaced.length} order(s) ship to no known place (${[...new Set(unplaced)].join(', ')}).`);
       console.error('  Their prints count against the edition but are left off the map. Add the place to PLACES and placeFor().');
