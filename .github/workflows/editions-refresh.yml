@@ -1,0 +1,116 @@
+# Refreshes /editions from Shopify once a day.
+#
+# Runs `scripts/build-editions.mjs --refresh --no-decrease`, which pulls every
+# order, recounts each edition and where the prints went, and rebuilds
+# scripts/editions-ledger.json and editions/index.html. It commits only when a
+# figure changed (a sale, a place, an edition newly locked); a day with no
+# sales changes nothing, so the page's "As of" date is the date of the last
+# change.
+#
+# It pushes to main rather than opening a PR, like close-drops.yml: a PR that
+# waits for a merge leaves the page stale, which is what this exists to
+# prevent. The guardrail checks run before the commit; if they fail nothing
+# is pushed and the run goes red. Pushes made with the workflow token do not
+# trigger other workflows, so Guardrails is run here instead.
+#
+# The run goes red, and GitHub emails, when:
+#   - a work's count would go down (nothing is written: usually a token that
+#     cannot see orders older than 60 days, see below);
+#   - an edition lock would be broken (nothing is written);
+#   - an order ships to a place the map does not know (the counts are still
+#     committed; add the place to PLACES / placeFor() in build-editions.mjs).
+#
+# Secrets (Settings → Secrets and variables → Actions):
+#   SHOPIFY_STORE        e.g. your-store.myshopify.com
+#   SHOPIFY_ADMIN_TOKEN  a custom app token with read_orders AND
+#                        read_all_orders, nothing else.
+# Privacy: the ledger holds only a count per work and a coarse place per
+# order, and the log prints only country/region codes. No buyer details.
+
+name: Refresh editions
+
+on:
+  schedule:
+    - cron: '17 3 * * *'   # daily, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: editions-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0   # update-sitemap.mjs dates pages from git history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Refresh from Shopify
+        id: refresh
+        env:
+          SHOPIFY_STORE: ${{ secrets.SHOPIFY_STORE }}
+          SHOPIFY_ADMIN_TOKEN: ${{ secrets.SHOPIFY_ADMIN_TOKEN }}
+        run: |
+          set -o pipefail
+          node scripts/build-editions.mjs --refresh --no-decrease 2>&1 | tee refresh.log
+          if grep -q 'ship to no known place' refresh.log; then
+            echo "unplaced=true" >> "$GITHUB_OUTPUT"
+          fi
+          # A refresh always moves asOf; a change is anything else.
+          if git show HEAD:scripts/editions-ledger.json | node -e '
+            const fs = require("fs");
+            const strip = (s) => { const o = JSON.parse(s); delete o.asOf; return JSON.stringify(o); };
+            const before = strip(fs.readFileSync(0, "utf8"));
+            const after = strip(fs.readFileSync("scripts/editions-ledger.json", "utf8"));
+            process.exit(before === after ? 0 : 1);
+          '; then
+            git checkout -- .
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No change since the last refresh." | tee -a refresh.log
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sitemap and guardrails
+        if: steps.refresh.outputs.changed == 'true'
+        run: |
+          git add scripts/editions-ledger.json editions/index.html
+          node scripts/update-sitemap.mjs
+          git add sitemap.xml
+          node scripts/check-site.mjs
+
+      - name: Commit and push
+        if: steps.refresh.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the editions from Shopify" \
+            -m "Run by .github/workflows/editions-refresh.yml."
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '```'
+            cat refresh.log 2>/dev/null || echo 'no log'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Flag orders with no place
+        if: steps.refresh.outputs.unplaced == 'true'
+        run: |
+          echo "::error::An order ships to a place the map does not know. Counts are committed; add the place to PLACES and placeFor() in scripts/build-editions.mjs."
+          exit 1
