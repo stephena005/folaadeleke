@@ -277,32 +277,25 @@ function renderMap(places, land) {
     const [x, y] = p.split(',');
     return `M${x} ${y}h0`;
   }).join('');
-  const max = Math.max(...places.map((p) => p.count));
-  const markers = [...places]
-    .sort((a, b) => b.count - a.count) // big first, so small ones sit on top
-    .map((p) => {
-      const [x, y] = project([p.lon, p.lat], land);
-      const r = 4 + 14 * Math.sqrt(p.count / max);
-      const label = `${p.name} — ${p.count} ${p.count === 1 ? 'print' : 'prints'}`;
-      return `<circle class="mk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"><title>${esc(label)}</title></circle>`;
-    }).join('\n        ');
+  // Every place the same size: the map says where prints have been
+  // collected, not how many (as the newsletter and the reel do).
+  const markers = places.map((p) => {
+    const [x, y] = project([p.lon, p.lat], land);
+    return `<circle class="mk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9"><title>${esc(p.name)}</title></circle>`;
+  }).join('\n        ');
   return `<svg class="map" viewBox="0 0 ${land.width} ${land.height}" role="img" aria-labelledby="map-title map-desc">
         <title id="map-title">Where the prints live</title>
-        <desc id="map-desc">A dot map of North America, Europe and West Africa. Circles, sized by number of prints, mark ${places.map((p) => `${p.name} (${p.count})`).join(', ')}.</desc>
+        <desc id="map-desc">A dot map of North America, Europe and West Africa. Circles mark every place a print has been collected: ${places.map((p) => p.name).join(', ')}.</desc>
         <path class="land" d="${dots}" />
         ${markers}
       </svg>`;
 }
 
-// Numbered cells, then the proofs after a gap, drawn as rings.
+// The share of the numbered edition collected, as a bar. Shares, not counts:
+// the page, the newsletter and the reel all show how far an edition has gone.
+const share = (r) => Math.min(1, r.sold / r.ed.size);
 function meter(r) {
-  let cells = '';
-  for (let i = 1; i <= r.ed.size; i++) cells += `<i${i <= r.sold ? ' class="on"' : ''}></i>`;
-  if (r.ed.proofs) {
-    cells += '<b></b>';
-    for (let i = 1; i <= r.ed.proofs; i++) cells += `<i class="ap${i <= r.proofsPlaced ? ' on' : ''}"></i>`;
-  }
-  return `<span class="meter" aria-hidden="true">${cells}</span>`;
+  return `<span class="meter" aria-hidden="true"><i style="width:${(100 * share(r)).toFixed(1)}%"></i></span>`;
 }
 
 /**
@@ -344,7 +337,7 @@ export function mapPoint(place) {
 }
 
 export function render(ledger, works, land) {
-  const { rows, places, countries, totalPlaced, collected } = editionSummary(ledger, works);
+  const { rows, places, countries, collected } = editionSummary(ledger, works);
 
   // The commonest edition is the house edition; others are called out per row.
   const freq = {};
@@ -353,10 +346,8 @@ export function render(ledger, works, land) {
   const houseEd = parseEdition(house);
   const anyProofs = rows.some((r) => r.ed.proofs);
   const uniform = Object.keys(freq).length === 1;
-  const maxCells = Math.max(...rows.map((r) => r.ed.size + (r.ed.proofs ? r.ed.proofs + 1 : 0)));
 
   const tableRows = rows.map((r, i) => {
-    const left = Math.max(0, r.ed.size - r.sold);
     const note = [
       r.ed.label !== house ? esc(r.ed.label) : null,
       r.parent ? null : (r.offWall ? 'Off the wall' : null),
@@ -365,27 +356,26 @@ export function render(ledger, works, land) {
     const thumb = r.thumb
       ? `<img src="${esc(r.thumb)}" alt="" width="40" height="40" loading="lazy" decoding="async" />`
       : '<span class="nothumb"></span>';
-    const placed = r.proofsPlaced ? `${r.sold}<span class="apn"> + ${r.proofsPlaced} AP</span>` : `${r.sold}`;
-    const share = (r.sold + r.proofsPlaced) / (r.ed.size + r.ed.proofs);
-    return `        <tr${r.id ? ` id="${esc(r.id)}"` : ''} data-wall="${i}" data-sold="${share.toFixed(4)}"${r.parent ? ' class="sub"' : ''}>
+    const pct = Math.round(100 * share(r));
+    return `        <tr${r.id ? ` id="${esc(r.id)}"` : ''} data-wall="${i}" data-sold="${share(r).toFixed(4)}"${r.parent ? ' class="sub"' : ''}>
           <td class="no">${r.n ? String(r.n).padStart(2, '0') : '—'}</td>
           <td class="th">${thumb}</td>
           <td class="ti">${name}${note ? `<span class="off">${note}</span>` : ''}</td>
           <td class="me">${meter(r)}</td>
-          <td class="num">${placed}</td>
-          <td class="num left">${left ? `${left}<span class="of"> / ${r.ed.size}</span>` : 'Sold out'}</td>
+          <td class="num pct">${pct >= 100 ? 'Sold out' : `${pct}%`}</td>
         </tr>`;
   }).join('\n');
 
-  const placeList = places.map((p) =>
-    `<li><span>${esc(p.name)}</span><span class="pc">${p.count}</span></li>`).join('\n          ');
+  const placeList = [...places].sort((a, b) => a.name.localeCompare(b.name)).map((p) =>
+    `<li>${esc(p.name)}</li>`).join('\n          ');
 
   const lede = [
     uniform
       ? `Every work is an edition of ${houseEd.size}${houseEd.proofs ? `, plus ${houseEd.proofs} artist’s proof${houseEd.proofs === 1 ? '' : 's'}` : ''}, counted across all sizes.`
       : `Every work is a numbered edition, counted across all sizes: ${houseEd.size} unless stated.`,
     'Each print is numbered and comes with a certificate of authenticity.',
-    anyProofs ? 'Artist’s proofs (AP) are shown as rings and are not on general sale.' : null,
+    'The bar shows how much of each numbered edition has been collected.',
+    anyProofs ? 'Artist’s proofs (AP) are kept apart and are not on general sale.' : null,
     'When the last of an edition is placed, the edition is closed. It is never reprinted or enlarged. Open-edition posters, if any, are separate products: unnumbered, unsigned, without a certificate, and labelled as open editions.',
   ].filter(Boolean).join(' ');
 
@@ -395,8 +385,8 @@ export function render(ledger, works, land) {
     <p class="asof">As of ${dateLabel(ledger.asOf)}</p>
 
     <dl class="stats">
-      <div><dt>Prints placed</dt><dd>${totalPlaced}</dd></div>
       <div><dt>Works collected</dt><dd>${collected} of ${rows.length}</dd></div>
+      <div><dt>Places</dt><dd>${places.length}</dd></div>
       <div><dt>Countries</dt><dd>${countries.size}</dd></div>
     </dl>
 
@@ -419,7 +409,7 @@ export function render(ledger, works, land) {
       </div>
       <table>
         <thead>
-          <tr><th class="no" scope="col">No.</th><th class="th"><span class="vh">Image</span></th><th class="ti" scope="col">Work</th><th class="me" scope="col"><span class="vh">Edition</span></th><th class="num" scope="col">Placed</th><th class="num" scope="col">Available</th></tr>
+          <tr><th class="no" scope="col">No.</th><th class="th"><span class="vh">Image</span></th><th class="ti" scope="col">Work</th><th class="me" scope="col"><span class="vh">Share collected</span></th><th class="num" scope="col">Collected</th></tr>
         </thead>
         <tbody id="eds">
 ${tableRows}
@@ -463,8 +453,7 @@ ${tableRows}
     .map .land { stroke: #d4d4d4; stroke-width: 3.6; stroke-linecap: round; fill: none; }
     .map .mk { fill: var(--black); fill-opacity: 0.85; stroke: var(--white); stroke-width: 1.5; }
     .places { list-style: none; columns: 3; column-gap: 32px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--grey-light); }
-    .places li { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 0.06em; padding: 5px 0; break-inside: avoid; }
-    .places .pc { color: var(--grey-mid); }
+    .places li { font-size: 11px; letter-spacing: 0.06em; padding: 5px 0; break-inside: avoid; }
     .note { font-size: 10px; letter-spacing: 0.08em; color: var(--grey-mid); margin-top: 14px; }
     .eds { margin-top: 72px; }
     .eds-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -484,15 +473,11 @@ ${tableRows}
     .ti a { color: var(--black); text-decoration: none; border-bottom: 1px solid transparent; }
     .ti a:hover { border-bottom-color: var(--black); }
     .off { display: block; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); margin-top: 3px; }
-    .me { width: ${Math.max(200, maxCells * 11 + 16)}px; }
-    .meter { display: inline-flex; gap: 3px; vertical-align: middle; }
-    .meter i { width: 8px; height: 8px; border: 1px solid var(--black); }
-    .meter i.on { background: var(--black); }
-    .meter i.ap { border-radius: 50%; }
-    .meter b { width: 5px; }
+    .me { width: 220px; }
+    .meter { display: block; width: 100%; height: 10px; border: 1px solid var(--black); vertical-align: middle; }
+    .meter i { display: block; height: 100%; background: var(--black); }
     .num { width: 96px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .apn, .of { color: var(--grey-mid); font-weight: normal; font-size: 10px; }
-    td.left { font-weight: bold; }
+    td.pct { font-weight: bold; }
     .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .cta { display: block; width: max-content; margin: 40px auto 0; font-size: 11px; letter-spacing: var(--spacing); text-transform: uppercase; color: var(--white); background: var(--black); text-decoration: none; padding: 14px 28px; }
     @media (max-width: 768px) {
@@ -503,7 +488,6 @@ ${tableRows}
       .places { columns: 2; }
       .me { display: none; }
       .num { width: 72px; }
-      .of { display: none; }
       td { font-size: 11px; padding: 8px 4px; }
     }`;
 
