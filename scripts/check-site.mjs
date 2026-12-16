@@ -40,6 +40,9 @@
 //      edition that has placed a print has changed its label since, none is
 //      oversold, and editions/index.html matches a fresh build
 //      (scripts/build-editions.mjs), so re-labelling a print forces a rebuild.
+//  10. Share pages — prints/<slug>/index.html (the link-preview pages the
+//      Share row on /prints links to) match prints/index.html
+//      (scripts/build-share-pages.mjs): one per work, none left over.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -48,6 +51,7 @@ import { fileURLToPath } from 'node:url';
 import { computeSitemap } from './update-sitemap.mjs';
 import { currentWall, renderWall, currentEntrance, renderEntrance } from './build-home-wall.mjs';
 import { wallWorks, editionRows, lockProblems, render as renderEditions } from './build-editions.mjs';
+import { renderAll as renderSharePages, sharePaths } from './build-share-pages.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_HOST = 'folaadeleke.com';
@@ -303,6 +307,20 @@ if (trackedSet.has('scripts/editions-ledger.json') && trackedSet.has('prints/ind
     }
   } catch (e) {
     fail('scripts/editions-ledger.json', e.message);
+  }
+}
+
+// ── 10: share pages ───────────────────────────────────────────────────────
+if (trackedSet.has('prints/index.html')) {
+  // Image sizes come from the JPEGs on disk; compare without those two tags.
+  const noDims = (s) => s.replace(/ *<meta property="og:image:(width|height)"[^>]*>\n/g, '');
+  const want = renderSharePages(contents('prints/index.html'), null);
+  for (const [path, html] of Object.entries(want)) {
+    if (!trackedSet.has(path)) fail(path, 'share page missing — run: node scripts/build-share-pages.mjs');
+    else if (noDims(contents(path)) !== html) fail(path, 'does not match prints/index.html — run: node scripts/build-share-pages.mjs');
+  }
+  for (const path of sharePaths(tracked)) {
+    if (!want[path]) fail(path, 'no print on prints/index.html has this slug — run: node scripts/build-share-pages.mjs (removes it)');
   }
 }
 

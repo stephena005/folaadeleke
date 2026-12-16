@@ -60,6 +60,7 @@ import { syncShopOrder } from './sync-shop-order.mjs';
 import { syncShopPrices } from './sync-shop-prices.mjs';
 import { wallSizes } from './prices.mjs';
 import { parseEdition, rebuildEditions } from './build-editions.mjs';
+import { writeAll as writeSharePages } from './build-share-pages.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '..');
@@ -245,6 +246,12 @@ try {
   touched.push(...rebuildEditions());
 } catch (e) {
   die(`editions page not rebuilt: ${e.message}`);
+}
+// Each work has a share page (prints/<slug>/) for the Share row's link previews.
+{
+  const sp = writeSharePages();
+  touched.push(...sp.changed);
+  if (sp.removed.length) execFileSync('git', ['rm', '-q', '--cached', '--ignore-unmatch', '--', ...sp.removed], { cwd: repoRoot });
 }
 execFileSync('git', ['add', '--', ...touched], { cwd: repoRoot });
 // Sitemap dates move here too, not only in the pre-commit hook, so a commit
