@@ -305,3 +305,69 @@ wait for the :37 run once it has ≤12h left (or temporarily set
 `REMINDER_LEAD_HOURS = "24"`). Check `GET /health` → `lastReminder`, then
 empty the allowlist and deploy again. Only codes claimed while enabled are
 queued: codes minted earlier never get a reminder.
+
+---
+
+# Instagram sign-up form → beehiiv
+
+The sign-up form on the Instagram profile is a **Meta lead form**. Its signups
+land in Meta's Leads Center and nowhere else, so they never reached beehiiv or
+its welcome automation. `src/meta-leads.js` closes that gap.
+
+```
+cron :22 and :52 → Graph API  /{page}/leadgen_forms → /{form}/leads (created after `since`)
+                     └─ each new lead, oldest first:
+                          beehiiv POST /subscriptions  (reactivate_existing, no beehiiv welcome,
+                                                        utm_source instagram|facebook, utm_medium lead_form)
+                          beehiiv POST /subscriptions/{id}/tags  ["instagram"]
+                            → the welcome automation's "tag added: instagram" trigger sends "You're In."
+```
+
+- **Polling, not Meta's webhook.** A leadgen webhook only delivers real leads to
+  an app in Live mode (app review). Reading your own Page's leads with a Page
+  token works with the app left in Development mode. Cost: up to 30 minutes'
+  delay before the welcome.
+- **The tag sends the welcome**, not beehiiv's signup trigger, so the welcome
+  automation needs the `instagram` "tag added" trigger (added 16 Dec 2026).
+  The automation is enter-once, so a lead who is already a subscriber and had
+  the welcome doesn't get it again.
+- **Nothing is lost on a failure.** `meta:leads-since` only advances past leads
+  that were created and tagged; a beehiiv or Graph error leaves it put and the
+  next run retries. `lead:<id>` (30 days) stops repeats. A lead with no usable
+  email (Meta's test leads) is recorded and skipped.
+- **First run** starts from `LEADS_SINCE` (just before the last manual import),
+  so leads that arrived after that export are picked up. Leads already imported
+  and tagged are harmless: re-adding a tag doesn't fire the trigger.
+
+## Turning it on
+
+1. **Meta app.** developers.facebook.com → Create app → type *Business*, owned
+   by the Fola Adeleke business. Leave it in Development mode.
+2. **Page token.** In Graph API Explorer pick that app, *Get Page Access Token*
+   for the Page linked to the Instagram account, with `leads_retrieval`,
+   `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata` and
+   `pages_manage_ads` (Meta has changed the exact list before; if a call below
+   says a permission is missing, add it). Exchange it for a long-lived token
+   in the Access Token Debugger (*Extend Access Token*), then call
+   `GET /me/accounts` with the long-lived user token: the Page token in that
+   response does not expire.
+3. **Leads access.** Business Settings → Integrations → Leads Access: the app
+   (or the person who made the token) must be allowed.
+4. **Check it reads.** In Graph API Explorer with the Page token:
+   `GET /{page-id}/leadgen_forms` should list the Instagram form, and
+   `GET /{form-id}/leads` its leads. If the Instagram form is not listed there,
+   put its id in `META_FORM_IDS`.
+5. **Worker.**
+   ```sh
+   npx wrangler secret put META_PAGE_TOKEN
+   ```
+   Set `META_PAGE_ID` and `LEADS_ENABLED = "true"` in `wrangler.toml`, deploy,
+   and after the next :22 or :52 check `GET /health` → `lastLeads`
+   (`forms`, `found`, `added`, `failed`, `error`).
+6. **Test end to end.** Submit the Instagram form with an address you control.
+   Within 30 minutes it should be a beehiiv subscriber tagged `instagram`, with
+   the welcome sent.
+
+The token stops working if the person who made it loses their Page role or
+changes their Facebook password. `lastLeads.error` then shows a Graph 190
+error: make a new token (step 2) and `wrangler secret put` it again.

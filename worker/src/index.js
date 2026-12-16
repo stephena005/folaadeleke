@@ -7,10 +7,11 @@
  * welcome email. One code per email address, ever.
  *
  *   POST /claim   { email, c }  -> { status, code, expiresAt }
- *   GET  /health                -> { ok, lastSweep, lastComeback, lastReminder }
+ *   GET  /health                -> { ok, lastSweep, lastComeback, lastReminder, lastLeads }
  *   cron (daily)                -> deletes expired FA-WELCOME / FA-BACK codes
  *   cron (hourly)               -> abandoned checkout offer (comeback.js)
  *   cron (hourly, :37)          -> expiry reminder for unused codes (reminder.js)
+ *   cron (:22 and :52)          -> Instagram sign-up form leads into beehiiv (meta-leads.js)
  *   GET|POST /unsubscribe       -> opt out (link in the reminder)
  *
  * The 24 hours start at claim time, not signup — the code is
@@ -23,8 +24,9 @@
 import { shopifyGraphQL, randomCode, sha256Hex } from './shared.js';
 import { runComeback, COMEBACK_CRON } from './comeback.js';
 import { queueReminder, runReminders, handleUnsubscribe, REMINDER_CRON, REMINDER_MINUTE } from './reminder.js';
+import { runLeads, LEADS_CRON, LEADS_MINUTES } from './meta-leads.js';
 
-export const HOURLY_CRON = '7,37 * * * *'; // must match wrangler.toml
+export const HOURLY_CRON = '7,22,37,52 * * * *'; // must match wrangler.toml
 
 const RATE_LIMIT_MAX = 8;          // claim attempts...
 const RATE_LIMIT_WINDOW = 3600;    // ...per IP per hour
@@ -46,7 +48,8 @@ export default {
       const lastSweep = await readMeta(env, 'meta:last-sweep');
       const lastComeback = await readMeta(env, 'meta:last-comeback');
       const lastReminder = await readMeta(env, 'meta:last-reminder');
-      return json({ ok: true, lastSweep, lastComeback, lastReminder }, 200, origin);
+      const lastLeads = await readMeta(env, 'meta:last-leads');
+      return json({ ok: true, lastSweep, lastComeback, lastReminder, lastLeads }, 200, origin);
     }
 
     if (url.pathname === '/unsubscribe' && (request.method === 'GET' || request.method === 'POST')) {
@@ -66,12 +69,19 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
-    // One "7,37 * * * *" trigger (the free plan allows 5 cron triggers per
-    // account): each firing is its own invocation with its own subrequest
+    // One "7,22,37,52 * * * *" trigger (the free plan allows 5 cron triggers
+    // per account): each firing is its own invocation with its own subrequest
     // budget, routed by the minute it was scheduled for.
     if (event.cron === HOURLY_CRON) {
       const minute = new Date(event.scheduledTime).getUTCMinutes();
-      event = { ...event, cron: minute === REMINDER_MINUTE ? REMINDER_CRON : COMEBACK_CRON };
+      const cron = minute === REMINDER_MINUTE ? REMINDER_CRON : LEADS_MINUTES.includes(minute) ? LEADS_CRON : COMEBACK_CRON;
+      event = { ...event, cron };
+    }
+    if (event.cron === LEADS_CRON) {
+      ctx.waitUntil(runLeads(env).then(async (summary) => {
+        await env.CLAIMS.put('meta:last-leads', JSON.stringify({ at: new Date().toISOString(), ...summary }));
+      }));
+      return;
     }
     if (event.cron === COMEBACK_CRON) {
       ctx.waitUntil(runComeback(env).then(async (summary) => {
