@@ -216,7 +216,7 @@ function summaryPanel(t) {
   hair(72, 1402 + L.py, W - 72, 1402 + L.py, INK, 2, a);
   text(`${D.places.length} PLACES`, 72, 1500 + L.py, { size: 72, track: 0.14, alpha: a });
   text(`${D.countries} COUNTRIES`, 72, 1590 + L.py, { size: 72, track: 0.14, alpha: a });
-  text(`${D.works} WORKS COLLECTED`, 72, 1650 + L.py, { size: 26, track: 0.2, color: MUTED, alpha: a });
+  text(`${D.works} OF ${D.allWorks} WORKS COLLECTED`, 72, 1650 + L.py, { size: 26, track: 0.2, color: MUTED, alpha: a });
 }
 
 // ── the list ────────────────────────────────────────────────────────────
@@ -269,7 +269,7 @@ function list(t) {
     } else text(nameLines[0], tx + ts + 30, y + 46, { size: ns, track: 0.12, alpha: ra });
     const fillU = easeOut(seg(t, enter + 0.2, enter + 0.9));
     bar(tx + ts + 30, y + 78, W - 72 - 200 - (tx + ts + 30), r, ra, fillU);
-    text(`${Math.round(100 * r.sold / r.size * fillU)}%`, W - 72, y + 66, { size: 40, track: 0.04, align: 'right', alpha: ra });
+    text(r.sold >= r.size && fillU >= 1 ? 'SOLD OUT' : `${Math.round(100 * r.sold / r.size * fillU)}%`, W - 72, y + 66, { size: 40, track: 0.04, align: 'right', alpha: ra });
     text('COLLECTED', W - 72, y + 104, { size: 22, track: 0.2, color: MUTED, align: 'right', alpha: ra });
     hair(72, y + ROW - 12, W - 72, y + ROW - 12, '#dcdcdc', 2, ra);
   });

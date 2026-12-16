@@ -15,7 +15,7 @@ export function buildData() {
     .sort((a, b) => b.sold / b.ed.size - a.sold / a.ed.size || a.title.localeCompare(b.title))
     .map((r) => ({ title: decode(r.title), sold: r.sold, size: r.ed.size,
       thumb: r.thumb && existsSync(join(ROOT, r.thumb)) ? r.thumb : null }));
-  const out = { asOf: s.asOfLabel, works: s.collected, countries: s.countries.size,
+  const out = { asOf: s.asOfLabel, works: s.collected, allWorks: s.rows.length, countries: s.countries.size,
     places: s.places.map(({ name, lon, lat, country }) => ({ name, lon, lat, country })), rows };
   mkdirSync(join(HERE, 'out'), { recursive: true });
   writeFileSync(join(HERE, 'out', 'data.json'), JSON.stringify(out, null, 1));
