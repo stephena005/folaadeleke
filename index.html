@@ -652,21 +652,24 @@
       })();
     </script>
 
-    <!-- ── OFFER BANNER: THE COLLECTOR'S TRIO ──
-         Buy any three prints, the lowest-priced is free (Shopify automatic
-         Buy X Get Y discount). Shows from OFFER_START to OFFER_END and hides
-         itself after; OFFER_END must match the discount's end date in
-         Shopify Admin, the date in /terms#collectors-trio and OFFER_PAUSE
-         in js/newsletter-popup.js. While live it also hides the 15%
-         first-order button and quick-view line (.fa-offer-live). -->
+    <!-- ── OFFER BANNER: FREE SHIPPING ──
+         Free shipping on every order, every destination, no minimum (Shopify
+         automatic free shipping discount, combines with product and order
+         discounts). Shows from OFFER_START to OFFER_END and hides itself
+         after; OFFER_END must match the discount's end date in Shopify Admin
+         and the date in /terms#free-shipping. The 15% first-order code still
+         stacks with it, so HIDE_FIRST_ORDER stays false and the first-order
+         prompts keep showing (set it true for an offer that doesn't stack:
+         it adds .fa-offer-live, and pause js/newsletter-popup.js too). -->
     <a class="offer-banner" href="/prints" id="offerBanner" style="display:none;">
-      <span class="offer-banner-eyebrow">The Collector&rsquo;s Trio &middot; Extended to Fri 4&nbsp;Dec, 23:59</span>
-      <span class="offer-banner-title">Choose three prints &mdash; the third is on us &rarr;</span>
+      <span class="offer-banner-eyebrow">Free Shipping &middot; Worldwide &middot; Until Thu 31&nbsp;Dec, 23:59</span>
+      <span class="offer-banner-title">Every print ships free &mdash; choose yours &rarr;</span>
     </a>
     <script>
       (function () {
-        var OFFER_START = new Date('2026-11-27T00:00:00Z').getTime(); // 00:00 GMT Fri 27 Nov
-        var OFFER_END   = new Date('2026-12-04T23:59:00Z').getTime(); // 23:59 GMT Fri 4 Dec (extended from Mon 30 Nov)
+        var OFFER_START = new Date('2026-12-17T22:54:00Z').getTime(); // 22:54 GMT Thu 17 Dec
+        var OFFER_END   = new Date('2026-12-31T23:59:59Z').getTime(); // 23:59 GMT Thu 31 Dec
+        var HIDE_FIRST_ORDER = false; // free shipping stacks with the 15% code
         var el = document.getElementById('offerBanner');
         if (!el) return;
         var MAX_DELAY = 2147483647;
@@ -675,7 +678,7 @@
           var now = Date.now();
           var live = now >= OFFER_START && now < OFFER_END;
           el.style.display = live ? 'flex' : 'none';
-          document.documentElement.classList.toggle('fa-offer-live', live);
+          document.documentElement.classList.toggle('fa-offer-live', live && HIDE_FIRST_ORDER);
           var next = now < OFFER_START ? OFFER_START - now
                    : now < OFFER_END   ? OFFER_END - now
                    : null;
