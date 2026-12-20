@@ -331,7 +331,7 @@ are shown in the detail view as `No. 11`.
 
 **Price and Buy.** Every tombstone is always shown (it used to appear on
 hover only, and not at all on phones). For a work with `data-shop` the
-script rewrites it to "<edition> · From £<lowest size>" (e.g. "Edition of 15 · From £250") and hangs a
+script rewrites it to "<edition> · From £<lowest size>" (e.g. "Edition of 15 · From £200") and hangs a
 black Buy button under it, linking straight to the Shopify product. The
 button is the `.hang`'s next sibling (a link can't nest inside the
 `.hang` link), absolutely placed and re-placed on resize; True scale
@@ -437,7 +437,7 @@ alternate columns running up and down. It replaced the hero, statement,
 featured strip and email band. The brief was conversion, so the wall is
 the shop, not a backdrop.
 
-**Every card is a product.** Title and "From £250" under each print, the
+**Every card is a product.** Title and "From £200" under each print, the
 New / Sold out flag on it, and a click opens a quick view — size picker
 with prices, a Buy button straight to the Shopify product, "See it on the
 wall" to `/prints#slug`. *In your room* swaps the black image pane for the

@@ -10,7 +10,7 @@
 (function () {
   var R = window.ROOM;
   var SPEC = 'Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered digital certificate of authenticity';
-  var SIZES = [{ id: 'A2', price: 250 }, { id: 'A1', price: 300 }, { id: 'A0', price: 500 }];
+  var SIZES = [{ id: 'A2', price: 200 }, { id: 'A1', price: 300 }, { id: 'A0', price: 500 }];
   var SHOP = 'https://shop.folaadeleke.com/products/';
 
   // slug: [title, Shopify handle]
@@ -156,7 +156,7 @@
   function syncHref(g) {
     if (g.kind !== 'wall') return;
     var slug = g.set[g.i]; g.hit.href = '/prints#' + slug;
-    g.hit.setAttribute('aria-label', PRINTS[slug][0] + ', from £250 — view in prints');
+    g.hit.setAttribute('aria-label', PRINTS[slug][0] + ', from £200 — view in prints');
   }
   (R.wall || []).forEach(function (w) { makeGroup('wall', w); });
   var rack = null;
@@ -241,7 +241,7 @@
     else {
       var slug = x.set[x.i];
       k = (x.kind === 'rack' ? 'The print rack · ' : 'Print · ') + (x.i + 1) + ' / ' + x.set.length;
-      t = PRINTS[slug][0]; pr = 'From £250';
+      t = PRINTS[slug][0]; pr = 'From £200';
       hint = touch ? 'Tap again' : (x.kind === 'rack' ? 'Browse the rack' : 'View prints');
       syncHref(x);
     }
@@ -378,7 +378,7 @@
     groups.forEach(function (g) {
       if (g.kind !== 'wall') return;
       var slug = g.set[g.i];
-      html += '<a href="/prints#' + slug + '">' + row(thumb(slug), 'On the wall', PRINTS[slug][0], 'From £250') + '</a>';
+      html += '<a href="/prints#' + slug + '">' + row(thumb(slug), 'On the wall', PRINTS[slug][0], 'From £200') + '</a>';
     });
     if (rack) html += '<button type="button" data-rack>' + row(thumb(R.rack.set[rack.i]), 'Print rack', R.rack.set.length + ' more prints', 'Browse') + '</button>';
     R.spots.forEach(function (s) {
