@@ -128,7 +128,7 @@ in nav/footer/brand contexts. Keep primary navigation small: Home, Products
   eight verify pages").
 - Work on a branch and open a PR into `main`; don't push straight to `main`.
 - Print prices (from 15 Dec 2026, in `scripts/prices.mjs`): A0 £500 /
-  A1 £300 / A2 £250 in the UK (Shopify's base price; the EU converts from
+  A1 £300 / A2 £200 in the UK (A2 cut from £250 on 20 Dec 2026) (Shopify's base price; the EU converts from
   it), and fixed A0 $700 / A1 $350 / A2 $250 on the "United States and
   Canada" market price list. `npm run shop-prices` sets both; `hang` runs
   it, and `npm run shop` flags any print selling at anything else. New
