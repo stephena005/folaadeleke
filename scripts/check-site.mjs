@@ -35,13 +35,24 @@
 //   8. Home wall — the cards on index.html must match the prints on
 //      prints/index.html (scripts/build-home-wall.mjs), so a print added,
 //      re-priced, flagged New or sold out on the wall is never stale on home.
+//      Same for the Entrance list (the landscape prints that rotate full-screen).
+//   9. Editions — every wall label reads as "Edition of N" (+ "M AP"), no
+//      edition that has placed a print has changed its label since, none is
+//      oversold, and editions/index.html matches a fresh build
+//      (scripts/build-editions.mjs), so re-labelling a print forces a rebuild.
+//  10. Share pages — prints/<slug>/index.html (the link-preview pages the
+//      Share row on /prints links to) match prints/index.html
+//      (scripts/build-share-pages.mjs): one per work, none left over, and
+//      each work's 1200x630 card in images/prints/share/ with no orphans.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeSitemap } from './update-sitemap.mjs';
-import { currentWall, renderWall } from './build-home-wall.mjs';
+import { currentWall, renderWall, currentEntrance, renderEntrance, readPrints } from './build-home-wall.mjs';
+import { wallWorks, editionRows, lockProblems, render as renderEditions } from './build-editions.mjs';
+import { renderAll as renderSharePages, sharePaths, cardPath as shareCardPath, CARD_DIR as SHARE_CARD_DIR } from './build-share-pages.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_HOST = 'folaadeleke.com';
@@ -51,8 +62,8 @@ const SITE_HOST = 'folaadeleke.com';
 // should be readable at folaadeleke.com/<dir>/.
 const PUBLIC_DIRS = new Set([
   '.github', '.githooks',
-  'artist', 'claim', 'concepts', 'contact', 'enquiry', 'events', 'find', 'guess',
-  'images', 'internship', 'interview', 'js', 'living-room', 'match', 'mockups', 'press', 'prints',
+  'ar-worker', 'artist', 'claim', 'concepts', 'contact', 'editions', 'enquiry', 'events', 'find', 'guess',
+  'images', 'internship', 'interview', 'js', 'living-room', 'match', 'mockups', 'press', 'press-kit', 'prints',
   'privacy', 'products', 'rearrange', 'scripts', 'shopify-theme', 'shopify-theme-figure', 'terms',
   'trade', 'verify', 'worker', 'world',
 ]);
@@ -278,6 +289,43 @@ if (trackedSet.has('index.html') && trackedSet.has('prints/index.html')) {
     if (strip(now) !== strip(renderWall(contents('prints/index.html'), null))) {
       fail('index.html', 'the home wall does not match prints/index.html — run: node scripts/build-home-wall.mjs', lineOf(home, home.indexOf('<!-- WALL:START')));
     }
+  }
+  const entrance = currentEntrance(home);
+  if (entrance && entrance !== renderEntrance(contents('prints/index.html'), (p) => trackedSet.has(p))) {
+    fail('index.html', 'the Entrance list does not match the landscape prints on prints/index.html — run: node scripts/build-home-wall.mjs', lineOf(home, home.indexOf('/* ENTRANCE:START')));
+  }
+}
+
+// ── 9: editions ──────────────────────────────────────────────────────────
+if (trackedSet.has('scripts/editions-ledger.json') && trackedSet.has('prints/index.html')) {
+  try {
+    const ledger = JSON.parse(contents('scripts/editions-ledger.json'));
+    const works = wallWorks(contents('prints/index.html'));
+    for (const p of lockProblems(ledger, editionRows(ledger, works))) fail('scripts/editions-ledger.json', p);
+    const land = JSON.parse(contents('scripts/templates/editions-land.json'));
+    if (contents('editions/index.html') !== renderEditions(ledger, works, land)) {
+      fail('editions/index.html', 'does not match prints/index.html and the ledger — run: npm run editions');
+    }
+  } catch (e) {
+    fail('scripts/editions-ledger.json', e.message);
+  }
+}
+
+// ── 10: share pages ───────────────────────────────────────────────────────
+if (trackedSet.has('prints/index.html')) {
+  const printsHtml = contents('prints/index.html');
+  const want = renderSharePages(printsHtml);
+  for (const [path, html] of Object.entries(want)) {
+    if (!trackedSet.has(path)) fail(path, 'share page missing — run: node scripts/build-share-pages.mjs');
+    else if (contents(path) !== html) fail(path, 'does not match prints/index.html — run: node scripts/build-share-pages.mjs');
+  }
+  for (const path of sharePaths(tracked)) {
+    if (!want[path]) fail(path, 'no print on prints/index.html has this slug — run: node scripts/build-share-pages.mjs (removes it)');
+  }
+  const cards = new Set(readPrints(printsHtml).map(shareCardPath));
+  for (const path of cards) if (!trackedSet.has(path)) fail(path, 'share card missing — run: node scripts/build-share-pages.mjs');
+  for (const path of tracked.filter((f) => f.startsWith(`${SHARE_CARD_DIR}/`))) {
+    if (!cards.has(path)) fail(path, 'share card for a print no longer on the wall — run: node scripts/build-share-pages.mjs (removes it)');
   }
 }
 

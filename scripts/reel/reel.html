@@ -1,0 +1,345 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#fff}canvas{display:block}</style>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="/lib/d3-array.min.js"></script>
+<script src="/lib/d3-geo.min.js"></script>
+<script>
+// Where the prints live — rendered by scripts/reel/render.mjs. The editions
+// newsletter's design language: monochrome, Courier New, hairlines, uppercase
+// tracked labels, one inverted band; the home photos are the only colour.
+// draw(t) renders the frame at t seconds and is deterministic: the photo
+// order is seeded from the data date. ?feed = 4:5, ?renders = add mockups.
+const Q = new URLSearchParams(location.search), FEED = Q.has('feed'), RENDERS = Q.has('renders');
+const W = 1080, H = FEED ? 1350 : 1920, FPS = 30;
+// layout: everything that moves between the 9:16 reel and the 4:5 feed post
+const L = FEED
+  ? { hy: 100, gy: 515, gR: 330, gLift: 400, py: -440, lh: 210, lt: 296, lb: 1250, oy: -285 }
+  : { hy: 262, gy: 810, gR: 430, gLift: 640, py: 0, lh: 380, lt: 470, lb: 1660, oy: 0 };
+const MONO = '"Courier New", Courier, "Nimbus Mono PS", monospace';
+const SANS = 'Helvetica, Arial, "Liberation Sans", sans-serif';
+const INK = '#111111', MUTED = '#6f6f6f', LAND = '#cfcfcf', PAPER = '#ffffff';
+const cv = document.getElementById('c'); cv.height = H; const ctx = cv.getContext('2d');
+
+let D, LANDPTS, THUMBS = {}, HOMES = [];
+const NAMES = { 'New York tri-state': 'New York area', 'Washington': 'Washington State', 'Washington, D.C. area': 'Washington, D.C.' };
+const COUNTRY = { US: 'United States', GB: 'United Kingdom', NG: 'Nigeria', FR: 'France', BE: 'Belgium', CA: 'Canada' };
+
+// ── easing and helpers ──────────────────────────────────────────────────
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const lerp = (a, b, u) => a + (b - a) * u;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+
+function text(str, x, y, { size = 28, font = MONO, color = INK, track = 0, align = 'left', weight = 'normal', alpha = 1 } = {}) {
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.font = `${weight} ${size}px ${font}`;
+  ctx.letterSpacing = `${track * size}px`;
+  ctx.fillStyle = color;
+  ctx.textBaseline = 'alphabetic';
+  // letterSpacing adds trailing space; nudge centred/right text back by it
+  const w = ctx.measureText(str).width - track * size;
+  const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.textAlign = 'left';
+  ctx.fillText(str, x0, y);
+  ctx.restore();
+  return w;
+}
+function hair(x1, y1, x2, y2, color = INK, w = 2, alpha = 1) {
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.strokeStyle = color; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+
+// ── timeline ────────────────────────────────────────────────────────────
+const INTRO = 3.2;
+let STOPS = [], PHOTOS = [], TOUR_END, SUMMARY_END, LIST_START, LIST_END, OUTRO_START, TOTAL;
+// A seeded random sequence, so a re-run with the same data is the same film.
+function rng(seed) {
+  let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+}
+// The tour is a route, not a ranking: start in London (or the first place) and
+// always fly to the nearest place not yet visited.
+function route(places) {
+  const left = [...places], out = [];
+  let at = left.find((p) => p.name === 'London') ?? left[0];
+  while (left.length) {
+    left.splice(left.indexOf(at), 1); out.push(at);
+    at = left.reduce((best, p) => !best || d3.geoDistance([at.lon, at.lat], [p.lon, p.lat]) < d3.geoDistance([at.lon, at.lat], [best.lon, best.lat]) ? p : best, null);
+  }
+  return out;
+}
+const PHOTO = 1.7;   // seconds each home photo is on screen
+function plan() {
+  const places = route(D.places), rand = rng(D.asOf);
+  // photos in random order, each after a random stop, never two stops running
+  const photos = [...HOMES].sort(() => rand() - 0.5);
+  const gaps = new Map(), free = places.slice(0, -1).map((_, i) => i).filter((i) => i >= 1);
+  for (const ph of photos) {
+    const ok = free.filter((i) => !gaps.has(i - 1) && !gaps.has(i) && !gaps.has(i + 1));
+    const pool = ok.length ? ok : free.filter((i) => !gaps.has(i));
+    if (!pool.length) break;
+    gaps.set(pool[Math.floor(rand() * pool.length)], ph);
+  }
+  let t = INTRO;
+  places.forEach((p, i) => {
+    const [travel, hold] = i < 3 ? [1.05, 1.3] : i < 7 ? [0.8, 0.95] : [0.6, 0.65];
+    STOPS.push({ p, i, t0: t, t1: t + travel, t2: t + travel + hold });
+    t += travel + hold;
+    if (gaps.has(i)) { PHOTOS.push({ ...gaps.get(i), t0: t, t1: t + PHOTO }); t += PHOTO; }
+  });
+  TOUR_END = t;
+  SUMMARY_END = TOUR_END + 2.6;          // pull back, all markers, totals
+  LIST_START = SUMMARY_END + 0.9;        // globe out, list in
+  LIST_END = LIST_START + 15.5;
+  OUTRO_START = LIST_END;
+  TOTAL = OUTRO_START + 4.0;
+}
+
+// The view centre [lon, lat] at time t, along great circles between stops.
+const START = [-35, 22];
+function centreAt(t) {
+  if (t < INTRO) return [START[0] - 18 * (INTRO - t), START[1]];
+  for (let k = 0; k < STOPS.length; k++) {
+    const s = STOPS[k], from = k ? [STOPS[k - 1].p.lon, STOPS[k - 1].p.lat] : START;
+    if (t < s.t1) return d3.geoInterpolate(from, [s.p.lon, s.p.lat])(ease(seg(t, s.t0, s.t1)));
+    if (t < s.t2) return [s.p.lon, s.p.lat];
+  }
+  // after the tour, drift back to an Atlantic view that shows all three continents
+  const last = STOPS[STOPS.length - 1].p;
+  return d3.geoInterpolate([last.lon, last.lat], [-38, 30])(ease(seg(t, TOUR_END, TOUR_END + 1.6)));
+}
+function stopAt(t) {
+  for (const s of STOPS) if (t >= s.t0 && t < s.t2) return s;
+  return null;
+}
+
+// ── globe ───────────────────────────────────────────────────────────────
+function globe(t, cx, cy, R, alpha = 1) {
+  const c = centreAt(t);
+  const proj = d3.geoOrthographic().rotate([-c[0], -c[1] * 0.75]).translate([cx, cy]).scale(R).clipAngle(90);
+  const centre = [c[0], c[1] * 0.75];
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.fillStyle = PAPER; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
+  // land dots, fading towards the limb
+  for (const p of LANDPTS) {
+    const d = d3.geoDistance(p, centre);
+    if (d > Math.PI / 2) continue;
+    const [x, y] = proj(p);
+    const k = Math.cos(d);
+    ctx.globalAlpha = alpha * (0.25 + 0.75 * k);
+    ctx.fillStyle = LAND;
+    ctx.beginPath(); ctx.arc(x, y, 1.2 + 2.3 * Math.sqrt(k), 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+
+  // markers: biggest first so small ones sit on top
+  const cur = stopAt(t);
+  const sorted = STOPS.map((s) => s.p);
+  if (cur) sorted.push(sorted.splice(sorted.indexOf(cur.p), 1)[0]);
+  for (const p of sorted) {
+    const d = d3.geoDistance([p.lon, p.lat], centre);
+    if (d > Math.PI / 2 - 0.02) continue;
+    const [x, y] = proj([p.lon, p.lat]);
+    const r = 15 * (R / 430);   // every place the same: collected here, not how many
+    // a marker appears when the tour first reaches it, and stays
+    const reached = STOPS.find((s) => s.p === p);
+    const on = reached && t >= reached.t1 - 0.15;
+    const grow = reached ? easeOut(seg(t, reached.t1 - 0.15, reached.t1 + 0.35)) : 0;
+    const intro = t >= TOUR_END ? 1 : grow;
+    if (!on && t < TOUR_END) continue;
+    ctx.globalAlpha = alpha * 0.88;
+    ctx.fillStyle = '#000'; ctx.strokeStyle = PAPER; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, r * intro, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (cur && cur.p === p && t >= cur.t1 - 0.15) {
+      const u = seg(t, cur.t1 - 0.1, cur.t1 + 0.6);
+      ctx.globalAlpha = alpha * (1 - 0.35 * u);
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y, r + 8 + 14 * easeOut(u), 0, 2 * Math.PI); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// ── chrome ──────────────────────────────────────────────────────────────
+function header(alpha = 1) {
+  text('FOLA ADELEKE®', 72, L.hy, { size: 30, track: 0.26, alpha });
+  text('EDITIONS', W - 72, L.hy, { size: 26, track: 0.24, color: MUTED, align: 'right', alpha });
+  hair(72, L.hy + 34, W - 72, L.hy + 34, INK, 2, alpha);
+}
+
+function wrapUpper(str, max, size, track) {
+  ctx.font = `${size}px ${MONO}`; ctx.letterSpacing = `${track * size}px`;
+  const words = str.toUpperCase().split(' '); const lines = []; let line = '';
+  for (const w of words) {
+    const tryL = line ? line + ' ' + w : w;
+    if (ctx.measureText(tryL).width > max && line) { lines.push(line); line = w; } else line = tryL;
+  }
+  lines.push(line); return lines;
+}
+
+// The place panel under the globe during the tour.
+function placePanel(t) {
+  const s = stopAt(t);
+  if (!s) return;
+  const a = easeOut(seg(t, s.t1 - 0.2, s.t1 + 0.25)) * (1 - seg(t, s.t2 - 0.18, s.t2));
+  if (a <= 0) return;
+  const y0 = 1350 + L.py, dy = 18 * (1 - a);
+  const n = String(s.i + 1).padStart(2, '0'), of = String(STOPS.length).padStart(2, '0');
+  text(`${n} / ${of}  ·  COLLECTED IN`, 72, y0 + dy, { size: 24, track: 0.3, color: MUTED, alpha: a });
+  hair(72, y0 + 26 + dy, W - 72, y0 + 26 + dy, INK, 2, a);
+  const name = NAMES[s.p.name] ?? s.p.name;
+  const lines = wrapUpper(name, W - 144, 64, 0.14);
+  lines.forEach((l, i) => text(l, 72, y0 + 112 + i * 76 + dy, { size: 64, track: 0.14, alpha: a }));
+  const country = COUNTRY[s.p.country];
+  if (country && country.toUpperCase() !== name.toUpperCase())
+    text(country.toUpperCase(), 72, y0 + 112 + lines.length * 76 + 4 + dy, { size: 24, track: 0.24, color: MUTED, alpha: a });
+}
+
+function introPanel(t) {
+  const a = easeOut(seg(t, 0.2, 0.9)) * (1 - seg(t, INTRO - 0.35, INTRO));
+  if (a <= 0) return;
+  text('WHERE THE', 72, 1440 + L.py, { size: 72, track: 0.16, alpha: a });
+  text('PRINTS LIVE', 72, 1530 + L.py, { size: 72, track: 0.16, alpha: a });
+  hair(72, 1580 + L.py, W - 72, 1580 + L.py, INK, 2, a);
+  text(`${D.places.length} PLACES  ·  ${D.countries} COUNTRIES`, 72, 1630 + L.py, { size: 26, track: 0.2, color: MUTED, alpha: a });
+}
+
+function summaryPanel(t) {
+  const a = easeOut(seg(t, TOUR_END + 0.4, TOUR_END + 1.0)) * (1 - seg(t, SUMMARY_END - 0.3, SUMMARY_END));
+  if (a <= 0) return;
+  text('IN ALL', 72, 1376 + L.py, { size: 24, track: 0.3, color: MUTED, alpha: a });
+  hair(72, 1402 + L.py, W - 72, 1402 + L.py, INK, 2, a);
+  text(`${D.places.length} PLACES`, 72, 1500 + L.py, { size: 72, track: 0.14, alpha: a });
+  text(`${D.countries} COUNTRIES`, 72, 1590 + L.py, { size: 72, track: 0.14, alpha: a });
+  text(`${D.works} OF ${D.allWorks} WORKS COLLECTED`, 72, 1650 + L.py, { size: 26, track: 0.2, color: MUTED, alpha: a });
+}
+
+// ── the list ────────────────────────────────────────────────────────────
+const ROW = 158, LIST_TOP = L.lt, LIST_BOTTOM = L.lb;
+function bar(x, y, w, r, a, fillU = 1) {
+  const h = 16, share = r.sold / r.size;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = INK; ctx.fillRect(x, y, w * share * fillU, h);
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.restore();
+}
+function list(t) {
+  const a = easeOut(seg(t, SUMMARY_END + 0.1, LIST_START)) * (1 - seg(t, OUTRO_START - 0.1, OUTRO_START + 0.5));
+  if (a <= 0) return;
+  const rows = D.rows;
+  text('MOST COLLECTED', 72, L.lh, { size: 48, track: 0.16, alpha: a });
+  text(`SHARE OF EACH EDITION  ·  AS OF ${D.asOf.toUpperCase()}`, 72, L.lh + 46, { size: 22, track: 0.18, color: MUTED, alpha: a });
+  hair(72, L.lh + 66, W - 72, L.lh + 66, INK, 2, a);
+
+  // hold on the top rows, then scroll to the end of the list
+  const span = Math.max(0, rows.length * ROW - (LIST_BOTTOM - LIST_TOP));
+  const u = seg(t, LIST_START + 1.6, LIST_END - 1.0);
+  const off = span * (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, LIST_TOP - 10, W, LIST_BOTTOM - LIST_TOP + 10); ctx.clip();
+  rows.forEach((r, i) => {
+    const y = LIST_TOP + i * ROW - off;
+    if (y < LIST_TOP - ROW || y > LIST_BOTTOM) return;
+    // each row eases in as it first enters the frame
+    const enter = LIST_START - 0.4 + Math.min(i, 8) * 0.09;
+    const ra = a * easeOut(seg(t, enter, enter + 0.45));
+    const dx = 30 * (1 - easeOut(seg(t, enter, enter + 0.45)));
+    text(String(i + 1).padStart(2, '0'), 72 + dx, y + 70, { size: 26, track: 0.12, color: MUTED, alpha: ra });
+    const img = THUMBS[r.thumb];
+    const tx = 140 + dx, ts = 118;
+    ctx.save(); ctx.globalAlpha = ra;
+    if (img) {
+      const s = Math.min(img.width, img.height), sx = (img.width - s) / 2, sy = (img.height - s) / 2;
+      ctx.drawImage(img, sx, sy, s, s, tx, y + 8, ts, ts);
+    } else { ctx.fillStyle = '#ececec'; ctx.fillRect(tx, y + 8, ts, ts); }
+    ctx.restore();
+    const NW = W - 72 - 150 - (tx + ts + 30);
+    let ns = 30, nameLines = wrapUpper(r.title, NW, ns, 0.12);
+    while (nameLines.length > 1 && ns > 24) nameLines = wrapUpper(r.title, NW, --ns, 0.12);
+    if (nameLines.length > 1) {
+      ns = 22; nameLines = wrapUpper(r.title, NW, ns, 0.1);
+      text(nameLines[0], tx + ts + 30, y + 30, { size: ns, track: 0.1, alpha: ra });
+      text(nameLines.slice(1).join(' '), tx + ts + 30, y + 58, { size: ns, track: 0.1, alpha: ra });
+    } else text(nameLines[0], tx + ts + 30, y + 46, { size: ns, track: 0.12, alpha: ra });
+    const fillU = easeOut(seg(t, enter + 0.2, enter + 0.9));
+    bar(tx + ts + 30, y + 78, W - 72 - 200 - (tx + ts + 30), r, ra, fillU);
+    text(r.sold >= r.size && fillU >= 1 ? 'SOLD OUT' : `${Math.round(100 * r.sold / r.size * fillU)}%`, W - 72, y + 66, { size: 40, track: 0.04, align: 'right', alpha: ra });
+    text('COLLECTED', W - 72, y + 104, { size: 22, track: 0.2, color: MUTED, align: 'right', alpha: ra });
+    hair(72, y + ROW - 12, W - 72, y + ROW - 12, '#dcdcdc', 2, ra);
+  });
+  ctx.restore();
+}
+
+// ── home photos: a hard cut to a plate, no place named ─────────────────
+function photo(t) {
+  const ph = PHOTOS.find((p) => t >= p.t0 && t < p.t1);
+  if (!ph || !ph.img) return false;
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+  header();
+  const top = L.hy + 74, bottom = H - (FEED ? 110 : 200);
+  const k = Math.min((W - 144) / ph.img.width, (bottom - top) / ph.img.height);
+  const w = ph.img.width * k, h = ph.img.height * k, x = (W - w) / 2, y = top + (bottom - top - h) / 2;
+  // a slow push in while it is up
+  const z = 1 + 0.05 * seg(t, ph.t0, ph.t1), sw = ph.img.width / z, sh = ph.img.height / z;
+  ctx.drawImage(ph.img, (ph.img.width - sw) / 2, (ph.img.height - sh) / 2, sw, sh, x, y, w, h);
+  hair(x, y + h + 26, x + w, y + h + 26);
+  text(ph.render ? 'VISUALISED' : 'AT HOME', x, y + h + 64, { size: 22, track: 0.3, color: MUTED });
+  return true;
+}
+
+// ── outro: the one inverted band ────────────────────────────────────────
+function outro(t) {
+  const a = easeOut(seg(t, OUTRO_START, OUTRO_START + 0.6));
+  if (a <= 0) return;
+  const top = lerp(H, 0, a);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, top, W, H);
+  const b = easeOut(seg(t, OUTRO_START + 0.4, OUTRO_START + 1.0));
+  text('EDITIONS OF 15', W / 2, 800 + L.oy, { size: 24, track: 0.3, color: '#9a9a9a', align: 'center', alpha: b });
+  text('EVERY EDITION,', W / 2, 900 + L.oy, { size: 56, track: 0.12, color: PAPER, align: 'center', alpha: b });
+  text('AND WHAT IS', W / 2, 975 + L.oy, { size: 56, track: 0.12, color: PAPER, align: 'center', alpha: b });
+  text('LEFT OF IT', W / 2, 1050 + L.oy, { size: 56, track: 0.12, color: PAPER, align: 'center', alpha: b });
+  const c = easeOut(seg(t, OUTRO_START + 0.9, OUTRO_START + 1.5));
+  ctx.save(); ctx.globalAlpha = c; ctx.fillStyle = PAPER; ctx.fillRect(170, 1130 + L.oy, W - 340, 104); ctx.restore();
+  text('FOLAADELEKE.COM/EDITIONS', W / 2, 1194 + L.oy, { size: 30, track: 0.12, color: '#000', align: 'center', alpha: c });
+  text('FOLA ADELEKE®', W / 2, 1420 + L.oy, { size: 26, track: 0.26, color: '#c9c9c9', align: 'center', alpha: c });
+}
+
+// ── frame ───────────────────────────────────────────────────────────────
+function draw(t) {
+  if (photo(t)) return;
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+  header();
+  // the globe: centre stage for the tour, then lifts and fades for the list
+  const lift = ease(seg(t, SUMMARY_END - 0.2, LIST_START));
+  const ga = 1 - lift;
+  if (ga > 0) {
+    const R = L.gR * lerp(1, 0.86, ease(seg(t, TOUR_END, TOUR_END + 1.4)));
+    globe(t, W / 2, lerp(L.gy, L.gLift, lift), R, ga * easeOut(seg(t, 0, 0.7)));
+  }
+  introPanel(t); placePanel(t); summaryPanel(t);
+  list(t);
+  outro(t);
+}
+
+async function boot() {
+  D = await (await fetch('/data.json')).json();
+  LANDPTS = await (await fetch('/land.json')).json();
+  await Promise.all(D.rows.filter((r) => r.thumb).map((r) => new Promise((res) => {
+    const im = new Image(); im.onload = () => { THUMBS[r.thumb] = im; res(); }; im.onerror = res; im.src = r.thumb;
+  })));
+  HOMES = (await (await fetch('/homes.json')).json()).filter((h) => RENDERS || !h.render);
+  await Promise.all(HOMES.map((h) => new Promise((res) => {
+    const im = new Image(); im.onload = () => { h.img = im; res(); }; im.onerror = res; im.src = '/homes/' + h.file;
+  })));
+  await document.fonts.ready;
+  plan();
+  window.REEL = { draw, total: TOTAL, fps: FPS };
+}
+window.ready = boot();
+</script>

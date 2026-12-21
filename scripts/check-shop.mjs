@@ -15,7 +15,7 @@
 //   1. Every shop link on the site — the wall, the products pages, the
 //      live email templates — points at a product that exists.
 //   2. On the wall, each print's data-sizes and tomb price match the
-//      shop's A1/A2/A3 variant prices (--fix rewrites these two).
+//      shop's A0/A1/A2 variant prices (--fix rewrites these two; A3 is no longer sold).
 //   3. Sold-out on the wall matches availability in the shop, both ways.
 //      Reported, never fixed: a sold-out edition can be a deliberate
 //      call even while Shopify shows stock.
@@ -24,6 +24,14 @@
 //   5. The retail column on the trade page (the trade column is a
 //      proposal derived from it, so it is checked as 75% of retail).
 //   6. Shop products the site never links — informational.
+//   7. Shipping weights. International shipping is tiered on order weight
+//      (under 1 kg £19.99, 1 kg and over £27.99), so A0 must weigh 1 kg
+//      and A1/A2 0.5 kg; any other shipped variant must weigh more than
+//      0 g. A print left at 0 kg ships an A0 basket at the A1 rate.
+//   8. US prices. Every print sells in the US at the fixed USD house prices
+//      in scripts/prices.mjs. A print without fixed USD prices on the US
+//      market falls back to a converted price that drifts with the
+//      exchange rate; npm run shop-prices sets them.
 //
 // Sent newsletters (newsletter-*.html) are not checked: they are history.
 // welcome-email.html and coa-email.html are live templates, so they are.
@@ -35,11 +43,14 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PRINT_PRICES } from './prices.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SHOP = 'https://shop.folaadeleke.com';
 const fix = process.argv.includes('--fix');
-const SIZES = ['A1', 'A2', 'A3'];
+const SIZES = ['A0', 'A1', 'A2'];
+// Grams per print size, as the International shipping tiers expect.
+const PRINT_GRAMS = { A0: 1000, A1: 500, A2: 500 };
 
 // Works Stephen has said are NOT for sale (none now: Loud Celebration,
 // listed 2026-09-16, went back on sale 2026-11-01).
@@ -59,13 +70,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Shopify's storefront endpoints rate-limit bursts with 429; back off and
 // retry, and give up with exit 2 ("could not read the shop", not "drift").
-async function getJson(url, attempt = 1) {
-  const res = await fetch(url, { headers: { accept: 'application/json' } });
+async function getJson(url, attempt = 1, country = 'GB') {
+  // Pin the market: from a non-UK IP the storefront answers in that
+  // market's currency (a US runner sees £500 as 661), which reads as drift.
+  const currency = country === 'US' ? 'USD' : 'GBP';
+  const res = await fetch(url, { headers: { accept: 'application/json', cookie: `localization=${country}; cart_currency=${currency}` } });
   if (res.status === 404) return null;
   if (res.status === 429 || res.status >= 500) {
     if (attempt >= 5) { console.error(`check-shop: ${url} still answering ${res.status} after ${attempt} tries — try again later`); process.exit(2); }
     await sleep((Number(res.headers.get('retry-after')) || 2 ** attempt) * 1000);
-    return getJson(url, attempt + 1);
+    return getJson(url, attempt + 1, country);
   }
   if (!res.ok) throw new Error(`${url} → ${res.status}`);
   return res.json();
@@ -80,12 +94,16 @@ async function mapLimit(items, limit, fn) {
 
 // ── the catalogue ────────────────────────────────────────────────────────
 const products = new Map(); // handle -> { title, variants: {A1: pence, ...}, available, variantAvail }
+const weights = []; // { handle, size, grams, ships }
 for (let page = 1; ; page++) {
   const data = await getJson(`${SHOP}/products.json?limit=250&page=${page}`);
   const list = data?.products ?? [];
   for (const p of list) {
     const variants = {};
-    for (const v of p.variants) variants[v.title] = parseMoney(v.price);
+    for (const v of p.variants) {
+      variants[v.title] = parseMoney(v.price);
+      weights.push({ handle: p.handle, size: v.title, grams: v.grams, ships: v.requires_shipping });
+    }
     products.set(p.handle, { title: p.title, variants, available: null });
   }
   if (list.length < 250) break;
@@ -145,13 +163,15 @@ for (const h of hangs) {
   const shopSizes = SIZES.filter((s) => s in p.variants);
   if (h.handle) {
     const want = shopSizes.map((s) => `${s} — ${money(p.variants[s])}`).join(' / ');
-    const wantTomb = `Edition of 15 · A1 — ${money(p.variants.A1 ?? 0)}`;
+    const top = shopSizes[0]; // largest size the shop sells
+    const tombEdition = h.tomb.split(' · ')[0]; // "Edition of 15", "Edition of 15 + 2 AP"…
+    const wantTomb = `${tombEdition} · ${top} — ${money(p.variants[top] ?? 0)}`;
     if (h.sizes !== want) {
       fail('prints/index.html', `${h.title}: data-sizes says "${h.sizes}" but the shop sells ${want}`);
       if (fix) { wall = wall.replace(h.attrs, h.attrs.replace(`data-sizes="${h.sizes}"`, `data-sizes="${want}"`)); fixed++; }
     }
-    if ('A1' in p.variants && h.tomb !== wantTomb && h.tomb.startsWith('Edition of 15')) {
-      fail('prints/index.html', `${h.title}: tomb says "${h.tomb}" but A1 is ${money(p.variants.A1)}`);
+    if (top && h.tomb !== wantTomb && h.tomb.startsWith('Edition of ')) {
+      fail('prints/index.html', `${h.title}: tomb says "${h.tomb}" but ${top} is ${money(p.variants[top])}`);
       if (fix) { wall = wall.replace(`<b>${h.title.replace(/&/g, '&amp;')}</b><span>${h.tomb}</span>`, `<b>${h.title.replace(/&/g, '&amp;')}</b><span>${wantTomb}</span>`); fixed++; }
     }
   }
@@ -201,6 +221,26 @@ if (ref) {
 // 6. products nobody links
 for (const handle of products.keys()) {
   if (!linked.has(handle)) note(`${SHOP}/products/${handle} ("${products.get(handle).title}") is in the shop but nothing on the site links to it`);
+}
+
+// 7. shipping weights
+for (const w of weights) {
+  const want = PRINT_GRAMS[w.size];
+  if (want !== undefined && w.grams !== want) fail('shop', `${w.handle} ${w.size} weighs ${w.grams} g but should be ${want} g — international shipping is tiered on weight (set it in Shopify Admin, variant → Shipping)`);
+  else if (want === undefined && w.ships && !(w.grams > 0)) fail('shop', `${w.handle} ${w.size} ships but weighs 0 g — set its weight in Shopify Admin`);
+}
+
+// 8. US prices
+for (let page = 1; ; page++) {
+  const list = (await getJson(`${SHOP}/products.json?limit=250&page=${page}`, 1, 'US'))?.products ?? [];
+  for (const p of list) {
+    if (!p.variants.length || !p.variants.every((v) => v.title in PRINT_PRICES)) continue;
+    for (const v of p.variants) {
+      const want = PRINT_PRICES[v.title].USD;
+      if (parseMoney(v.price) !== want * 100) fail('shop', `${p.handle} ${v.title} sells in the US at $${Number(v.price)}, not the house $${want} — run npm run shop-prices (or set a fixed USD price on the US market)`);
+    }
+  }
+  if (list.length < 250) break;
 }
 
 // ── report ───────────────────────────────────────────────────────────────

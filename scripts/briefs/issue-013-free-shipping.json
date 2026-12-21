@@ -1,0 +1,32 @@
+{
+  "number": 13,
+  "subject": "Free shipping, worldwide, until 31 December",
+  "preheader": "Every order, every destination, no minimum. Applied at checkout.",
+  "hero": "legacy-in-abundance",
+  "headline": "Free shipping, worldwide",
+  "intro": "Until 23:59 UK time on Thursday 31 December, every order from the shop ships free, to every country we ship to. There is no minimum and no code: it comes off at checkout.",
+  "intro2": "If you have a first-order code from joining the list, it still works alongside it.",
+  "items": [
+    {
+      "label": "New at the Entrance",
+      "headline": "Legacy in Abundance",
+      "copy": "No. 64, the newest work on the wall. Archival giclée on Hahnemühle Photo Rag 308gsm in A0, A1 and A2, each numbered, with its own certificate of authenticity.",
+      "link": "https://shop.folaadeleke.com/products/legacy-in-abundance",
+      "linkText": "Choose a size"
+    },
+    {
+      "label": "The editions",
+      "headline": "{placed} prints placed in {countries} countries",
+      "copy": "Every edition is fifteen. When the last one is placed, it closes and is never reprinted. How much of each is collected is on one page.",
+      "link": "https://folaadeleke.com/editions",
+      "linkText": "See every edition"
+    }
+  ],
+  "band": {
+    "label": "Until Thu 31 Dec, 23:59",
+    "headline": "Free shipping",
+    "copy": "Every order, every destination, no minimum. Applied automatically at checkout.",
+    "link": "https://shop.folaadeleke.com/collections/shop",
+    "button": "Shop prints"
+  }
+}

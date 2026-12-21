@@ -1,0 +1,49 @@
+{
+  "number": 9,
+  "subject": "She has her gold",
+  "preheader": "The first painted sample of Mama Comfort, two of your walls, and the last day of the Collector's Trio.",
+  "hero": {
+    "image": "images/newsletter/mama-comfort-progress/turntable.gif",
+    "link": "https://folaadeleke.com/products/mama-comfort",
+    "title": "Mama Comfort",
+    "meta": "Painted sample · Black & Gold",
+    "alt": "The painted sample of Mama Comfort turning on a white stand: a matte black figure of a mother carrying her child on her back, with gold earrings, necklace and bangles"
+  },
+  "headline": "She has her gold",
+  "intro": "When I told you about Mama Comfort she was a render. Since then she has been cast, assembled and painted, and the first sample has been turning on a stand in front of me.",
+  "intro2": "Here is where she is, what comes next, and, because it ends tonight, a last word on the Collector's Trio.",
+  "items": [
+    {
+      "label": "Progress",
+      "headline": "Painted by hand",
+      "copy": "Every piece of gold on her is painted by hand: the bangles stacked on her wrist, the ring, the earrings and the pendant at her neck. The black is matte so the gold is the only thing that catches the light, which is exactly how I paint it on canvas.",
+      "image": "images/newsletter/mama-comfort-progress/painting-gold.jpg",
+      "alt": "A hand painting gold bangles onto the black vinyl arm of the Mama Comfort figure with a fine brush",
+      "link": "https://folaadeleke.com/products/mama-comfort",
+      "linkText": "See her from every side"
+    },
+    {
+      "label": "What comes next",
+      "headline": "Sample, sign-off, dispatch",
+      "copy": "Next I sign off the sample, then the full run of twenty is made to match it. Dispatch is still estimated for January 2027, and if you have pre-ordered I'll email you at sign-off and again when your figure ships. Numbers go out in order of purchase, so the earlier you reserve, the lower your number. She is £150, paid in full at checkout and refundable any time before dispatch.",
+      "link": "https://folaadeleke.com/products/mama-comfort",
+      "linkText": "Reserve your number"
+    },
+    {
+      "label": "On your walls",
+      "headline": "Where the prints went",
+      "copy": "Mother of a Nation, leaning on a staircase before it goes up, and No VC hung between two windows. Thank you to @thegodyssey and @laylaypowell for sharing them. If yours is up, send me a picture: I would love to see it.",
+      "image": "images/newsletter/mama-comfort-progress/on-your-walls.jpg",
+      "alt": "Two Fola Adeleke prints in collectors' homes: Mother of a Nation in a gold frame beside a garlanded staircase, and No VC in a black frame on a green wall",
+      "link": "https://folaadeleke.com/prints",
+      "linkText": "See the full wall"
+    }
+  ],
+  "band": {
+    "label": "Ends tonight at 23:59",
+    "headline": "Three prints. One on us.",
+    "copy": "Choose any three prints and the lowest-priced is free at checkout, no code needed. Every one is from an edition of 15 with its own certificate. Prints only; the offer closes Monday 30 November at 23:59 (UK time).",
+    "link": "https://folaadeleke.com/prints",
+    "button": "Choose your three"
+  }
+}

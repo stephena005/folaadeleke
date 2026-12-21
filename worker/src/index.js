@@ -7,8 +7,12 @@
  * welcome email. One code per email address, ever.
  *
  *   POST /claim   { email, c }  -> { status, code, expiresAt }
- *   GET  /health                -> { ok: true }
- *   cron (daily)                -> deletes expired FA-WELCOME codes
+ *   GET  /health                -> { ok, lastSweep, lastComeback, lastReminder, lastLeads }
+ *   cron (daily)                -> deletes expired FA-WELCOME / FA-BACK codes
+ *   cron (hourly)               -> abandoned checkout offer (comeback.js)
+ *   cron (hourly, :37)          -> expiry reminder for unused codes (reminder.js)
+ *   cron (:22 and :52)          -> Instagram sign-up form leads into beehiiv (meta-leads.js)
+ *   GET|POST /unsubscribe       -> opt out (link in the reminder)
  *
  * The 24 hours start at claim time, not signup — the code is
  * created on the click, so there is no window to miss.
@@ -17,7 +21,13 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no O/0, I/1
+import { shopifyGraphQL, randomCode, sha256Hex } from './shared.js';
+import { runComeback, COMEBACK_CRON } from './comeback.js';
+import { queueReminder, runReminders, handleUnsubscribe, REMINDER_CRON, REMINDER_MINUTE } from './reminder.js';
+import { runLeads, LEADS_CRON, LEADS_MINUTES } from './meta-leads.js';
+
+export const HOURLY_CRON = '7,22,37,52 * * * *'; // must match wrangler.toml
+
 const RATE_LIMIT_MAX = 8;          // claim attempts...
 const RATE_LIMIT_WINDOW = 3600;    // ...per IP per hour
 const CLAIM_MEMORY_TTL = 60 * 60 * 24 * 180; // remember a claim for 180 days
@@ -35,9 +45,15 @@ export default {
     if (request.method === 'GET' && url.pathname === '/health') {
       // lastSweep lets scripts/check-live.mjs confirm the nightly cron is
       // actually firing, not just that the Worker answers.
-      let lastSweep = null;
-      try { const raw = await env.CLAIMS.get('meta:last-sweep'); lastSweep = raw ? JSON.parse(raw) : null; } catch (e) { /* KV unbound or bad JSON: report null */ }
-      return json({ ok: true, lastSweep }, 200, origin);
+      const lastSweep = await readMeta(env, 'meta:last-sweep');
+      const lastComeback = await readMeta(env, 'meta:last-comeback');
+      const lastReminder = await readMeta(env, 'meta:last-reminder');
+      const lastLeads = await readMeta(env, 'meta:last-leads');
+      return json({ ok: true, lastSweep, lastComeback, lastReminder, lastLeads }, 200, origin);
+    }
+
+    if (url.pathname === '/unsubscribe' && (request.method === 'GET' || request.method === 'POST')) {
+      return handleUnsubscribe(request, env);
     }
 
     if (request.method !== 'POST' || url.pathname !== '/claim') {
@@ -53,6 +69,32 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
+    // One "7,22,37,52 * * * *" trigger (the free plan allows 5 cron triggers
+    // per account): each firing is its own invocation with its own subrequest
+    // budget, routed by the minute it was scheduled for.
+    if (event.cron === HOURLY_CRON) {
+      const minute = new Date(event.scheduledTime).getUTCMinutes();
+      const cron = minute === REMINDER_MINUTE ? REMINDER_CRON : LEADS_MINUTES.includes(minute) ? LEADS_CRON : COMEBACK_CRON;
+      event = { ...event, cron };
+    }
+    if (event.cron === LEADS_CRON) {
+      ctx.waitUntil(runLeads(env).then(async (summary) => {
+        await env.CLAIMS.put('meta:last-leads', JSON.stringify({ at: new Date().toISOString(), ...summary }));
+      }));
+      return;
+    }
+    if (event.cron === COMEBACK_CRON) {
+      ctx.waitUntil(runComeback(env).then(async (summary) => {
+        await env.CLAIMS.put('meta:last-comeback', JSON.stringify({ at: new Date().toISOString(), ...summary }));
+      }));
+      return;
+    }
+    if (event.cron === REMINDER_CRON) {
+      ctx.waitUntil(runReminders(env).then(async (summary) => {
+        await env.CLAIMS.put('meta:last-reminder', JSON.stringify({ at: new Date().toISOString(), ...summary }));
+      }));
+      return;
+    }
     ctx.waitUntil(deleteExpiredCodes(env).then(async (deleted) => {
       await env.CLAIMS.put('meta:last-sweep', JSON.stringify({ at: new Date().toISOString(), deleted }));
     }));
@@ -120,6 +162,7 @@ async function handleClaim(request, env, origin) {
     JSON.stringify({ code: created.code, expiresAt: endsAt.toISOString(), createdAt: startsAt.toISOString() }),
     { expirationTtl: CLAIM_MEMORY_TTL }
   );
+  await queueReminder(env, email, created.code, endsAt);
 
   return json({ status: 'ok', code: created.code, expiresAt: endsAt.toISOString() }, 200, origin);
 }
@@ -136,7 +179,7 @@ const CREATE_MUTATION = `
 
 async function createDiscountCode(env, startsAt, endsAt) {
   const prefix = env.CODE_PREFIX || 'FA-WELCOME-';
-  const percentage = Number(env.DISCOUNT_PERCENTAGE || 25) / 100;
+  const percentage = Number(env.DISCOUNT_PERCENTAGE || 15) / 100;
 
   // Collisions are vanishingly unlikely with 8 chars, but Shopify
   // rejects duplicates outright, so retry rather than fail the click.
@@ -178,33 +221,6 @@ async function createDiscountCode(env, startsAt, endsAt) {
   return { ok: false };
 }
 
-async function shopifyGraphQL(env, query, variables) {
-  const version = env.SHOPIFY_API_VERSION || '2026-07';
-  const endpoint = `https://${env.SHOPIFY_SHOP}/admin/api/${version}/graphql.json`;
-
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Shopify-Access-Token': env.SHOPIFY_ADMIN_TOKEN,
-    },
-    body: JSON.stringify({ query, variables }),
-  });
-
-  if (!res.ok) {
-    console.error('shopify http error', res.status, await res.text());
-    return { ok: false };
-  }
-
-  const data = await res.json();
-  if (data.errors) {
-    console.error('shopify graphql errors', JSON.stringify(data.errors));
-    return { ok: false };
-  }
-
-  return { ok: true, data };
-}
-
 /* ── nightly cleanup ───────────────────────────────────────── */
 
 // codeDiscountNodes is deprecated in favour of discountNodes. Still served in
@@ -232,12 +248,12 @@ const DELETE_MUTATION = `
   }`;
 
 /**
- * Subscriber codes accumulate one per claim, so sweep the expired
- * ones nightly. Only touches codes whose title carries our prefix —
- * hand-made codes in the admin are left alone.
+ * Worker-minted codes accumulate one per claim / per abandoned checkout,
+ * so sweep the expired ones nightly. Only touches codes whose title
+ * carries one of our prefixes — hand-made codes in the admin are left alone.
  */
 async function deleteExpiredCodes(env) {
-  const prefix = env.CODE_PREFIX || 'FA-WELCOME-';
+  const prefixes = [env.CODE_PREFIX || 'FA-WELCOME-', env.COMEBACK_CODE_PREFIX || 'FA-BACK-'];
   let cursor = null;
   let deleted = 0;
 
@@ -250,7 +266,7 @@ async function deleteExpiredCodes(env) {
 
     for (const node of connection.nodes || []) {
       const title = node.codeDiscount?.title || '';
-      if (!title.includes(prefix)) continue;
+      if (!prefixes.some((prefix) => title.includes(prefix))) continue;
 
       const del = await shopifyGraphQL(env, DELETE_MUTATION, { id: node.id });
       if (del.ok && !del.data?.data?.discountCodeDelete?.userErrors?.length) deleted++;
@@ -260,7 +276,7 @@ async function deleteExpiredCodes(env) {
     cursor = connection.pageInfo.endCursor;
   }
 
-  console.log(`cleanup: deleted ${deleted} expired subscriber codes`);
+  console.log(`cleanup: deleted ${deleted} expired worker-minted codes`);
   return deleted;
 }
 
@@ -302,17 +318,8 @@ function normaliseEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : null;
 }
 
-function randomCode(length) {
-  const bytes = new Uint8Array(length);
-  crypto.getRandomValues(bytes);
-  let out = '';
-  for (const byte of bytes) out += CODE_ALPHABET[byte % CODE_ALPHABET.length];
-  return out;
-}
-
-async function sha256Hex(value) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+async function readMeta(env, key) {
+  try { const raw = await env.CLAIMS.get(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } // KV unbound or bad JSON
 }
 
 function timingSafeEqual(a, b) {

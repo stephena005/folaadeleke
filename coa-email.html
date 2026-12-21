@@ -90,8 +90,10 @@
 
       title          "If You Know You Know Sha"   → [WORK TITLE]
       year           "2026"                       → [YEAR]
-      editionNumber  "2"                          → [EDITION NO]
-      editionTotal   "15"                         → [EDITION TOTAL]
+      editionNumber  "2", or "AP 1" for a proof   → [EDITION NO]
+      editionTotal   "15", or "2" (proofs)        → [EDITION TOTAL]
+      editionLabel   "Edition of 15 + 2 AP"       — the certificate's
+                     data-edition; required on a proof (lib/edition.mjs)
       issuedTo       "Ada Nwosu"                  → [COLLECTOR NAME]
       medium         "Archival giclée, …"         → [MEDIUM]
       dimensions     "297 × 420 mm (A3)"          → [DIMENSIONS]
@@ -101,8 +103,17 @@
   Derived by the renderer:
 
       [FIRST NAME]         first word of issuedTo
-      [EDITION NO WORD]    "Two"     — the sign-off reads better in words
-      [EDITION TOTAL WORD] "fifteen"
+      [EDITION PHRASE]     "Edition 2 of 15" / "Artist’s proof 1 of 2"
+      [EDITION OF]         "Edition of 15" / "Edition of 15 + 2 AP"
+      [EDITION NOTE]       the line under the big number
+      [EDITION WORDS]      "Two of fifteen" — the sign-off reads better
+                           in words / "Artist’s proof one of two"
+      [EDITION REF]        "edition 2/15" / "artist’s proof 1/2"
+      [EDITION TAG]        "No restock" / "Artist’s proof"
+      [EDITION NUMERAL]    the panel's big number: [EDITION NO], with a
+                           proof's "AP" set smaller so "AP 1/2" fits
+      (wording from scripts/lib/edition.mjs, shared with the verify page;
+      a certificate without proofs reads as it always did)
       [VERIFY URL]         matched against verify/, or --verify-url
       [BUTTON LABEL]       "View certificate", or the work's title when
                            there is a button per work
@@ -233,7 +244,7 @@
 <body id="body" style="margin:0; padding:0; background-color:#faf9f7;">
 
   <div style="display:none; font-size:1px; color:#faf9f7; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">
-    <!-- ONE:START -->Edition [EDITION NO] of [EDITION TOTAL], certified and recorded in your name. Your digital certificate is inside.<!-- ONE:END --><!-- MANY:START -->[COUNT WORD CAP] editions, certified and recorded in your name. Every digital certificate is inside.<!-- MANY:END -->
+    <!-- ONE:START -->[EDITION PHRASE], recorded in your name. Your numbered digital certificate is inside.<!-- ONE:END --><!-- MANY:START -->[COUNT WORD CAP] editions, recorded in your name. Every numbered digital certificate is inside.<!-- MANY:END -->
   </div>
 
   <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#faf9f7;">
@@ -280,7 +291,7 @@
                   </td>
                   <td align="right" style="padding-bottom:16px;">
                     <p style="margin:0; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#6f6f6f;">
-                      [YEAR] &nbsp;&middot;&nbsp; Edition of [EDITION TOTAL]
+                      [YEAR] &nbsp;&middot;&nbsp; [EDITION OF]
                     </p>
                   </td>
                 </tr>
@@ -325,7 +336,7 @@
             <td class="mobile-padding" style="padding:22px 32px 0;">
               <!-- ONE:START -->
               <p style="margin:0 0 16px; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#111111;">
-                [FIRST NAME] &mdash; your print has been certified, numbered and entered in the edition register. Everything below is your digital certificate of authenticity &mdash; it travels with the work.
+                [FIRST NAME] &mdash; your print has been entered in the edition register. Everything below is your numbered digital certificate of authenticity &mdash; it travels with the work.
               </p>
               <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#4f4f4f;">
                 Keep this email safe. If the piece ever changes hands, the certificate goes with it &mdash; that is what makes the edition traceable.
@@ -333,7 +344,7 @@
               <!-- ONE:END -->
               <!-- MANY:START -->
               <p style="margin:0 0 16px; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#111111;">
-                [FIRST NAME] &mdash; [BOTH OR ALL] prints have been certified, numbered and entered in their edition registers. Everything below is the digital certificate of authenticity for each work &mdash; each one travels with its print.
+                [FIRST NAME] &mdash; [BOTH OR ALL] prints have been entered in their edition registers. Everything below is the numbered digital certificate of authenticity for each work &mdash; each one travels with its print.
               </p>
               <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#4f4f4f;">
                 Keep this email safe. If a piece ever changes hands, its certificate goes with it &mdash; that is what makes the edition traceable.
@@ -366,7 +377,7 @@
                         </td>
                         <td align="right">
                           <p style="margin:0; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#6f6f6f;">
-                            No restock
+                            [EDITION TAG]
                           </p>
                         </td>
                       </tr>
@@ -391,12 +402,12 @@
                       <tr>
                         <td width="42%" valign="middle" class="mobile-stack">
                           <p class="mobile-numeral" style="margin:0; font-family:'Courier New',Courier,monospace; font-size:56px; font-weight:bold; line-height:1; color:#111111;">
-                            [EDITION NO]<span style="font-weight:normal; color:#8a8a8a;">/</span><span style="color:#7a7a7a;">[EDITION TOTAL]</span>
+                            [EDITION NUMERAL]<span style="font-weight:normal; color:#8a8a8a;">/</span><span style="color:#7a7a7a;">[EDITION TOTAL]</span>
                           </p>
                         </td>
                         <td width="58%" valign="middle" class="mobile-stack">
                           <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:15px; line-height:1.6; color:#4f4f4f;">
-                            Once they&rsquo;re gone, they&rsquo;re gone. There will be no further prints in this edition.
+                            [EDITION NOTE]
                           </p>
                         </td>
                       </tr>
@@ -423,7 +434,7 @@
                           <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:15px; line-height:1.6; color:#111111;">[COLLECTOR NAME]</p>
                         </td>
                         <td width="50%" valign="top" style="padding:20px 0 0 12px;">
-                          <p style="margin:0 0 6px; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:#6f6f6f;">Certified</p>
+                          <p style="margin:0 0 6px; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:#6f6f6f;">Date issued</p>
                           <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:15px; line-height:1.6; color:#111111;">Fola Adeleke&reg; &middot; [SIGNED DATE]</p>
                         </td>
                       </tr>
@@ -454,7 +465,7 @@
                       View your<br /><!-- ONE:START -->certificate<!-- ONE:END --><!-- MANY:START -->certificates<!-- MANY:END -->
                     </p>
                     <p style="margin:0 0 30px; font-family:Helvetica,Arial,sans-serif; font-size:15px; line-height:1.65; color:#c9c9c9;">
-                      <!-- ONE:START -->This is your digital certificate&rsquo;s page: the work, the edition and the date it was certified, held on record. Bookmark it &mdash; it stays valid for as long as the print exists.<!-- ONE:END --><!-- MANY:START -->Each button opens one digital certificate&rsquo;s page: the work, the edition and the date it was certified, held on record. Bookmark them &mdash; they stay valid for as long as the prints exist.<!-- MANY:END -->
+                      <!-- ONE:START -->This is your digital certificate&rsquo;s page: the work, the edition and the date it was issued, held on record. Bookmark it &mdash; it stays valid for as long as the print exists.<!-- ONE:END --><!-- MANY:START -->Each button opens one digital certificate&rsquo;s page: the work, the edition and the date it was issued, held on record. Bookmark them &mdash; they stay valid for as long as the prints exist.<!-- MANY:END -->
                     </p>
                     <!-- BUTTON:START — one per certificate; the gap below separates them -->
                     <!--[if mso]>
@@ -508,7 +519,7 @@
                 </tr>
               </table>
               <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#4f4f4f;">
-                <!-- ONE:START -->The page is the public record of your edition: the work, its number, the medium, the size and the date it was certified. Anyone you show it to can confirm the print is genuine. To protect your privacy it reads &ldquo;Private collection&rdquo; where the owner&rsquo;s name would be &mdash; your name appears only on your digital certificate and in this email.<!-- ONE:END --><!-- MANY:START -->Each page is the public record of that edition: the work, its number, the medium, the size and the date it was certified. Anyone you show it to can confirm the print is genuine. To protect your privacy it reads &ldquo;Private collection&rdquo; where the owner&rsquo;s name would be &mdash; your name appears only on your digital certificates and in this email.<!-- MANY:END -->
+                <!-- ONE:START -->The page is the public record of your edition: the work, its number, the medium, the size and the date it was issued. Anyone you show it to can confirm the print is genuine. To protect your privacy it reads &ldquo;Private collection&rdquo; where the owner&rsquo;s name would be &mdash; your name appears only on your digital certificate and in this email.<!-- ONE:END --><!-- MANY:START -->Each page is the public record of that edition: the work, its number, the medium, the size and the date it was issued. Anyone you show it to can confirm the print is genuine. To protect your privacy it reads &ldquo;Private collection&rdquo; where the owner&rsquo;s name would be &mdash; your name appears only on your digital certificates and in this email.<!-- MANY:END -->
               </p>
             </td>
           </tr>
@@ -558,7 +569,7 @@
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr><td style="border-top:1px solid #dcdcdc; padding-top:28px;">
                   <p style="margin:0 0 14px; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#111111;">
-                    <!-- ONE:START -->Thank you for taking one. [EDITION NO WORD] of [EDITION TOTAL WORD] &mdash; that is a small room to be in.<!-- ONE:END --><!-- MANY:START -->Thank you for taking [COUNT WORD]. [EDITION WORDS LIST] &mdash; those are small rooms to be in.<!-- MANY:END -->
+                    <!-- ONE:START -->Thank you for taking one. [EDITION WORDS] &mdash; that is a small room to be in.<!-- ONE:END --><!-- MANY:START -->Thank you for taking [COUNT WORD]. [EDITION WORDS LIST] &mdash; those are small rooms to be in.<!-- MANY:END -->
                   </p>
                   <p style="margin:0; font-family:'Courier New',Courier,monospace; font-size:14px; letter-spacing:0.18em; color:#111111;">
                     &mdash; Fola
@@ -581,7 +592,7 @@
                 &copy; 2026 Fola Adeleke. All rights reserved.
               </p>
               <p style="margin:0; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.03em; color:#666666; line-height:1.9;">
-                You're receiving this because you bought <!-- ONE:START -->edition [EDITION NO]/[EDITION TOTAL] of [WORK TITLE]<!-- ONE:END --><!-- MANY:START -->[EDITIONS LIST]<!-- MANY:END -->.<br />
+                You're receiving this because you bought <!-- ONE:START -->[EDITION REF] of [WORK TITLE]<!-- ONE:END --><!-- MANY:START -->[EDITIONS LIST]<!-- MANY:END -->.<br />
                 Questions about the order? <a href="mailto:hello@folaadeleke.com" style="color:#111111; text-decoration:underline;">hello@folaadeleke.com</a>
                 &nbsp;&middot;&nbsp;
                 <a href="https://folaadeleke.com" style="color:#111111; text-decoration:underline;">Visit the site</a><br />

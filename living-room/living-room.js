@@ -9,8 +9,8 @@
    taken from the render, so a swapped print sits in the same sunlight. */
 (function () {
   var R = window.ROOM;
-  var SPEC = 'Archival pigment print · Digital certificate of authenticity';
-  var SIZES = [{ id: 'A3', price: 100 }, { id: 'A2', price: 150 }, { id: 'A1', price: 200 }];
+  var SPEC = 'Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered digital certificate of authenticity';
+  var SIZES = [{ id: 'A2', price: 200 }, { id: 'A1', price: 300 }, { id: 'A0', price: 500 }];
   var SHOP = 'https://shop.folaadeleke.com/products/';
 
   // slug: [title, Shopify handle]
@@ -49,7 +49,7 @@
   var PRODUCTS = {
     'mama-comfort': {
       kicker: 'Collectible Figure', flag: 'Pre-order', title: 'Mama Comfort', price: '£150',
-      priceNote: 'Paid in full at checkout · Est. dispatch January 2027',
+      priceNote: 'Paid in full at checkout · Est. dispatch end of February 2027',
       desc: 'A 280 mm soft vinyl figure in matte black with gold jewellery. Numbered edition of 20.',
       href: '/products/mama-comfort', cta: 'View full product',
       imgs: ['/images/mama-comfort/front-c04.jpg', '/images/mama-comfort/side-c04.jpg', '/images/mama-comfort/back-c04.jpg', '/images/mama-comfort/detail-c04.jpg'],
@@ -156,7 +156,7 @@
   function syncHref(g) {
     if (g.kind !== 'wall') return;
     var slug = g.set[g.i]; g.hit.href = '/prints#' + slug;
-    g.hit.setAttribute('aria-label', PRINTS[slug][0] + ', from £100 — view in prints');
+    g.hit.setAttribute('aria-label', PRINTS[slug][0] + ', from £200 — view in prints');
   }
   (R.wall || []).forEach(function (w) { makeGroup('wall', w); });
   var rack = null;
@@ -241,7 +241,7 @@
     else {
       var slug = x.set[x.i];
       k = (x.kind === 'rack' ? 'The print rack · ' : 'Print · ') + (x.i + 1) + ' / ' + x.set.length;
-      t = PRINTS[slug][0]; pr = 'From £100';
+      t = PRINTS[slug][0]; pr = 'From £200';
       hint = touch ? 'Tap again' : (x.kind === 'rack' ? 'Browse the rack' : 'View prints');
       syncHref(x);
     }
@@ -332,7 +332,7 @@
         '<button class="qv-room" type="button">Back to the room</button>' +
         '<p class="qv-note">Leaning against the credenza: the prints that aren’t on the wall today. Flip through, then buy or look closer.</p>' +
       '</div>', from);
-    var pick = SIZES[1], buy = qv.querySelector('.qv-buy');
+    var pick = SIZES[0], buy = qv.querySelector('.qv-buy');
     function label() { buy.innerHTML = 'Buy ' + pick.id + ' — £' + pick.price + ' &rarr;'; }
     function go(j) {
       rackIndex = (j + set.length) % set.length;
@@ -378,7 +378,7 @@
     groups.forEach(function (g) {
       if (g.kind !== 'wall') return;
       var slug = g.set[g.i];
-      html += '<a href="/prints#' + slug + '">' + row(thumb(slug), 'On the wall', PRINTS[slug][0], 'From £100') + '</a>';
+      html += '<a href="/prints#' + slug + '">' + row(thumb(slug), 'On the wall', PRINTS[slug][0], 'From £200') + '</a>';
     });
     if (rack) html += '<button type="button" data-rack>' + row(thumb(R.rack.set[rack.i]), 'Print rack', R.rack.set.length + ' more prints', 'Browse') + '</button>';
     R.spots.forEach(function (s) {

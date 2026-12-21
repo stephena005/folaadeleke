@@ -20,6 +20,21 @@
 //   --band         Keep the inverted band (one per issue, off by default).
 //   --row          Keep the 3-up tile row (off by default).
 //   --dry-run      Print the result instead of writing it.
+//   --force        Overwrite the issue if it exists: re-run a brief just
+//                  before sending so its edition figures are current.
+//
+// EDITION FIGURES. Any string in a brief can quote the editions ledger
+// (scripts/editions-ledger.json, the source of /editions), so the numbers
+// are never typed by hand:
+//   {left:HANDLE} {placed:HANDLE} {size:HANDLE} {pct:HANDLE}   one work's edition
+//   ({pct:…} is the share collected, a whole percentage)
+//   {placed} {works} {countries} {places} {asof}   the whole estate
+// Add -words for words ("{left-words:loud-celebration}" → "five"); start
+// the key with a capital to capitalise ("{Left-words:…}" → "Five").
+// An item with "meter": HANDLE shows the share of that edition collected
+// as a bar, with "67% collected" under it, in tables so it survives every
+// inbox. Shares, not counts: readers see how far an edition has gone. Refresh the ledger first
+// (npm run editions -- --refresh), then build the issue.
 //
 // The template is read block by block using its own ══ markers, so this
 // never drifts from newsletter-template.html: change the template and the
@@ -33,6 +48,8 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { editionStanding } from './build-editions.mjs';
+import { capitalise, toWords } from './lib/edition.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATE = resolve(repoRoot, 'newsletter-template.html');
@@ -45,7 +62,7 @@ for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (!a.startsWith('--')) die(`unexpected argument ${a}`);
   const key = a.slice(2);
-  if (['band', 'row', 'dry-run', 'example'].includes(key)) { opts[key] = true; continue; }
+  if (['band', 'row', 'dry-run', 'example', 'force'].includes(key)) { opts[key] = true; continue; }
   if (i + 1 >= argv.length) die(`--${key} needs a value`);
   opts[key] = argv[++i];
 }
@@ -56,16 +73,63 @@ if (opts.example) {
   process.exit(0);
 }
 
-const brief = opts.brief ? JSON.parse(readFileSync(resolve(repoRoot, opts.brief), 'utf8')) : null;
+let standing = null; // the editions ledger, read on first use
+const brief = opts.brief ? withFigures(JSON.parse(readFileSync(resolve(repoRoot, opts.brief), 'utf8'))) : null;
 const number = Number(opts.number ?? brief?.number ?? nextNumber());
 if (!Number.isInteger(number) || number < 1) die('--number must be a positive integer');
 const nnn = String(number).padStart(3, '0');
 const outFile = `newsletter-issue-${nnn}.html`;
-if (existsSync(resolve(repoRoot, outFile)) && !opts['dry-run']) die(`${outFile} already exists — pass --number for a different issue`);
+if (existsSync(resolve(repoRoot, outFile)) && !opts['dry-run'] && !opts.force) die(`${outFile} already exists — pass --number for a different issue, or --force to rebuild it`);
 
 function nextNumber() {
   const nums = readdirSync(repoRoot).map((f) => /^newsletter-issue-(\d+)\.html$/.exec(f)?.[1]).filter(Boolean).map(Number);
   return nums.length ? Math.max(...nums) + 1 : 1;
+}
+
+// ── edition figures ──────────────────────────────────────────────────────
+function editionOf(handle, token) {
+  standing ??= editionStanding();
+  return standing.rows.find((r) => r.handle === handle || r.id === handle) ?? die(`${token}: no edition "${handle}" in the editions ledger or on the wall`);
+}
+function figure(str) {
+  return str.replace(/\{([A-Za-z]+)(-words)?(?::([a-z0-9-]+))?\}/g, (token, key, words, handle) => {
+    standing ??= editionStanding();
+    const k = key.toLowerCase();
+    let v;
+    if (handle) {
+      const r = editionOf(handle, token);
+      v = { left: Math.max(0, r.ed.size - r.sold), placed: r.sold, size: r.ed.size, pct: Math.round(100 * r.sold / r.ed.size) }[k];
+    } else {
+      v = { asof: standing.asOfLabel, placed: standing.totalPlaced, works: standing.collected, countries: standing.countries.size, places: standing.places.length }[k];
+    }
+    if (v === undefined) die(`${token}: not a figure this script knows (see EDITION FIGURES at the top)`);
+    if (words) v = toWords(v);
+    v = String(v);
+    return key[0] === key[0].toUpperCase() ? capitalise(v) : v;
+  });
+}
+function withFigures(v) {
+  if (typeof v === 'string') return figure(v);
+  if (Array.isArray(v)) return v.map(withFigures);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withFigures(x)]));
+  return v;
+}
+// The share of an edition collected, as a bar in tables (no CSS an inbox
+// can strip): the collected share filled, the rest outlined.
+function meterHtml(handle) {
+  const r = editionOf(handle, `meter ${handle}`);
+  const pct = Math.round(100 * r.sold / r.ed.size);
+  const w = 300, on = Math.round(w * pct / 100);
+  const td = (width, fill) => `<td width="${width}" height="12" style="width:${width}px; height:12px; padding:0; background:${fill ? '#111111' : '#ffffff'}; font-size:0; line-height:0;">&nbsp;</td>`;
+  return `              <!-- edition meter: ${esc(r.title)}, share collected, from the editions ledger -->
+              <table role="presentation" aria-hidden="true" width="${w}" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px; width:${w}px; max-width:100%; border:1px solid #111111; border-collapse:collapse;">
+                <tr>${on ? td(on, true) : ''}${on < w ? td(w - on, false) : ''}</tr>
+              </table>
+              <p style="margin:0 0 18px; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:#6f6f6f;">
+                ${pct}% collected
+              </p>
+
+`;
 }
 
 // ── the wall, for --hero and item lookups ────────────────────────────────
@@ -177,6 +241,7 @@ items.forEach((it, i) => {
   }
   s = fill(s, 'SECTION LABEL', v.label);
   s = fill(s, 'ITEM HEADLINE', v.headline);
+  if (v.meter) s = s.replace(/(\n *)(<p style="margin:0 0 18px; font-family:Helvetica)/, `\n${meterHtml(v.meter)}$1$2`.replace(/^\n/, '\n'));
   s = fill(s, 'ITEM COPY', v.copy);
   s = fill(s, 'ITEM LINK', v.link);
   s = fill(s, 'ITEM ALT TEXT', v.alt);

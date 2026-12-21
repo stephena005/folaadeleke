@@ -1,0 +1,36 @@
+{
+  "number": 11,
+  "subject": "Never Easy",
+  "preheader": "A new print hangs at the door: No. 61, an edition of 15.",
+  "hero": "never-easy",
+  "headline": "New at the door",
+  "intro": "The newest work hangs at the Entrance of the wall this week. It is called Never Easy.",
+  "intro2": "It is the first print on the wall made square, so it is printed as a square of each A size.",
+  "items": [
+    {
+      "label": "The work",
+      "headline": "Never Easy",
+      "copy": "A tribute to those navigating between doing what they know is right and what they know is wrong.",
+      "link": "https://folaadeleke.com/prints#never-easy",
+      "linkText": "See it on the wall"
+    },
+    {
+      "label": "Sizes",
+      "headline": "Square, in three sizes",
+      "copy": "A0 841 × 841 mm, £500. A1 594 × 594 mm, £250. A2 420 × 420 mm, £200. Archival giclée on Hahnemühle Photo Rag 308gsm, in an edition of 15, each with a digital certificate of authenticity.",
+      "link": "https://shop.folaadeleke.com/products/never-easy",
+      "linkText": "Choose a size"
+    },
+    {
+      "work": "royalty",
+      "copy": "Also new this week, now in the Love room. Two crowns. One heritage. One love. One Africa."
+    }
+  ],
+  "band": {
+    "label": "Edition of 15",
+    "headline": "Never Easy",
+    "copy": "Numbered, in an edition of 15, each with its own certificate.",
+    "link": "https://shop.folaadeleke.com/products/never-easy",
+    "button": "Shop the print"
+  }
+}

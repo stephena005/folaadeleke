@@ -29,14 +29,14 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <title>Works — Fola Adeleke®</title>
-  <meta name="description" content="Browse limited-edition prints by Fola Adeleke. Mixed media and AI-assisted digital artwork in A1, A2 and A3, each with a digital certificate of authenticity." />
+  <meta name="description" content="Browse limited-edition prints by Fola Adeleke. Mixed media and AI-assisted digital artwork in A0, A1 and A2, each with a digital certificate of authenticity." />
   <link rel="canonical" href="https://folaadeleke.com/prints" />
 
   <!-- Open Graph / social preview -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Fola Adeleke®" />
   <meta property="og:title" content="Works — Fola Adeleke®" />
-  <meta property="og:description" content="Browse limited-edition prints by Fola Adeleke. Mixed media and AI-assisted digital artwork in A1, A2 and A3, each with a digital certificate of authenticity." />
+  <meta property="og:description" content="Browse limited-edition prints by Fola Adeleke. Mixed media and AI-assisted digital artwork in A0, A1 and A2, each with a digital certificate of authenticity." />
   <meta property="og:url" content="https://folaadeleke.com/prints" />
   <meta property="og:image" content="https://folaadeleke.com/images/social/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -45,7 +45,7 @@
   <meta property="og:locale" content="en_GB" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Works — Fola Adeleke®" />
-  <meta name="twitter:description" content="Browse limited-edition prints by Fola Adeleke. Mixed media and AI-assisted digital artwork in A1, A2 and A3, each with a digital certificate of authenticity." />
+  <meta name="twitter:description" content="Browse limited-edition prints by Fola Adeleke. Mixed media and AI-assisted digital artwork in A0, A1 and A2, each with a digital certificate of authenticity." />
   <meta name="twitter:image" content="https://folaadeleke.com/images/social/og-image.jpg" />
 
   <style>
@@ -194,13 +194,18 @@
     .detail-stage { position: relative; display: flex; align-items: center; justify-content: center; padding: 40px 88px 80px; min-height: 0; }
     .detail-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .detail-stage img[hidden] { display: none; }
-    .detail-prev, .detail-next { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; background: var(--white); border: 1px solid var(--black); display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
+    .detail-prev, .detail-next { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; background: var(--white); border: 1px solid var(--black); display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; z-index: 2; }
     .detail-prev { left: 24px; } .detail-next { right: 24px; }
     .detail-prev:hover, .detail-next:hover { background: var(--black); color: var(--white); }
     .detail-prev:disabled, .detail-next:disabled { border-color: #8f8f8f; color: #8f8f8f; background: var(--white); cursor: default; }
     .detail-wall { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
     .detail-wall[hidden] { display: none; }
     .detail-wall svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; }
+    /* In your room — 3D preview, AR on phones, QR on desktop (js/room-view.js) */
+    .detail-ar { position: absolute; inset: 0 0 64px; z-index: 0; display: grid; grid-template-columns: 1fr 220px; gap: 32px; padding: 40px 88px 24px; }
+    .detail-ar[hidden] { display: none; }
+    .detail-ar .ar-view { display: contents; }          /* model and side panel sit in .detail-ar's grid */
+    .detail-ar .ar-side { align-self: center; }
     .detail-modes { position: absolute; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 12px; }
     .detail-group { display: flex; }
     .detail-group .chip + .chip { border-left: 0; }
@@ -208,6 +213,8 @@
     .detail-plate { font-size: 9px; letter-spacing: .3em; color: var(--muted); margin-bottom: 18px; text-transform: uppercase; }
     .detail-title { font-size: 13px; font-weight: normal; letter-spacing: .2em; text-transform: uppercase; line-height: 1.7; }
     .detail-edition { font-size: 10px; letter-spacing: .05em; color: var(--muted); margin: 8px 0 24px; }
+    .detail-edlink { align-self: flex-start; margin: -16px 0 24px; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--black); text-decoration: none; border-bottom: 1px solid var(--divider); padding-bottom: 2px; }
+    .detail-edlink:hover { border-bottom-color: var(--black); }
     .detail-caption { font-style: italic; font-size: 11px; line-height: 1.8; color: var(--muted); margin-bottom: 20px; }
     .detail-sizes { font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; }
     .detail-selected { font-size: 9px; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 24px; }
@@ -215,7 +222,19 @@
     .detail-acquire { display: block; width: 100%; background: var(--black); color: var(--white); border: 1px solid var(--black); padding: 13px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; text-align: center; text-decoration: none; transition: opacity .15s; }
     .detail-acquire:hover { opacity: .75; }
     .detail-acquire.sold { background: var(--muted); border-color: var(--muted); pointer-events: none; }
+    .detail-frame-note { margin-top: 10px; font-size: 9px; letter-spacing: .12em; line-height: 1.8; color: var(--black); border: 1px solid var(--black); padding: 8px 10px; }
+    .detail-frame-note[hidden] { display: none; }
     .detail-trust { margin-top: 14px; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); line-height: 1.9; }
+    /* Share this print — markup and behaviour in js/share.js */
+    .share { margin-top: 24px; }
+    .share-label { display: block; font-size: 8px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .share-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .share-chip { font-family: inherit; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; padding: 8px 4px; text-align: center; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid var(--black); background: var(--white); color: var(--black); cursor: pointer; transition: opacity .15s; }
+    .share-chip:hover { opacity: .75; }
+    .share-chip + .share-chip { border-left: 0; }
+    .share-copy { align-self: flex-start; margin-top: 10px; font-family: inherit; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--black); background: none; border: 0; border-bottom: 1px solid var(--divider); padding: 0 0 2px; cursor: pointer; }
+    .share-copy:hover { border-bottom-color: var(--black); }
+    .share-note { margin-top: 8px; min-height: 1.8em; font-size: 9px; letter-spacing: .12em; line-height: 1.8; color: var(--black); }
     .detail-room { margin-top: auto; padding-top: 28px; font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
     .detail-room b { font-weight: normal; color: var(--black); }
     .detail-pair { margin-top: 16px; display: flex; gap: 12px; align-items: center; text-align: left; padding: 0; }
@@ -267,6 +286,32 @@
     .g-cell:hover .g-buy, .g-buy:focus-visible { opacity: 1; transform: translate(-50%, 0); }
     .g-body.dense .g-grid { gap: 24px 16px; }
     .g-body.dense .g-meta small { display: none; }
+    /* ── FAQ — under the grid, same pattern as the Mama Comfort questions ── */
+    /* ── SEARCH — one query for both views (wall dims, grid hides) ── */
+    .search { position: relative; display: flex; align-items: center; }
+    .search input { font: inherit; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; width: 160px; padding: 7px 26px 7px 10px; border: 1px solid var(--black); border-radius: 0; background: var(--white); color: var(--black); -webkit-appearance: none; appearance: none; }
+    .search input::placeholder { color: var(--muted); opacity: 1; }
+    .search input:focus-visible { outline: 1px solid var(--black); outline-offset: 2px; }
+    .search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+    .search-clear { position: absolute; top: 0; right: 0; bottom: 0; width: 26px; border: 0; background: none; color: var(--black); font: inherit; font-size: 11px; cursor: pointer; }
+    body:not(.is-search) .search-clear { display: none; }
+    .hang.miss, .hang-buy.miss { opacity: .18; transition: opacity .15s; }
+    .is-search .plan-room i { background: var(--muted); }
+    .is-search .plan-room i.miss { visibility: hidden; }
+    .is-search .plan-room i.on { background: var(--black); }
+    .g-cell[hidden] { display: none; }
+    .g-empty { padding: 64px 32px 112px; }
+    .g-empty p { font-size: 11px; letter-spacing: .1em; margin-bottom: 18px; }
+    .g-empty[hidden] { display: none; }
+    .g-faq { margin: -48px 32px 96px; border-top: 1px solid var(--black); padding-top: 28px; }
+    .g-faq h2 { font-size: 9px; font-weight: normal; letter-spacing: 0.4em; text-transform: uppercase; margin-bottom: 8px; }
+    .g-faq details { border-bottom: 1px solid var(--divider); }
+    .g-faq summary { list-style: none; cursor: pointer; padding: 16px 0; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 16px; }
+    .g-faq summary::-webkit-details-marker { display: none; }
+    .g-faq summary::after { content: '+'; color: var(--muted); }
+    .g-faq details[open] summary::after { content: '\2212'; }
+    .g-faq details p { font-size: 12px; line-height: 1.9; color: #4f4f4f; padding: 0 0 18px; max-width: 68ch; }
+    .g-faq a { color: var(--black); }
     body.is-grid #music-node { bottom: 24px; }
     body.is-grid #fa-consent { bottom: 0 !important; }
     @media (hover: none) { .g-buy { display: none; } }
@@ -296,26 +341,31 @@
       .hang.tall { --h: 40vh; } .hang.mid { --h: 31vh; } .hang.wide { --h: 24vh; }
       .hang .frame { padding: 6px; }
       .tomb { max-width: 160px; }
-      .plan { grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 4px 12px; padding: 8px 16px; }
-      .plan-where { grid-column: 1; font-size: 8px; line-height: 1.5; }
-      .plan-where b { display: inline; margin-right: 8px; }
-      .plan-where span { display: inline; }
-      .plan-map { grid-column: 1; height: 16px; }
-      .plan-tools { grid-column: 2; grid-row: 1 / 3; }
+      /* No floor-plan minimap on phones: too narrow to use; swipe and ← → walk the wall */
+      .plan { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 0 16px; }
+      .plan-where { font-size: 8px; line-height: 1.7; }
+      .plan-map { display: none; }
       .plan-tools .chip { padding: 8px 10px; }
       #trueBtn, .plan-sizes, .plan-gap { display: none; }
       .plan-room .tip { display: none; }
       .detail-bar { padding: 0 20px; }
       .detail-body { grid-template-columns: 1fr; overflow-y: auto; display: block; }
-      .detail-stage { height: 62vh; padding: 20px 56px 100px; }
+      .detail-stage { height: 66vh; padding: 20px 56px 136px; }   /* three rows of chips: modes, sizes, frame */
       .detail-prev { left: 8px; } .detail-next { right: 8px; }
       .detail-modes { flex-wrap: wrap; gap: 8px; padding: 0 12px; }
+      .detail-ar { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 12px; padding: 12px 12px 0; inset: 0 0 128px; }
+      .detail-ar .ar-side { padding: 0 46px; }                 /* clear of the ← → buttons */
       .detail-info { border-left: 0; border-top: 1px solid var(--divider); padding: 28px 24px 40px; }
       #music-node { right: 16px; }
       .plan .view-switch [data-view="wall"] { display: none; }   /* room for ← → beside it; the grid bar carries both */
+      .plan .view-switch [data-view="grid"] { border-left: 1px solid var(--black); }   /* its left edge was the hidden Wall chip's */
       .g-bar { gap: 12px; padding: 0 16px; }
       .g-tools { display: none; }
       .g-body { padding: 0 16px 96px; }
+      .g-faq { margin: -48px 16px 96px; }
+      .search input { width: 104px; padding: 8px 24px 8px 8px; }
+      .plan .search { display: none; }   /* phones search from the grid bar; the wall still dims and steps by it */
+      .g-empty { padding: 48px 16px 96px; }
       .g-room { padding-top: 36px; }
       .g-head { grid-template-columns: 1fr; gap: 10px; margin-bottom: 20px; }
       .g-grid, .g-body.dense .g-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
@@ -398,17 +448,17 @@
         <div class="wall-text">
           <div class="numeral">Entrance</div>
           <h2>New work</h2>
-          <p>The latest piece hangs at the door. No. 43.</p>
+          <p>The latest piece hangs at the door. No. 66.</p>
           <div class="n">1 work</div>
           <div class="scale-note">True scale<br />Door 2040 mm · centre line 1450 mm</div>
         </div>
         <div class="door" aria-hidden="true"><span class="lbl">Door 2040 mm</span></div>
-        <a class="hang mid " href="#throne" id="throne"
-           data-n="43" data-title="Throne" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.923" data-shop="https://shop.folaadeleke.com/products/throne" data-pair="my-sons-father" data-new="1">
+        <a class="hang mid " href="#sisterhood-act-ii" id="sisterhood-act-ii"
+           data-n="66" data-title="Sisterhood: Act II" data-edition="Edition of 15 + 2 AP" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/sisterhood-act-ii" data-pair="sisterhood" data-new="1">
           <span class="flag">New</span>
-          <div class="frame"><div class="paper"><img src="/images/prints/web/throne.jpg" width="1206" height="1307" alt="Throne — fine art print by Fola Adeleke" decoding="async" /></div></div>
-          <div class="tomb"><b>Throne</b><span>Edition of 15 · A1 — £200</span></div>
-          <p class="caption" hidden>A reflection on the African man’s presence within the household. Not defined by status, but by responsibility. The discipline he instils, the authority he carries, and the example he sets. A presence that shapes the home and the generations that follow.</p>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/sisterhood-act-ii.jpg" width="1254" height="1254" alt="Sisterhood: Act II — fine art print by Fola Adeleke" decoding="async" /></div></div>
+          <div class="tomb"><b>Sisterhood: Act II</b><span>Edition of 15 + 2 AP · A0 — £500</span></div>
+          <p class="caption" hidden>This piece is dedicated to the Sisterhoods that are created through love and nurtured through life.</p>
         </a>
       </section>
       <section class="room" id="room-her" data-room="her" data-numeral="I" data-name="Her" aria-label="Room I — Her">
@@ -416,80 +466,97 @@
           <div class="numeral">Room I</div>
           <h2>Her</h2>
           <p>The modern African woman — powerful, layered, unapologetic.</p>
-          <div class="n">11 works</div>
+          <div class="n">14 works</div>
           <div class="scale-note">True scale<br />Door 2040 mm · centre line 1450 mm</div>
         </div>
         <div class="door" aria-hidden="true"><span class="lbl">Door 2040 mm</span></div>
         <a class="hang tall " href="#city-girls" id="city-girls"
-           data-n="1" data-title="City Girls" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.853" data-shop="https://shop.folaadeleke.com/products/city-girls" data-pair="no-vc">
+           data-n="1" data-title="City Girls" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.706" data-shop="https://shop.folaadeleke.com/products/city-girls" data-pair="no-vc">
           
-          <div class="frame"><div class="paper"><img src="/images/prints/web/city-girls.jpg" width="1190" height="1400" alt="City Girls — fine art print by Fola Adeleke" decoding="async" /></div></div>
-          <div class="tomb"><b>City Girls</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/city-girls.jpg" width="988" height="1400" alt="City Girls — fine art print by Fola Adeleke" decoding="async" /></div></div>
+          <div class="tomb"><b>City Girls</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Whether uptown in the city or back home in the village, culture and identity follow her wherever she goes.</p>
         </a>
         <a class="hang tall up" href="#yemaya" id="yemaya"
-           data-n="7" data-title="Yemaya" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.698" data-shop="https://shop.folaadeleke.com/products/yemaya" data-pair="unapologetic">
+           data-n="7" data-title="Yemaya" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.698" data-shop="https://shop.folaadeleke.com/products/yemaya" data-pair="unapologetic">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/yemaya.jpg" width="977" height="1400" alt="Yemaya — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Yemaya</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Yemaya</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>The modern African woman. Powerful, layered and unapologetic. Carries the weight of those before her, but refuses to be bound by their limitations.</p>
         </a>
         <a class="hang tall " href="#unapologetic" id="unapologetic"
-           data-n="23" data-title="Unapologetic" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.706" data-shop="https://shop.folaadeleke.com/products/unapologetic" data-pair="yemaya">
+           data-n="23" data-title="Unapologetic" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.706" data-shop="https://shop.folaadeleke.com/products/unapologetic" data-pair="yemaya">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/unapologetic.jpg" width="988" height="1400" alt="Unapologetic — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Unapologetic</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Unapologetic</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Honouring the African woman as both legacy and future — rooted in tradition yet fully present in the modern world. Owning every layer of who we are.</p>
         </a>
         <a class="hang tall down" href="#no-vc" id="no-vc"
-           data-n="24" data-title="No VC / No Vacation" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.712" data-shop="https://shop.folaadeleke.com/products/novc" data-pair="city-girls">
+           data-n="24" data-title="No VC / No Vacation" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.712" data-shop="https://shop.folaadeleke.com/products/novc" data-pair="city-girls">
           <div class="frame"><div class="paper"><img src="/images/prints/web/no-vc.jpg" width="998" height="1400" alt="No VC / No Vacation — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>No VC / No Vacation</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>No VC / No Vacation</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Celebrating the endurance of Black women founders — who press on regardless, building livelihoods for their families with no days off and no days out.</p>
         </a>
         <a class="hang tall " href="#sisterhood" id="sisterhood"
-           data-n="26" data-title="Sisterhood" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.678" data-shop="https://shop.folaadeleke.com/products/sisterhood" data-pair="brotherhood">
+           data-n="26" data-title="Sisterhood" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/sisterhood" data-pair="brotherhood">
           
-          <div class="frame"><div class="paper"><img src="/images/prints/web/sisterhood.jpg" width="949" height="1400" alt="Sisterhood — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Sisterhood</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/sisterhood.jpg" width="990" height="1400" alt="Sisterhood — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Sisterhood</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Honouring African sisterhood as a quiet force of endurance — rooted in care, survival, and shared strength across generations.</p>
         </a>
         <a class="hang tall up" href="#the-crown-she-carries" id="the-crown-she-carries"
-           data-n="29" data-title="The Crown She Carries" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.806" data-shop="https://shop.folaadeleke.com/products/the-crown-she-carries" data-pair="yemaya">
-          <div class="frame"><div class="paper"><img src="/images/prints/web/the-crown-she-carries.jpg" width="1128" height="1400" alt="The Crown She Carries — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>The Crown She Carries</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="29" data-title="The Crown She Carries" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/the-crown-she-carries" data-pair="yemaya">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/the-crown-she-carries.jpg" width="990" height="1400" alt="The Crown She Carries — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>The Crown She Carries</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>This piece is about the beauty that exists within the chaos of African life — the strength, softness, responsibility and resilience that can all exist at once. It speaks to carrying more than what is visible, and still finding a way to move through it with grace.</p>
         </a>
         <a class="hang tall " href="#centre-of-the-stage" id="centre-of-the-stage"
-           data-n="32" data-title="Centre of the Stage" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.741" data-shop="https://shop.folaadeleke.com/products/centre-of-stage" data-pair="the-crown-she-carries">
-          <div class="frame"><div class="paper"><img src="/images/prints/web/centre-of-the-stage.jpg" width="1038" height="1400" alt="Centre of the Stage — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Centre of the Stage</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="32" data-title="Centre of the Stage" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/centre-of-stage" data-pair="the-crown-she-carries">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/centre-of-the-stage.jpg" width="990" height="1400" alt="Centre of the Stage — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Centre of the Stage</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>This piece is called Centre of the Stage. Because whenever she is dressed in her African attire, wrapped in her African fabrics, adorned in her pieces, she feels like she is the centre of the stage. Not because she needs the attention, but because that is how proud she feels wearing her heritage.</p>
         </a>
         <a class="hang tall down" href="#attention-seeker" id="attention-seeker"
-           data-n="33" data-title="Attention Seeker" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.766" data-shop="https://shop.folaadeleke.com/products/attention-seeker" data-pair="centre-of-the-stage">
-          <div class="frame"><div class="paper"><img src="/images/prints/web/attention-seeker.jpg" width="1073" height="1400" alt="Attention Seeker — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Attention Seeker</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="33" data-title="Attention Seeker" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/attention-seeker" data-pair="centre-of-the-stage">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/attention-seeker.jpg" width="990" height="1400" alt="Attention Seeker — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Attention Seeker</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>She is loud in her celebration. Loud in her uniqueness. Loud in her African ability of simply looking good. But she is not seeking attention. Attention finds her. There is something about a woman who knows exactly who she is, who carries her culture without apology, who wears her beauty like it belongs to her — because it does. She does not shrink herself to make anybody comfortable. She does not dim what is naturally bright.</p>
         </a>
         <a class="hang mid " href="#on-point" id="on-point"
-           data-n="35" data-title="On Point" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.912" data-shop="https://shop.folaadeleke.com/products/on-point" data-pair="mother-of-a-nation">
+           data-n="35" data-title="On Point" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.912" data-shop="https://shop.folaadeleke.com/products/on-point" data-pair="mother-of-a-nation">
           <div class="frame"><div class="paper"><img src="/images/prints/web/on-point.jpg" width="1198" height="1313" alt="On Point — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>On Point</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>On Point</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>The African woman is always on point. In motherhood, in womanhood, in her strength. In the way she holds the home together and builds the foundations for the next generation to stand on.</p>
         </a>
         <a class="hang mid up" href="#spotlight" id="spotlight"
-           data-n="39" data-title="Spotlight" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1.027" data-shop="https://shop.folaadeleke.com/products/spotlight" data-pair="no-vc">
+           data-n="39" data-title="Spotlight" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.027" data-shop="https://shop.folaadeleke.com/products/spotlight" data-pair="no-vc">
           <div class="frame"><div class="paper"><img src="/images/prints/web/spotlight.jpg" width="1206" height="1174" alt="Spotlight — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Spotlight</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Spotlight</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Spotlighting the sportswoman’s resilience, and the fact that she continues to fight in an industry where women are too often overlooked. She represents generations of African women who have had to work twice as hard to be recognised for their excellence.</p>
         </a>
         <a class="hang tall " href="#red-carpet-ready" id="red-carpet-ready"
-           data-n="41" data-title="Red Carpet Ready" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.75" data-shop="https://shop.folaadeleke.com/products/red-carpet-ready" data-pair="centre-of-the-stage" data-new="1">
-          <span class="flag">New</span>
-          <div class="frame"><div class="paper"><img src="/images/prints/web/red-carpet-ready.jpg" width="1050" height="1400" alt="Red Carpet Ready — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Red Carpet Ready</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="41" data-title="Red Carpet Ready" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/red-carpet-ready" data-pair="centre-of-the-stage">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/red-carpet-ready.jpg" width="990" height="1400" alt="Red Carpet Ready — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Red Carpet Ready</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Even on an ordinary street, dressed casual and minding her business, she’s still the centre of attention. The red carpet follows her wherever she goes because she doesn’t need an invitation to be the main event. She IS the occasion!</p>
+        </a>
+        <a class="hang wide down" href="#at-ease" id="at-ease"
+           data-n="46" data-title="At Ease" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.417" data-shop="https://shop.folaadeleke.com/products/at-ease" data-pair="sisterhood">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/at-ease.jpg" width="1400" height="988" alt="At Ease — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>At Ease</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>There’s a certain kind of elegance that doesn’t need to try. It just exists. At Ease is African sisterhood, a tribe of women who carry their culture with pride, beauty, confidence, and elegance so effortlessly. This piece is about taking the richness of African heritage and giving it a fresh, modern expression.</p>
+        </a>
+        <a class="hang tall " href="#naija-chairwoman" id="naija-chairwoman"
+           data-n="56" data-title="Naija Chairwoman" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/naija-chairwoman" data-pair="throne">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/naija-chairwoman.jpg" width="990" height="1400" alt="Naija Chairwoman — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Naija Chairwoman</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>An ode to the commanding presence of African women across the continent. From market women and business owners to matriarchs and political leaders, African women have long exercised power, built economies, shaped communities and influenced generations. This piece celebrates that dominance through a familiar metaphor: the plastic chair. An everyday object transformed into a symbol of status and leadership. She does not need a throne to establish her authority.</p>
+        </a>
+        <a class="hang mid up" href="#self-made" id="self-made"
+           data-n="63" data-title="Self Made" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/self-made" data-pair="naija-chairwoman">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/self-made.jpg" width="1400" height="1400" alt="Self Made — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Self Made</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>Built through hard work. Defined by resilience. Respected for her ambition. She wears independence like royalty. Being a boss runs in her blood.</p>
         </a>
       </section>
 
@@ -498,62 +565,98 @@
           <div class="numeral">Room II</div>
           <h2>Love</h2>
           <p>Lovers who are best friends before anything else.</p>
-          <div class="n">8 works</div>
+          <div class="n">14 works</div>
           <div class="scale-note">True scale<br />Door 2040 mm · centre line 1450 mm</div>
         </div>
         <div class="door" aria-hidden="true"><span class="lbl">Door 2040 mm</span></div>
         <a class="hang tall up" href="#one-vow" id="one-vow"
-           data-n="5" data-title="One Vow" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.689" data-shop="https://shop.folaadeleke.com/products/one-vow" data-pair="anniversary">
+           data-n="5" data-title="One Vow" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/one-vow" data-pair="anniversary">
           
-          <div class="frame"><div class="paper"><img src="/images/prints/web/one-vow.jpg" width="964" height="1400" alt="One Vow — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>One Vow</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/one-vow.jpg" width="990" height="1400" alt="One Vow — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>One Vow</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Two people who are lovers, but best friends before anything else. Inseparable not because they cannot stand alone, but because life simply feels more complete when they stand together.</p>
         </a>
         <a class="hang tall " href="#anniversary" id="anniversary"
-           data-n="11" data-title="Anniversary" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.698" data-shop="https://shop.folaadeleke.com/products/anniversary" data-pair="one-vow">
+           data-n="11" data-title="Anniversary" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.698" data-shop="https://shop.folaadeleke.com/products/anniversary" data-pair="one-vow">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/anniversary.jpg" width="977" height="1400" alt="Anniversary — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Anniversary</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Anniversary</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Anniversary is a celebration of enduring African love — a love that is rooted in resilience, commitment, heritage, and the unwavering strength to persevere through life’s greatest challenges. This piece symbolizes the profound bond between two people who have chosen each other every day, despite the trials, sacrifices, and external forces that have sought to divide them.</p>
         </a>
         <a class="hang wide down" href="#black-excellence" id="black-excellence"
-           data-n="14" data-title="Black Excellence" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1.5" data-shop="https://shop.folaadeleke.com/products/black-excellence" data-pair="husband-and-wife">
+           data-n="14" data-title="Black Excellence" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.416" data-shop="https://shop.folaadeleke.com/products/black-excellence" data-pair="husband-and-wife">
           
-          <div class="frame"><div class="paper"><img src="/images/prints/web/black-excellence.jpg" width="1400" height="933" alt="Black Excellence — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Black Excellence</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/black-excellence.jpg" width="1400" height="989" alt="Black Excellence — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Black Excellence</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Black Excellence celebrates the strength, unity, and beauty of the Black couple — a powerful partnership embodying love, resilience, achievement, and cultural pride.</p>
         </a>
         <a class="hang mid " href="#husband-and-wife" id="husband-and-wife"
-           data-n="19" data-title="Husband &amp; Wife" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.916" data-shop="https://shop.folaadeleke.com/products/husband-and-wife" data-pair="black-excellence">
+           data-n="19" data-title="Husband &amp; Wife" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.916" data-shop="https://shop.folaadeleke.com/products/husband-and-wife" data-pair="black-excellence">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/husband-and-wife.jpg" width="1282" height="1400" alt="Husband &amp; Wife — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Husband &amp; Wife</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Husband &amp; Wife</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>The couple is enveloped in a family fabric that represents heritage, identity, and belonging — rooted in a wider family structure that both shapes and sustains them.</p>
         </a>
         <a class="hang mid up" href="#kingdom-we-carry" id="kingdom-we-carry"
-           data-n="27" data-title="The Kingdom We Carry" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/kingdom-we-carry" data-pair="husband-and-wife">
+           data-n="27" data-title="The Kingdom We Carry" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/kingdom-we-carry" data-pair="husband-and-wife">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/kingdom-we-carry.jpg" width="1254" height="1254" alt="The Kingdom We Carry — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>The Kingdom We Carry</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>The Kingdom We Carry</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>This piece is about the way Africans build wherever we go. We do not only arrive with belongings — we arrive with memory, culture, pride, rhythm, tradition, and the instinct to create community around us. Give us unfamiliar ground and, with time, we make it feel like home. Give us home and we begin building something bigger.</p>
         </a>
         <a class="hang tall " href="#state-of-the-union" id="state-of-the-union"
-           data-n="28" data-title="State of the Union" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.836" data-shop="https://shop.folaadeleke.com/products/state-of-the-union" data-pair="one-vow">
-          <div class="frame"><div class="paper"><img src="/images/prints/web/state-of-the-union.jpg" width="1170" height="1400" alt="State of the Union — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>State of the Union</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="28" data-title="State of the Union" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/state-of-the-union" data-pair="one-vow">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/state-of-the-union.jpg" width="990" height="1400" alt="State of the Union — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>State of the Union</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>What happens when two different cultural ideas of tradition and union exist in the same space. Instead of choosing one over the other, I wanted to bring both together and let them create something new. It’s about identity, influence and how culture can shift without losing where it comes from.</p>
         </a>
         <a class="hang tall down" href="#i-do" id="i-do"
-           data-n="31" data-title="I Do" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.811" data-shop="https://shop.folaadeleke.com/products/i-do" data-pair="one-vow">
-          <div class="frame"><div class="paper"><img src="/images/prints/web/i-do.jpg" width="1135" height="1400" alt="I Do — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>I Do</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="31" data-title="I Do" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/i-do" data-pair="one-vow">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/i-do.jpg" width="990" height="1400" alt="I Do — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>I Do</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>“I Do” is not simply a bride. It is a declaration. She stands at the meeting point of two traditions without surrendering either one. The white Western wedding gown speaks to the country in which she now stands; the sculptural African gele speaks to the blood, memory and women who came before her. One does not cancel out the other. She wears both because she belongs to both.</p>
         </a>
         <a class="hang tall " href="#loud-cloth" id="loud-cloth"
-           data-n="37" data-title="Loud Cloth" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.833" data-shop="https://shop.folaadeleke.com/products/loud-cloth" data-pair="loud-celebration">
-          <div class="frame"><div class="paper"><img src="/images/prints/web/loud-cloth.jpg" width="1145" height="1374" alt="Loud Cloth — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Loud Cloth</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="37" data-title="Loud Cloth" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/loud-cloth" data-pair="loud-celebration">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/loud-cloth.jpg" width="990" height="1400" alt="Loud Cloth — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Loud Cloth</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>An unapologetic celebration of African love, unity, culture and identity. This is not just cloth. This is culture speaking at full volume. Loud Cloth is about African love in its boldest form. Two souls standing proudly in their union, wrapped in the richness of where they come from, wearing their heritage like royalty and making absolutely no apologies for it.</p>
+        </a>
+        <a class="hang mid up" href="#bound" id="bound"
+           data-n="44" data-title="Bound" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.903" data-shop="https://shop.folaadeleke.com/products/bound" data-pair="husband-and-wife">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/bound.jpg" width="1192" height="1320" alt="Bound — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Bound</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>Rooted in African heritage, united by love, and held together by a friendship that stands the test of time. More than a union, a lifelong promise to stand together, grow together, and remain each other’s home through every season of life.</p>
+        </a>
+        <a class="hang mid " href="#right-of-way" id="right-of-way"
+           data-n="47" data-title="Right of Way" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.024" data-shop="https://shop.folaadeleke.com/products/right-of-way" data-pair="husband-and-wife">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/right-of-way.jpg" width="1206" height="1178" alt="Right of Way — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Right of Way</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>African love has always existed, but it wasn’t always openly expressed. For generations, affection was mistaken for weakness. Now, a new generation is changing that narrative. Loving out loud, holding each other openly, and understanding that tenderness has never been weakness.</p>
+        </a>
+        <a class="hang mid down" href="#funke-plays-the-harp" id="funke-plays-the-harp"
+           data-n="50" data-title="Funke plays the harp" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.01" data-shop="https://shop.folaadeleke.com/products/funke-plays-the-harp" data-pair="i-do">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/funke-plays-the-harp.jpg" width="1206" height="1194" alt="Funke plays the harp — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Funke plays the harp</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>A Nigerian bride who is unapologetically in love with her culture, her roots and her music. Even on her wedding day, she chooses to express that love in the most unexpected way — through the beautiful strings of a harp. Because for FÚNKẸ́, culture is not about following rules. It’s about honouring where you come from while having the freedom to express it your own way.</p>
+        </a>
+        <a class="hang tall " href="#intimacy" id="intimacy"
+           data-n="55" data-title="Unspoken Intimacy" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.706" data-shop="https://shop.folaadeleke.com/products/intimacy" data-pair="husband-and-wife">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/intimacy.jpg" width="989" height="1400" alt="Unspoken Intimacy — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Unspoken Intimacy</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>What is understood, need not be explained. There is a closeness between a man and his woman that needs no translation. In her hands, he is safe. Not just in the chair, but in the world. This is African love in its quietest form. Not loud, not performed. The kind passed down from grandmothers and mothers — where care is in the touch, protection is in the presence, and home is not a place, but a person. He closes his eyes, because with her, he can.</p>
+        </a>
+        <a class="hang tall up" href="#royalty" id="royalty"
+           data-n="60" data-title="Royalty" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.8" data-shop="https://shop.folaadeleke.com/products/royalty" data-pair="kingdom-we-carry">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/royalty.jpg" width="1120" height="1400" alt="Royalty — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Royalty</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>He calls her his Queen. She calls him her King. Because of the way they honour one another. This piece speaks to African unity, Black love and the power of recognising royalty in each other. A union where neither has to diminish their greatness for the other to shine. Where culture is worn with pride, heritage is unapologetically celebrated, and respect is reciprocal. Imagine what we could become as a people if we treated one another with the same reverence we demand for ourselves. Two crowns. One heritage. One love. One Africa.</p>
+        </a>
+        <a class="hang mid " href="#to-serve-is-to-honour" id="to-serve-is-to-honour"
+           data-n="62" data-title="To Serve Is to Honour" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/to-serve-is-to-honour" data-pair="royalty">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/to-serve-is-to-honour.jpg" width="1254" height="1254" alt="To Serve Is to Honour — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>To Serve Is to Honour</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>Their union transcends the conventional understanding of love. It is friendship, companionship, mutual admiration and a profound connection rooted in African heritage. There is something incredibly beautiful about two people who recognise the royalty in one another without compromising their own.</p>
         </a>
       </section>
 
@@ -562,62 +665,80 @@
           <div class="numeral">Room III</div>
           <h2>Family</h2>
           <p>The foundation. Who carries whom, and what is passed on.</p>
-          <div class="n">8 works</div>
+          <div class="n">11 works</div>
           <div class="scale-note">True scale<br />Door 2040 mm · centre line 1450 mm</div>
         </div>
         <div class="door" aria-hidden="true"><span class="lbl">Door 2040 mm</span></div>
         <a class="hang tall " href="#mother-of-a-nation" id="mother-of-a-nation"
-           data-n="2" data-title="Mother of a Nation" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.667" data-shop="https://shop.folaadeleke.com/products/mother-of-a-nation" data-pair="girl-dad">
+           data-n="2" data-title="Mother of a Nation" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/mother-of-a-nation" data-pair="girl-dad">
           
-          <div class="frame"><div class="paper"><img src="/images/prints/web/mother-of-a-nation.jpg" width="933" height="1400" alt="Mother of a Nation — fine art print by Fola Adeleke" decoding="async" /></div></div>
-          <div class="tomb"><b>Mother of a Nation</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/mother-of-a-nation.jpg" width="990" height="1400" alt="Mother of a Nation — fine art print by Fola Adeleke" decoding="async" /></div></div>
+          <div class="tomb"><b>Mother of a Nation</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>The foundation. She carries her children on her body, but she also carries memory, culture, protection, identity and everything that will come after her. A nation does not begin with borders. It begins here — in the arms of a mother.</p>
         </a>
         <a class="hang tall down" href="#girl-dad" id="girl-dad"
-           data-n="3" data-title="Girl Dad" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.8" data-shop="https://shop.folaadeleke.com/products/girl-dad" data-pair="mother-of-a-nation">
+           data-n="3" data-title="Girl Dad" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/girl-dad" data-pair="mother-of-a-nation">
           
-          <div class="frame"><div class="paper"><img src="/images/prints/web/girl-dad.jpg" width="1120" height="1400" alt="Girl Dad — fine art print by Fola Adeleke" decoding="async" /></div></div>
-          <div class="tomb"><b>Girl Dad</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/girl-dad.jpg" width="990" height="1400" alt="Girl Dad — fine art print by Fola Adeleke" decoding="async" /></div></div>
+          <div class="tomb"><b>Girl Dad</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>He understands that his responsibility is bigger than simply providing, protecting, and bringing masculine discipline into the home. His job is also to protect the softness. To nurture the confidence. He is the first man his daughters study. The first example of what a man should be.</p>
         </a>
         <a class="hang mid " href="#family-council" id="family-council"
-           data-n="13" data-title="Family Council" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/family-council" data-pair="elders-guidance">
+           data-n="13" data-title="Family Council" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/family-council" data-pair="elders-guidance">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/family-council.jpg" width="1400" height="1400" alt="Family Council — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Family Council</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Family Council</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Without counsel plans fail, but with many advisers they succeed. May the wisdom and strength of those that came before us direct our paths and light our ways.</p>
         </a>
         <a class="hang mid up" href="#my-sons-father" id="my-sons-father"
-           data-n="15" data-title="My Son’s Father Was Fatherless" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/my-sons-father" data-pair="family-council">
+           data-n="15" data-title="My Son’s Father Was Fatherless" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/my-sons-father" data-pair="family-council">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/my-sons-father.jpg" width="1400" height="1400" alt="My Son’s Father Was Fatherless — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>My Son’s Father Was Fatherless</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>My Son’s Father Was Fatherless</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>A conversation about inherited silence, absent guidance, and the quiet struggle of men trying to become fathers without ever experiencing fatherhood themselves.</p>
         </a>
-        <a class="hang mid down" href="#elders-guidance" id="elders-guidance"
-           data-n="18" data-title="Elders Guidance" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1.2" data-shop="https://shop.folaadeleke.com/products/elders-guidance" data-pair="my-sons-father">
+        <a class="hang wide down" href="#elders-guidance" id="elders-guidance"
+           data-n="18" data-title="Elders Guidance" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.414" data-shop="https://shop.folaadeleke.com/products/elders-guidance" data-pair="my-sons-father">
           
-          <div class="frame"><div class="paper"><img src="/images/prints/web/elders-guidance.jpg" width="1400" height="1167" alt="Elders Guidance — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Elders Guidance</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/elders-guidance.jpg" width="1400" height="990" alt="Elders Guidance — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Elders Guidance</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Women are the guardians of the next generation. Their watchfulness is not loud or demanding; it is steady, enduring, and deeply rooted in love.</p>
         </a>
         <a class="hang tall " href="#papas-girl" id="papas-girl"
-           data-n="30" data-title="Papa’s Girl" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.75" data-shop="https://shop.folaadeleke.com/products/papa-s-girl" data-pair="girl-dad">
-          <div class="frame"><div class="paper"><img src="/images/prints/web/papas-girl.jpg" width="1050" height="1400" alt="Papa’s Girl — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Papa’s Girl</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="30" data-title="Papa’s Girl" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/papa-s-girl" data-pair="girl-dad">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/papas-girl.jpg" width="990" height="1400" alt="Papa’s Girl — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Papa’s Girl</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>From up there, she learns to see the world from a place of safety. His hands tell her, I’ve got you. His presence tells her, you belong here. And the way he carries her teaches her, long before the world has an opinion, that she is worthy of being seen.</p>
         </a>
         <a class="hang tall up" href="#bearing-fruit" id="bearing-fruit"
-           data-n="36" data-title="Bearing Fruit" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.8" data-shop="https://shop.folaadeleke.com/products/bearing-fruit" data-pair="husband-and-wife">
-          <div class="frame"><div class="paper"><img src="/images/prints/web/bearing-fruit.jpg" width="1120" height="1400" alt="Bearing Fruit — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Bearing Fruit</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="36" data-title="Bearing Fruit" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/bearing-fruit" data-pair="husband-and-wife">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/bearing-fruit.jpg" width="990" height="1400" alt="Bearing Fruit — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Bearing Fruit</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Bearing Fruit is a reflection of love, union, sacrifice and the blessing of bringing life into this world. The fruit represents abundance, growth and the blessings that come from a union built on love. The woman carries life within her, but the piece speaks to something much bigger than pregnancy. It speaks to two individuals understanding that the life they are bringing into this world is now greater than themselves.</p>
         </a>
         <a class="hang tall " href="#mummys-boy" id="mummys-boy"
-           data-n="38" data-title="Mummy’s Boy" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.812" data-shop="https://shop.folaadeleke.com/products/mummys-boy" data-pair="girl-dad">
-          <div class="frame"><div class="paper"><img src="/images/prints/web/mummys-boy.jpg" width="1130" height="1392" alt="Mummy’s Boy — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Mummy’s Boy</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="38" data-title="Mummy’s Boy" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.706" data-shop="https://shop.folaadeleke.com/products/mummys-boy" data-pair="girl-dad">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/mummys-boy.jpg" width="988" height="1400" alt="Mummy’s Boy — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Mummy’s Boy</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Behind every strong man, there is often an even stronger woman who first taught him what strength truly means. Mummy’s Boy is a celebration of the powerful African woman who understands that she is not just raising a boy, she is raising a man. A man who will one day have to find his own way in a world that will not always be kind to him.</p>
+        </a>
+        <a class="hang mid down" href="#throne" id="throne"
+           data-n="43" data-title="Throne" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.923" data-shop="https://shop.folaadeleke.com/products/throne" data-pair="my-sons-father">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/throne.jpg" width="1206" height="1307" alt="Throne — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Throne</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>A reflection on the African man’s presence within the household. Not defined by status, but by responsibility. The discipline he instils, the authority he carries, and the example he sets. A presence that shapes the home and the generations that follow.</p>
+        </a>
+        <a class="hang wide " href="#water-arrival" id="water-arrival"
+           data-n="52" data-title="Water Arrival" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.388" data-shop="https://shop.folaadeleke.com/products/water-arrival" data-pair="bearing-fruit">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/water-arrival.jpg" width="1206" height="869" alt="Water Arrival — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Water Arrival</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>An African family choosing to welcome their child through water, in alignment with the natural rhythms of life and ancestral African wisdom. Rooted in the belief that how we arrive into this world can shape how we move through it.</p>
+        </a>
+        <a class="hang wide up" href="#the-apple-fell-far-from-the-tree" id="the-apple-fell-far-from-the-tree"
+           data-n="54" data-title="The Apple Fell Far From The Tree" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.414" data-shop="https://shop.folaadeleke.com/products/the-apple-fell-far-from-the-tree" data-pair="my-sons-father">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/the-apple-fell-far-from-the-tree.jpg" width="1400" height="990" alt="The Apple Fell Far From The Tree — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>The Apple Fell Far From The Tree</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>This piece explores the generational repercussions of paternal absence within some African families, and the men who have consciously chosen to break that cycle. Within cultures where fatherhood has often been associated with provision, authority and emotional restraint, there are sons who grew up navigating the complexities of manhood without a father’s guidance, affection or presence. Yet, from that absence, a different kind of African father has emerged. One who is present, emotionally available, nurturing and unapologetically affectionate. A man whose childhood wounds have become the foundation of his commitment to fatherhood.</p>
         </a>
       </section>
 
@@ -626,57 +747,89 @@
           <div class="numeral">Room IV</div>
           <h2>The Function</h2>
           <p>Perfume, confidence and the art of arrival.</p>
-          <div class="n">7 works</div>
+          <div class="n">12 works</div>
           <div class="scale-note">True scale<br />Door 2040 mm · centre line 1450 mm</div>
         </div>
         <div class="door" aria-hidden="true"><span class="lbl">Door 2040 mm</span></div>
         <a class="hang tall down" href="#brotherhood" id="brotherhood"
-           data-n="4" data-title="Brotherhood" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.667" data-shop="https://shop.folaadeleke.com/products/brotherhood" data-pair="sisterhood">
+           data-n="4" data-title="Brotherhood" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/brotherhood" data-pair="sisterhood">
           
-          <div class="frame"><div class="paper"><img src="/images/prints/web/brotherhood.jpg" width="933" height="1400" alt="Brotherhood — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Brotherhood</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/brotherhood.jpg" width="990" height="1400" alt="Brotherhood — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Brotherhood</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Brothers who hold each other to a higher standard not only in the way they dress, but in the way they embody the African values at the core of their identity.</p>
         </a>
         <a class="hang tall " href="#community" id="community"
-           data-n="6" data-title="Community" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/community" data-pair="loud-celebration">
+           data-n="6" data-title="Community" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/community" data-pair="loud-celebration">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/community.jpg" width="990" height="1400" alt="Community — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Community</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Community</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Community is a reminder that life’s best moments are enjoyed most with those that mean something to us. The tribe that celebrates our wins one day and shares our burdens the next. Community is central to a life lived well.</p>
         </a>
         <a class="hang tall up" href="#uncles-stay-lit" id="uncles-stay-lit"
-           data-n="9" data-title="Uncles Stay Lit" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/uncles-stay-lit" data-pair="loud-ancestors">
+           data-n="9" data-title="Uncles Stay Lit" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/uncles-stay-lit" data-pair="loud-ancestors">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/uncles-stay-lit.jpg" width="989" height="1400" alt="Uncles Stay Lit — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Uncles Stay Lit</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Uncles Stay Lit</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>These are the African uncles I grew up looking up to. It didn’t matter what the function was, they looked like they took their time getting dressed. The African attire sat differently on them. The jewelery, the details, the way everything came together it all felt intentional. They made dressing well, and especially dressing African, feel cool from a young age.</p>
         </a>
         <a class="hang wide down" href="#we-give-thanks" id="we-give-thanks"
-           data-n="12" data-title="We Give Thanks" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1.415" data-shop="https://shop.folaadeleke.com/products/we-give-thanks" data-pair="community">
+           data-n="12" data-title="We Give Thanks" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.415" data-shop="https://shop.folaadeleke.com/products/we-give-thanks" data-pair="community">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/we-give-thanks.jpg" width="1400" height="990" alt="We Give Thanks — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>We Give Thanks</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>We Give Thanks</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Thanksgiving is a manifestation of who we are: a people rooted in heritage, united by community, and elevated by excellence. It is an invitation to celebrate abundance not only in material form, but in culture and creativity, and legacy. This is gratitude as ceremony. This is excellence as inheritance. This is Blackness celebrated without apology.</p>
         </a>
         <a class="hang tall " href="#birthday-function" id="birthday-function"
-           data-n="16" data-title="Birthday Function" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/birthday-function" data-pair="saturday-function">
+           data-n="16" data-title="Birthday Function" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/birthday-function" data-pair="saturday-function">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/birthday-function.jpg" width="989" height="1400" alt="Birthday Function — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Birthday Function</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Birthday Function</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Remembers the family celebrations we hosted when we were young — when the community came together to celebrate one another’s milestones as we navigated life in a new land.</p>
         </a>
         <a class="hang wide up" href="#saturday-function" id="saturday-function"
-           data-n="17" data-title="Saturday Function" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1.415" data-shop="https://shop.folaadeleke.com/products/saturday-function" data-pair="birthday-function">
+           data-n="17" data-title="Saturday Function" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.415" data-shop="https://shop.folaadeleke.com/products/saturday-function" data-pair="birthday-function">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/saturday-function.jpg" width="1400" height="989" alt="Saturday Function — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Saturday Function</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Saturday Function</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>A visual tribute to sisterhood and the art of arrival. Perfume and confidence announcing their arrival as they strut into the gathering.</p>
         </a>
         <a class="hang mid " href="#loud-celebration" id="loud-celebration"
-           data-n="25" data-title="Loud Celebration" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1.022" data-shop="https://shop.folaadeleke.com/products/loud-celebration" data-pair="we-give-thanks">
+           data-n="25" data-title="Loud Celebration" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.022" data-shop="https://shop.folaadeleke.com/products/loud-celebration" data-pair="we-give-thanks">
           <div class="frame"><div class="paper"><img src="/images/prints/web/loud-celebration.jpg" width="1400" height="1371" alt="Loud Celebration — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Loud Celebration</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Loud Celebration</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Loudness beyond sound — celebration as something deeply felt rather than simply heard. Joy, pride, and release as their own language.</p>
+        </a>
+        <a class="hang wide down" href="#h-enjoyment" id="h-enjoyment"
+           data-n="48" data-title="H’Enjoyment" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.414" data-shop="https://shop.folaadeleke.com/products/h-enjoyment" data-pair="loud-celebration">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/h-enjoyment.jpg" width="1400" height="990" alt="H’Enjoyment — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>H’Enjoyment</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>The music, laughter, energy, love and everyone coming together, celebrating life and simply enjoying being in each other’s company. There’s something powerful about showing up dressed in our native cloth. It makes us feel empowered and truly the best versions of ourselves. In these moments where nothing else matters but the joy of being present, surrounded by love and good energy.</p>
+        </a>
+        <a class="hang tall " href="#celebration" id="celebration"
+           data-n="53" data-title="Celebration" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.706" data-shop="https://shop.folaadeleke.com/products/celebration" data-pair="black-excellence">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/celebration.jpg" width="988" height="1400" alt="Celebration — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Celebration</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>A tribute to Black Excellence. Celebration of life’s milestone is always better when shared with those that have seen and supported us throughout the journey.</p>
+        </a>
+        <a class="hang tall up" href="#loud-community" id="loud-community"
+           data-n="58" data-title="Loud Community" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/loud-community" data-pair="loud-celebration">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/loud-community.jpg" width="990" height="1400" alt="Loud Community — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Loud Community</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>Archival giclée on Hahnemühle Photo Rag 308gsm.</p>
+        </a>
+        <a class="hang wide " href="#legacy-in-abundance" id="legacy-in-abundance"
+           data-n="64" data-title="Legacy in Abundance" data-edition="Edition of 15 + 2 AP" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.413" data-shop="https://shop.folaadeleke.com/products/legacy-in-abundance" data-pair="we-give-thanks" data-new="1">
+          <span class="flag">New</span>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/legacy-in-abundance.jpg" width="1400" height="991" alt="Legacy in Abundance — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Legacy in Abundance</b><span>Edition of 15 + 2 AP · A0 — £500</span></div>
+          <p class="caption" hidden>Generations gathered in grace, united by heritage and adorned in dignity. A celebration of African identity, ancestral prosperity, and the richness of being together.</p>
+        </a>
+        <a class="hang mid down" href="#spray-life" id="spray-life"
+           data-n="65" data-title="Spray life" data-edition="Edition of 15 + 2 AP" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.029" data-shop="https://shop.folaadeleke.com/products/spray-life" data-pair="we-give-thanks" data-new="1">
+          <span class="flag">New</span>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/spray-life.jpg" width="1272" height="1236" alt="Spray life — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Spray life</b><span>Edition of 15 + 2 AP · A0 — £500</span></div>
+          <p class="caption" hidden>Spray life.</p>
         </a>
       </section>
 
@@ -685,63 +838,98 @@
           <div class="numeral">Room V</div>
           <h2>Heritage</h2>
           <p>Not simply worn — inherited.</p>
-          <div class="n">8 works</div>
+          <div class="n">14 works</div>
           <div class="scale-note">True scale<br />Door 2040 mm · centre line 1450 mm</div>
         </div>
         <div class="door" aria-hidden="true"><span class="lbl">Door 2040 mm</span></div>
         <a class="hang tall " href="#loud-ancestors" id="loud-ancestors"
-           data-n="8" data-title="Loud Ancestors" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.66" data-shop="https://shop.folaadeleke.com/products/loud-ancestors" data-pair="uncles-stay-lit">
+           data-n="8" data-title="Loud Ancestors" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/loud-ancestors" data-pair="uncles-stay-lit">
           
-          <div class="frame"><div class="paper"><img src="/images/prints/web/loud-ancestors.jpg" width="924" height="1400" alt="Loud Ancestors — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Loud Ancestors</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="frame"><div class="paper"><img src="/images/prints/web/loud-ancestors.jpg" width="990" height="1400" alt="Loud Ancestors — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Loud Ancestors</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>Joy is a celebration of African togetherness—the kind of happiness that becomes fuller when it is shared. Gathered in closeness, coming together to celebrate, to give testimony, to honour one another, and to stand proudly in what is good.</p>
         </a>
         <a class="hang wide up" href="#life-of-a-masquerade" id="life-of-a-masquerade"
-           data-n="10" data-title="Life of a Masquerade" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1.415" data-shop="https://shop.folaadeleke.com/products/life-is-a-masquerade" data-pair="iykyk">
+           data-n="10" data-title="Life of a Masquerade" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.415" data-shop="https://shop.folaadeleke.com/products/life-is-a-masquerade" data-pair="iykyk">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/life-of-a-masquerade.jpg" width="1400" height="989" alt="Life of a Masquerade — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Life of a Masquerade</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Life of a Masquerade</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>“Life of a Masquerade” is a quiet conversation between culture and perception. Through this piece was an attempt to present the Nigerian masquerade beyond fear, myth, or misunderstanding, and instead place it in a human, familiar light. The richness of the costume, the layered prints, the movement, and presence all speak to a history deeply rooted in identity and tradition.</p>
         </a>
         <a class="hang mid down" href="#iykyk" id="iykyk"
-           data-n="20" data-title="If You Know, You Know, Sha" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/if-you-know-you-know-sha" data-pair="life-of-a-masquerade">
+           data-n="20" data-title="If You Know, You Know, Sha" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/if-you-know-you-know-sha" data-pair="life-of-a-masquerade">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/iykyk.jpg" width="1400" height="1400" alt="If You Know, You Know, Sha — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>If You Know, You Know, Sha</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>If You Know, You Know, Sha</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>A reminder that home can exist inside something as simple as a nostalgic memory — the unspoken belief that things from our soil are just different.</p>
         </a>
         <a class="hang mid " href="#drowned-kehinde" id="drowned-kehinde"
-           data-n="21" data-title="Drowned in Native Cloth — Kehinde" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/drowned-in-cloth-kehinde" data-pair="drowned-taiwo">
+           data-n="21" data-title="Drowned in Native Cloth — Kehinde" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/drowned-in-cloth-kehinde" data-pair="drowned-taiwo">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/drowned-kehinde.jpg" width="1400" height="1400" alt="Drowned in Native Cloth — Kehinde — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Drowned in Native Cloth — Kehinde</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Drowned in Native Cloth — Kehinde</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>To be “drowned” in native cloth is to be completely immersed in heritage — not simply adorned, but defined and sustained by it.</p>
         </a>
         <a class="hang mid up" href="#drowned-taiwo" id="drowned-taiwo"
-           data-n="22" data-title="Drowned in Native Cloth — Taiwo" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/drowned-in-cloth" data-pair="drowned-kehinde">
+           data-n="22" data-title="Drowned in Native Cloth — Taiwo" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/drowned-in-cloth" data-pair="drowned-kehinde">
           
           <div class="frame"><div class="paper"><img src="/images/prints/web/drowned-taiwo.jpg" width="1400" height="1400" alt="Drowned in Native Cloth — Taiwo — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Drowned in Native Cloth — Taiwo</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Drowned in Native Cloth — Taiwo</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>African culture is not simply worn — it is inherited. To be “drowned” in native cloth is to be completely immersed in heritage, ancestry, and cultural permanence.</p>
         </a>
         <a class="hang tall " href="#the-land-is-green" id="the-land-is-green"
-           data-n="34" data-title="The Land Is Green" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.832" data-shop="https://shop.folaadeleke.com/products/the-land-is-green" data-pair="kingdom-we-carry">
-          <div class="frame"><div class="paper"><img src="/images/prints/web/the-land-is-green.jpg" width="1144" height="1375" alt="The Land Is Green — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>The Land Is Green</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="34" data-title="The Land Is Green" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/the-land-is-green" data-pair="kingdom-we-carry">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/the-land-is-green.jpg" width="990" height="1400" alt="The Land Is Green — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>The Land Is Green</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>The Land Is Green is a celebration of Nigeria, but it is also a reminder. The land is green. It has always been green. Regardless of who tried to hold it, control it, rename it or define it, the land never stopped belonging to itself. Its richness was never something that could be given back to us, because it was always ours.</p>
         </a>
         <a class="hang mid down" href="#drowned-in-native" id="drowned-in-native"
-           data-n="40" data-title="Drowned in Native" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="1.021" data-shop="https://shop.folaadeleke.com/products/drowned-in-native" data-pair="drowned-taiwo">
+           data-n="40" data-title="Drowned in Native" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1.021" data-shop="https://shop.folaadeleke.com/products/drowned-in-native" data-pair="drowned-taiwo">
           <div class="frame"><div class="paper"><img src="/images/prints/web/drowned-in-native.jpg" width="1206" height="1181" alt="Drowned in Native — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Drowned in Native</b><span>Edition of 15 · A1 — £200</span></div>
+          <div class="tomb"><b>Drowned in Native</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>She’s surrounded by her native cloth, a fabric that connects her to her family, her roots and where she comes from. She’s drowned in it, but she’s not lost in it. Even with all that fabric surrounding her, her individuality, beauty and power still stand out.</p>
         </a>
         <a class="hang tall " href="#elegant-roots" id="elegant-roots"
-           data-n="42" data-title="Elegant Roots" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-aspect="0.827" data-shop="https://shop.folaadeleke.com/products/elegant-roots" data-pair="life-of-a-masquerade" data-new="1">
-          <span class="flag">New</span>
-          <div class="frame"><div class="paper"><img src="/images/prints/web/elegant-roots.jpg" width="1158" height="1400" alt="Elegant Roots — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
-          <div class="tomb"><b>Elegant Roots</b><span>Edition of 15 · A1 — £200</span></div>
+           data-n="42" data-title="Elegant Roots" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/elegant-roots" data-pair="life-of-a-masquerade">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/elegant-roots.jpg" width="990" height="1400" alt="Elegant Roots — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Elegant Roots</b><span>Edition of 15 · A0 — £500</span></div>
           <p class="caption" hidden>There’s something about culture that can’t be manufactured. It carries a certain kind of elegance, one that doesn’t need permission or validation. It’s something that lives within us, something that has been passed down, reinterpreted, and made our own.</p>
+        </a>
+        <a class="hang tall up" href="#native-denim" id="native-denim"
+           data-n="45" data-title="Native Denim" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/native-denim" data-pair="drowned-in-native">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/native-denim.jpg" width="990" height="1400" alt="Native Denim — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Native Denim</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>Before denim became a language of modern expression, indigo already held a place in Nigerian textile history. From the deep blues of Yoruba Àdìrẹ to the carefully joined strips of Aṣọ-òkè, fabric has long carried the patience, knowledge and identity of generations. Native Denim is my interpretation of that relationship between material and heritage.</p>
+        </a>
+        <a class="hang tall " href="#you-already-know-sha" id="you-already-know-sha"
+           data-n="49" data-title="You already know sha" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/you-already-know-sha" data-pair="the-land-is-green">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/you-already-know-sha.jpg" width="990" height="1400" alt="You already know sha — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>You already know sha</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>As Africans, we’ve had to push, keep pushing, even when the systems around us were never designed for us to succeed.</p>
+        </a>
+        <a class="hang mid down" href="#beyond-the-ocean" id="beyond-the-ocean"
+           data-n="51" data-title="Beyond the Ocean" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/beyond-the-ocean" data-pair="yemaya">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/beyond-the-ocean.jpg" width="1254" height="1254" alt="Beyond the Ocean — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Beyond the Ocean</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>The generation of Africans across the world who still long to know more about their ancestors. An innate connection to an origin beyond where they stand. She is still. She is awake. In harmony with the wind and in rhythm with the ripples of the ocean. She feels connected to something beyond where she lives.</p>
+        </a>
+        <a class="hang tall " href="#lagbaja" id="lagbaja"
+           data-n="57" data-title="Lagbaja" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/lagbaja" data-pair="life-of-a-masquerade">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/lagbaja.jpg" width="990" height="1400" alt="Lagbaja — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Lagbaja</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>Archival giclée on Hahnemühle Photo Rag 308gsm.</p>
+        </a>
+        <a class="hang tall up" href="#tradition-imagination" id="tradition-imagination"
+           data-n="59" data-title="Tradition Imagination" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="0.707" data-shop="https://shop.folaadeleke.com/products/tradition-imagination" data-pair="loud-ancestors">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/tradition-imagination.jpg" width="990" height="1400" alt="Tradition Imagination — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Tradition Imagination</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>Archival giclée on Hahnemühle Photo Rag 308gsm.</p>
+        </a>
+        <a class="hang mid " href="#never-easy" id="never-easy"
+           data-n="61" data-title="Never Easy" data-edition="Edition of 15" data-sizes="A0 — £500 / A1 — £300 / A2 — £200" data-aspect="1" data-shop="https://shop.folaadeleke.com/products/never-easy" data-pair="lagbaja">
+          <div class="frame"><div class="paper"><img src="/images/prints/web/never-easy.jpg" width="1126" height="1126" alt="Never Easy — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div></div>
+          <div class="tomb"><b>Never Easy</b><span>Edition of 15 · A0 — £500</span></div>
+          <p class="caption" hidden>A tribute to those navigating between doing what they know is right and what they know is wrong.</p>
         </a>
       </section>
     </div>
@@ -749,18 +937,20 @@
 
   <!-- ── FLOOR PLAN ── -->
   <div class="plan" id="plan" aria-label="Floor plan">
-    <div class="plan-where"><b id="whereRoom">Entrance</b><span id="whereCount">01 / 43</span></div>
+    <div class="plan-where"><b id="whereRoom">Entrance</b><span id="whereCount">01 / 66</span></div>
     <div class="plan-map" id="map"><div class="plan-you" id="you"></div></div>
     <div class="plan-tools">
+      <div class="search" role="search"><input type="search" id="wallSearch" data-search placeholder="Search" aria-label="Search prints by title, room, plate number or description" autocomplete="off" spellcheck="false" enterkeyhint="search" /><button class="search-clear" type="button" data-search-clear aria-label="Clear search">&#x2715;</button></div>
+      <span class="plan-gap"></span>
       <div class="view-switch" role="group" aria-label="View">
         <button class="chip" data-view="wall" aria-pressed="true">Wall</button><button class="chip" data-view="grid" aria-pressed="false">Grid</button>
       </div>
       <span class="plan-gap"></span>
       <button class="chip" id="trueBtn" aria-pressed="false">True scale</button>
       <div class="plan-sizes" role="group" aria-label="Paper size">
+        <button class="chip" data-size="A0" aria-pressed="false">A0</button>
         <button class="chip" data-size="A1" aria-pressed="false">A1</button>
         <button class="chip" data-size="A2" aria-pressed="true">A2</button>
-        <button class="chip" data-size="A3" aria-pressed="false">A3</button>
       </div>
       <span class="plan-gap"></span>
       <button class="chip" id="prevBtn" aria-label="Previous print">&#8592;</button>
@@ -775,6 +965,7 @@
         <button class="chip" data-view="wall" aria-pressed="true">Wall</button><button class="chip" data-view="grid" aria-pressed="false">Grid</button>
       </div>
       <div class="g-rooms" id="gridRooms" role="group" aria-label="Room"></div>
+      <div class="search" role="search"><input type="search" id="gridSearch" data-search placeholder="Search" aria-label="Search prints by title, room, plate number or description" autocomplete="off" spellcheck="false" enterkeyhint="search" /><button class="search-clear" type="button" data-search-clear aria-label="Clear search">&#x2715;</button></div>
       <div class="g-tools">
         <span class="g-count" id="gridCount"></span>
         <div class="g-density" id="gridDensity" role="group" aria-label="Density">
@@ -783,6 +974,21 @@
       </div>
     </div>
     <div class="g-body" id="gridBody"></div>
+    <div class="g-empty" id="gridEmpty" hidden>
+      <p role="status"></p>
+      <button class="chip" type="button" data-search-clear>Clear search</button>
+    </div>
+    <section class="g-faq" aria-labelledby="gFaqTitle">
+      <h2 id="gFaqTitle">Questions</h2>
+      <details>
+        <summary>How many of each print are left?</summary>
+        <p>Every edition is counted on the <a href="/editions">Editions</a> page: how many of each work have been placed, how many remain, and where the prints now live. When an edition sells out, it is closed for good.</p>
+      </details>
+      <details>
+        <summary>Do you sell original pieces?</summary>
+        <p>Not at the moment. Fola&#8217;s originals aren&#8217;t for sale. The work is released in numbered editions of 15 (newer works add two artist&#8217;s proofs), each with a numbered digital certificate of authenticity you can verify online, so collectors still hold something genuinely scarce. Prints aren&#8217;t hand-signed: the certificate is the record of authenticity. If you&#8217;re after something one-off, Fola does take commissions: <a href="/contact">Contact</a>.</p>
+      </details>
+    </section>
   </div>
 
   <!-- ── DETAIL ── -->
@@ -797,22 +1003,26 @@
         <button class="detail-prev" data-prev aria-label="Previous print">&#8592;</button>
         <img data-img alt="" />
         <div class="detail-wall" data-wall hidden></div>
+        <div class="detail-ar" data-ar hidden></div>
         <button class="detail-next" data-next aria-label="Next print">&#8594;</button>
         <div class="detail-modes">
-          <div class="detail-group"><button class="chip" data-mode="print" aria-pressed="true">Print</button><button class="chip" data-mode="wall" aria-pressed="false">On the wall</button></div>
+          <div class="detail-group"><button class="chip" data-mode="print" aria-pressed="true">Print</button><button class="chip" data-mode="wall" aria-pressed="false">On the wall</button><button class="chip" data-mode="room" aria-pressed="false">In your room</button></div>
           <div class="detail-group" data-sizes-group hidden></div>
-          <button class="chip" data-framed aria-pressed="false" hidden>Framed</button>
+          <div class="detail-group" data-frames-group role="group" aria-label="Frame preview (frames are not sold)" hidden><button class="chip" data-frame="" aria-pressed="true">No frame</button><button class="chip" data-frame="black" aria-pressed="false">Black frame</button><button class="chip" data-frame="white" aria-pressed="false">White frame</button></div>
         </div>
       </div>
       <div class="detail-info">
         <div class="detail-plate" data-plate></div>
         <h1 class="detail-title" data-title></h1>
         <div class="detail-edition" data-edition></div>
+        <a class="detail-edlink" data-edlink href="/editions">See what&#8217;s left</a>
         <p class="detail-caption" data-caption></p>
         <div class="detail-sizes" data-sizes></div>
         <div class="detail-selected" data-selected></div>
         <a class="detail-acquire" data-acquire target="_blank" rel="noopener">Acquire Print</a>
-        <p class="detail-trust">Archival pigment print · Digital certificate of authenticity included · Mixed media &amp; AI-assisted digital artwork</p>
+        <p class="detail-frame-note" data-frame-note hidden>Frame not included. Every print ships unframed; the frame only shows how it could hang.</p>
+        <p class="detail-trust">Archival giclée on Hahnemühle Photo Rag 308gsm · Numbered digital certificate of authenticity included · Mixed media &amp; AI-assisted digital artwork</p>
+        <div data-share-slot></div>
         <div class="detail-room" data-room></div>
         <button class="detail-pair" data-pair></button>
       </div>
@@ -837,6 +1047,8 @@
     </iframe>
   </div>
 
+  <script src="/js/room-view.js"></script>
+  <script src="/js/share.js"></script>
   <script>
     function openDrawer() {
       document.getElementById('drawer').classList.add('open');
@@ -854,15 +1066,18 @@
 
     // ── ON THE WALL — everything in millimetres; the SVG viewBox is 1 unit = 1 mm ──
     var WALL = (function () {
-      var SHEETS = { A1: [594, 841], A2: [420, 594], A3: [297, 420] };
+      var SHEETS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420] };
       var HANG_CENTRE = 1450, MAT = 40, MOULDING = 20;
       function parseSizes(p) {
         return p.sizes.split('/').map(function (s) {
           var m = /(A\d)\s*(?:—\s*(£\d+))?/.exec(s); return m ? { id: m[1], price: m[2] || '' } : null;
         }).filter(Boolean);
       }
+      // A square work is printed square: the short side of the A size, squared (A0 841 × 841 mm)
+      function isSquare(aspect) { return Math.abs(aspect - 1) < 0.005; }
       function sheetFor(p, size) {
         var s = SHEETS[size] || SHEETS.A1, portrait = p.aspect < 1;
+        if (isSquare(p.aspect)) return { w: s[0], h: s[0], iw: s[0], ih: s[0], label: size + ' square · ' + s[0] + ' × ' + s[0] + ' mm' };
         var w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0], iw, ih;
         if (p.aspect < w / h) { ih = h; iw = h * p.aspect; } else { iw = w; ih = w / p.aspect; }
         return { w: w, h: h, iw: iw, ih: ih, label: size + ' · ' + w + ' × ' + h + ' mm' };
@@ -874,7 +1089,8 @@
         var hair = 'stroke="#8f8f8f" stroke-width="1" vector-effect="non-scaling-stroke" fill="none"';
         var ink = 'stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke" fill="none"';
         var txt = 'font-family="Courier New, Courier, monospace" font-size="52" letter-spacing="8" fill="#6f6f6f"';
-        var pad = opts.framed ? MAT + MOULDING : 0, L = x - pad, R = x + sh.w + pad, T = y - pad, B = y + sh.h + pad;
+        var frame = opts.frame || (opts.framed ? 'black' : ''), framed = !!frame;
+        var pad = framed ? MAT + MOULDING : 0, L = x - pad, R = x + sh.w + pad, T = y - pad, B = y + sh.h + pad;
         var dimTop = T - 150, dimRight = R + 150;
         var vb = opts.compact ? '1350 250 2000 2450' : '0 0 ' + W + ' 2700';
         var out = '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + p.title + ' at ' + sh.label + ' on a wall, next to a 2040 mm door and an 850 mm sofa">';
@@ -889,14 +1105,18 @@
         out += '<rect x="1720" y="' + (FLOOR - 450) + '" width="1460" height="200" ' + hair + '/><rect x="1720" y="' + (FLOOR - 250) + '" width="1460" height="130" ' + hair + '/>';
         out += '<line x1="1760" y1="' + (FLOOR - 120) + '" x2="1760" y2="' + FLOOR + '" ' + hair + '/><line x1="3140" y1="' + (FLOOR - 120) + '" x2="3140" y2="' + FLOOR + '" ' + hair + '/>';
         out += '<text x="1650" y="' + (FLOOR - 900) + '" ' + txt + '>SOFA 850 MM</text>';
-        if (opts.framed) {
-          out += '<rect x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '" fill="#fff" stroke="#000" stroke-width="' + MOULDING + '"/>';
+        if (framed) {
+          // the stroke is centred on the rect, so inset it half a moulding to keep the outside at L/T/R/B
+          var hm = MOULDING / 2;
+          out += '<rect x="' + (L + hm) + '" y="' + (T + hm) + '" width="' + (R - L - MOULDING) + '" height="' + (B - T - MOULDING) + '" fill="#fff" stroke="' + (frame === 'white' ? '#e4e4e4' : '#000') + '" stroke-width="' + MOULDING + '"/>';
+          if (frame === 'white') out += '<rect x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '" ' + hair + '/><rect x="' + (L + MOULDING) + '" y="' + (T + MOULDING) + '" width="' + (R - L - 2 * MOULDING) + '" height="' + (B - T - 2 * MOULDING) + '" ' + hair + '/>';
           out += '<rect x="' + (x - MAT) + '" y="' + (y - MAT) + '" width="' + (sh.w + 2 * MAT) + '" height="' + (sh.h + 2 * MAT) + '" fill="#fff" ' + hair + '/>';
         }
         out += '<rect x="' + x + '" y="' + y + '" width="' + sh.w + '" height="' + sh.h + '" fill="#fff" ' + ink + '/>';
         out += '<image href="' + p.img + '" x="' + ix + '" y="' + iy + '" width="' + sh.iw + '" height="' + sh.ih + '" preserveAspectRatio="xMidYMid meet"/>';
         out += '<line x1="' + L + '" y1="' + dimTop + '" x2="' + R + '" y2="' + dimTop + '" ' + ink + '/><line x1="' + L + '" y1="' + (dimTop - 40) + '" x2="' + L + '" y2="' + (dimTop + 40) + '" ' + ink + '/><line x1="' + R + '" y1="' + (dimTop - 40) + '" x2="' + R + '" y2="' + (dimTop + 40) + '" ' + ink + '/>';
-        out += '<text x="' + cx + '" y="' + (dimTop - 50) + '" text-anchor="middle" font-family="Courier New, Courier, monospace" font-size="56" letter-spacing="10" fill="#000">' + (opts.framed ? 'FRAMED ' + Math.round(R - L) + ' MM · ' : '') + sh.label.toUpperCase() + '</text>';
+        out += '<text x="' + cx + '" y="' + (dimTop - 50) + '" text-anchor="middle" font-family="Courier New, Courier, monospace" font-size="56" letter-spacing="10" fill="#000">' + (framed ? frame.toUpperCase() + ' FRAME ' + Math.round(R - L) + ' MM · ' : '') + sh.label.toUpperCase() + '</text>';
+        if (framed) out += '<text x="' + cx + '" y="' + (dimTop - 140) + '" text-anchor="middle" ' + txt + '>FRAME NOT INCLUDED · PRINT SHIPS UNFRAMED</text>';
         out += '<line x1="' + dimRight + '" y1="' + T + '" x2="' + dimRight + '" y2="' + B + '" ' + ink + '/><line x1="' + (dimRight - 40) + '" y1="' + T + '" x2="' + (dimRight + 40) + '" y2="' + T + '" ' + ink + '/><line x1="' + (dimRight - 40) + '" y1="' + B + '" x2="' + (dimRight + 40) + '" y2="' + B + '" ' + ink + '/>';
         out += '<text transform="translate(' + (dimRight + 110) + ' ' + cy + ') rotate(90)" text-anchor="middle" ' + txt + '>' + Math.round(B - T) + ' MM</text>';
         out += '<text x="' + (opts.compact ? 3300 : W - 60) + '" y="' + (FLOOR + 130) + '" text-anchor="end" ' + txt + '>' + (opts.compact ? 'SOFA 850 MM · CENTRE LINE ' + HANG_CENTRE + ' MM' : 'ELEVATION · CENTRE LINE ' + HANG_CENTRE + ' MM FROM FLOOR') + '</text>';
@@ -951,11 +1171,16 @@
         hangs.forEach(function (h, i) { var d = Math.abs(h.offsetLeft + h.offsetWidth / 2 - centre); if (d < best) { best = d; cur = i; } });
         var p = PRINTS[cur], r = roomBy[p.room];
         document.getElementById('whereRoom').textContent = r.numeral ? 'Room ' + r.numeral + ' — ' + r.name : r.name;
-        document.getElementById('whereCount').textContent = String(cur + 1).padStart(2, '0') + ' / ' + PRINTS.length + ' · ' + p.title;
+        document.getElementById('whereCount').textContent = !hits ? String(cur + 1).padStart(2, '0') + ' / ' + PRINTS.length + ' · ' + p.title
+          : !hits.length ? 'No works match'
+          : (hits.indexOf(p) + 1 ? String(hits.indexOf(p) + 1).padStart(2, '0') : '—') + ' / ' + String(hits.length).padStart(2, '0') + (hits.length === 1 ? ' match' : ' matches') + ' · ' + p.title;
         map.querySelectorAll('i').forEach(function (i) { i.classList.toggle('on', i.dataset.slug === p.slug); });
       }
       function centreOn(h) { wall.scrollTo({ left: h.offsetLeft + h.offsetWidth / 2 - wall.clientWidth / 2, behavior: behavior }); }
-      function step(d) { var n = Math.min(hangs.length - 1, Math.max(0, cur + d)); centreOn(hangs[n]); }
+      function step(d) {
+        if (hits) { var n = nextHit(d); if (n >= 0) centreOn(hangs[n]); return; }
+        centreOn(hangs[Math.min(hangs.length - 1, Math.max(0, cur + d))]);
+      }
       wall.addEventListener('scroll', update, { passive: true });
       document.getElementById('prevBtn').addEventListener('click', function () { step(-1); });
       document.getElementById('nextBtn').addEventListener('click', function () { step(1); });
@@ -1016,28 +1241,39 @@
         });
       }
 
+      function sizeURL(shop, s) { return shop + (shop.indexOf('?') < 0 ? '?' : '&') + 'size=' + encodeURIComponent(s); }
+
       // ── Detail ──
-      var el = document.getElementById('detail'), idx = 0, lastFocus = null, mode = 'print', size = 'A1', framed = false;
+      var el = document.getElementById('detail'), idx = 0, lastFocus = null, mode = 'print', size = 'A1', frame = '';
       var q = function (s) { return el.querySelector('[data-' + s + ']'); };
       function renderWall(p) {
         var sizes = WALL.parseSizes(p), ids = sizes.map(function (s) { return s.id; });
         if (ids.indexOf(size) < 0) size = ids[0] || 'A1';
         var g = q('sizes-group');
         g.innerHTML = sizes.map(function (s) { return '<button class="chip" data-size="' + s.id + '" aria-pressed="' + (s.id === size) + '">' + s.id + (s.price ? '<small>' + s.price + '</small>' : '') + '</button>'; }).join('');
-        var onWall = mode === 'wall';
-        g.hidden = !onWall; q('framed').hidden = !onWall; q('framed').setAttribute('aria-pressed', framed);
+        var onWall = mode === 'wall', inRoom = mode === 'room' && !!window.FA_ROOM, sized = onWall || inRoom;
+        // Sizes and frames show in every mode; picking one from Print moves to On the wall
+        g.hidden = false; q('frames-group').hidden = false;
+        el.querySelectorAll('[data-frame]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.frame === frame); });
         el.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === mode); });
-        q('img').hidden = onWall; q('wall').hidden = !onWall;
-        if (onWall) q('wall').innerHTML = WALL.wallSVG(p, size, { framed: framed, compact: q('wall').clientWidth < 700 });
+        q('img').hidden = sized; q('wall').hidden = !onWall; q('ar').hidden = !inRoom;
+        if (onWall) q('wall').innerHTML = WALL.wallSVG(p, size, { frame: frame, compact: q('wall').clientWidth < 700 });
         var sh = WALL.sheetFor(p, size), price = (sizes.filter(function (s) { return s.id === size; })[0] || {}).price;
+        if (inRoom) FA_ROOM.show(q('ar'), { slug: p.slug, title: p.title, img: p.img, edition: p.edition, shop: p.shop, sold: p.sold,
+                                            sheet: sh, size: size, price: price, frame: frame });
+        else if (window.FA_ROOM) FA_ROOM.hide();
         q('selected').innerHTML = '<small>Selected</small>' + sh.label + (price ? ' — ' + price : '');
+        // Frames aren't sold: whenever one is shown, say so plainly under Acquire
+        q('frame-note').hidden = !(sized && frame);
+        // Shopify's product page opens on this size (shopify-theme main-product.liquid reads ?size=)
+        if (!p.sold) q('acquire').href = sizeURL(p.shop, size);
       }
       function render() {
         var p = byslug[order[idx]], r = roomBy[p.room];
         q('img').src = p.img; q('img').alt = p.title + ' — fine art print by Fola Adeleke';
         q('count').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(order.length).padStart(2, '0');
         q('plate').textContent = 'No. ' + String(p.n).padStart(2, '0') + (p.isNew ? '  ·  New' : '');
-        q('title').textContent = p.title; q('edition').textContent = p.edition; q('caption').textContent = p.caption; q('sizes').textContent = p.sizes;
+        q('title').textContent = p.title; q('edition').textContent = p.edition; q('edlink').href = '/editions#' + p.slug; q('caption').textContent = p.caption; q('sizes').textContent = p.sizes;
         var a = q('acquire');
         if (p.sold) { a.textContent = 'Sold out'; a.classList.add('sold'); a.removeAttribute('href'); }
         else { a.textContent = 'Acquire Print'; a.classList.remove('sold'); a.href = p.shop; }
@@ -1045,10 +1281,14 @@
         var pair = p.pair ? byslug[p.pair] : null;
         q('pair').hidden = !pair;
         if (pair) q('pair').innerHTML = '<img src="' + pair.img + '" alt="" /><span><small>Hangs well with</small>' + pair.title + '</span>';
+        FA_SHARE.update(el, p);
         q('prev').disabled = idx === 0; q('next').disabled = idx === order.length - 1;
         renderWall(p);
         if (history.replaceState) history.replaceState(null, '', '#' + p.slug);
       }
+      // ── Share this print (js/share.js) ──
+      el.querySelector('[data-share-slot]').outerHTML = FA_SHARE.markup();
+      FA_SHARE.bind(el, function () { return byslug[order[idx]]; }, 'detail');
       function go(n) { if (n < 0 || n >= order.length) return; idx = n; render(); if (!isGrid) centreOn(byslug[order[idx]].el); }
       function openDetail(slug) {
         idx = Math.max(0, order.indexOf(slug)); lastFocus = document.activeElement;
@@ -1056,6 +1296,7 @@
       }
       function closeDetail() {
         el.classList.remove('open');
+        if (window.FA_ROOM) FA_ROOM.hide();
         if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
         // In the grid, land on the tile of the work last shown, not the one first clicked
         var back = isGrid ? tiles[order[idx]] : lastFocus;
@@ -1069,13 +1310,15 @@
         else if (t.hasAttribute('data-prev')) go(idx - 1);
         else if (t.hasAttribute('data-next')) go(idx + 1);
         else if (t.hasAttribute('data-mode')) { mode = t.dataset.mode; renderWall(byslug[order[idx]]); }
-        else if (t.hasAttribute('data-size')) { size = t.dataset.size; renderWall(byslug[order[idx]]); }
-        else if (t.hasAttribute('data-framed')) { framed = !framed; renderWall(byslug[order[idx]]); }
+        else if (t.hasAttribute('data-size')) { size = t.dataset.size; if (mode === 'print') mode = 'wall'; renderWall(byslug[order[idx]]); }
+        else if (t.hasAttribute('data-frame')) { frame = t.dataset.frame; if (mode === 'print') mode = 'wall'; renderWall(byslug[order[idx]]); }
         else if (t.hasAttribute('data-pair')) { var p = byslug[order[idx]].pair; if (p) go(order.indexOf(p)); }
       });
       document.addEventListener('keydown', function (e) {
         if (document.getElementById('drawer').classList.contains('open')) { if (e.key === 'Escape') closeDrawer(); return; }
         var open = el.classList.contains('open');
+        if (e.target.closest && e.target.closest('input, textarea, select')) return;
+        if (e.key === '/' && !open && !e.metaKey && !e.ctrlKey) { var si = document.getElementById(isGrid ? 'gridSearch' : 'wallSearch'); if (si.offsetParent) { si.focus(); si.select(); e.preventDefault(); } return; }
         if (e.key === 'Escape' && open) closeDetail();
         if (isGrid && !open) return;
         if (e.key === 'ArrowLeft') { open ? go(idx - 1) : step(-1); e.preventDefault(); }
@@ -1116,7 +1359,7 @@
       gridRooms.addEventListener('click', function (e) {
         var b = e.target.closest('[data-room]'); if (!b) return;
         gridRooms.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b); });
-        gridBody.querySelectorAll('.g-room').forEach(function (s) { s.hidden = !!b.dataset.room && s.dataset.room !== b.dataset.room; });
+        roomPick = b.dataset.room; filterGrid();
         document.getElementById('gridView').scrollTop = 0;
       });
       document.getElementById('gridDensity').addEventListener('click', function (e) {
@@ -1124,6 +1367,75 @@
         this.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b); });
         gridBody.style.setProperty('--cols', b.dataset.cols);
         gridBody.classList.toggle('dense', b.dataset.cols === '6');
+      });
+
+      // ── Search ──
+      // One query drives both views: the wall dims the works that don't match
+      // and ← → step between matches; the grid hides them, and a room with no
+      // match drops out. Every word must match: title, caption, room name,
+      // sizes and prices, New / Sold out / Available, or a plate number
+      // (exact, so 7 finds No. 07, not 17). ?q= keeps the query in the URL.
+      var hits = null, roomPick = '', jumpTimer = 0;
+      var searchInputs = [].slice.call(document.querySelectorAll('[data-search]')), gridEmpty = document.getElementById('gridEmpty');
+      function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9£]+/g, ' ').trim(); }
+      PRINTS.forEach(function (p) {
+        p.hay = ' ' + norm([p.title, p.caption, roomBy[p.room].name, p.edition, p.sizes, p.isNew ? 'new' : '', p.sold ? 'sold out' : 'available'].join(' ')) + ' ';
+      });
+      function hit(p, w) { return /^\d+$/.test(w) ? p.n === +w || p.hay.indexOf('£' + w) >= 0 || p.hay.indexOf(' ' + w + ' ') >= 0 : p.hay.indexOf(w) >= 0; }
+      function nextHit(d) {
+        var list = hits.map(function (p) { return PRINTS.indexOf(p); });
+        if (d > 0) { for (var i = 0; i < list.length; i++) if (list[i] > cur) return list[i]; }
+        else { for (var j = list.length - 1; j >= 0; j--) if (list[j] < cur) return list[j]; }
+        return -1;
+      }
+      function filterGrid() {
+        gridBody.querySelectorAll('.g-room').forEach(function (s) {
+          var room = s.dataset.room;
+          s.hidden = (!!roomPick && room !== roomPick) || (!!hits && !hits.some(function (p) { return p.room === room; }));
+        });
+        var shown = hits ? hits.filter(function (p) { return !roomPick || p.room === roomPick; }).length : -1;
+        document.getElementById('gridCount').textContent = hits ? shown + ' of ' + PRINTS.length + ' works' : PRINTS.length + ' works';
+        gridEmpty.hidden = shown !== 0;
+        if (!shown) gridEmpty.querySelector('p').textContent = 'No works match \u201c' + searchInputs[0].value.trim() + '\u201d' + (hits.length ? ' in this room.' : '.');
+      }
+      // Wall: stay put if the work in front of you matches, else walk to the next match
+      function jump(force) {
+        if (isGrid || !hits || !hits.length) return;
+        if (!force && hits.indexOf(PRINTS[cur]) >= 0) return;
+        var n = nextHit(1); if (n < 0) n = PRINTS.indexOf(hits[0]);
+        centreOn(hangs[n]);
+      }
+      function search(v) {
+        var words = norm(v).split(' ').filter(Boolean);
+        hits = words.length ? PRINTS.filter(function (p) { return words.every(function (w) { return hit(p, w); }); }) : null;
+        searchInputs.forEach(function (i) { if (i.value !== v) i.value = v; });
+        document.body.classList.toggle('is-search', !!hits);
+        PRINTS.forEach(function (p) {
+          var on = !hits || hits.indexOf(p) >= 0;
+          p.el.classList.toggle('miss', !on); if (p.buy) p.buy.classList.toggle('miss', !on);
+          tiles[p.slug].parentNode.hidden = !on;
+        });
+        map.querySelectorAll('i').forEach(function (i) { i.classList.toggle('miss', !!hits && !hits.some(function (p) { return p.slug === i.dataset.slug; })); });
+        filterGrid(); update();
+        if (history.replaceState) {
+          var url = new URL(location.href);
+          if (hits) url.searchParams.set('q', v.trim()); else url.searchParams.delete('q');
+          history.replaceState(null, '', url);
+        }
+      }
+      searchInputs.forEach(function (input) {
+        input.addEventListener('input', function () {
+          search(input.value);
+          clearTimeout(jumpTimer); jumpTimer = setTimeout(function () { jump(false); }, 300);
+        });
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); clearTimeout(jumpTimer); if (isGrid) input.blur(); else jump(true); }
+          if (e.key === 'Escape') { e.stopPropagation(); if (input.value) search(''); else input.blur(); }
+        });
+      });
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-search-clear]'); if (!b) return;
+        search(''); var box = b.parentNode.querySelector('[data-search]'); if (box) box.focus();
       });
 
       // Switching keeps your place: the wall centres on the first work in
@@ -1157,7 +1469,19 @@
         sizePlan(); update(); placeBuy();
         var slug = location.hash.replace('#', '');
         if (slug && byslug[slug]) { wall.scrollLeft = byslug[slug].el.offsetLeft + byslug[slug].el.offsetWidth / 2 - wall.clientWidth / 2; update(); }
+        var q0 = new URLSearchParams(location.search).get('q'); if (q0) search(q0);
         if (new URLSearchParams(location.search).get('view') === 'grid') setView(true);
+        else if (q0 && !slug) jump(false);
+        // ?room= opens In your room, ?wall= On the wall (from the home quick view), each
+        // with A2, A2-black or A2-white; A2-framed is the old name for black (printed QR codes)
+        var params = new URLSearchParams(location.search);
+        ['room', 'wall'].forEach(function (key) {
+          var v = params.get(key);
+          if (v === null || !slug || !byslug[slug]) return;
+          var m = /^(A\d)?(?:-(framed|black|white))?$/.exec(v) || [];
+          mode = key; if (m[1]) size = m[1]; frame = m[2] === 'framed' ? 'black' : m[2] || '';
+          if (history.replaceState) { var u = new URL(location.href); u.searchParams.delete(key); history.replaceState(null, '', u); }
+        });
         if (slug && byslug[slug]) openDetail(slug);
       }
       window.addEventListener('resize', function () { if (isGrid) return; if (trueScale) applyScale(); else { sizePlan(); update(); placeBuy(); } });

@@ -1,10 +1,18 @@
 name = "fa-subscriber-discount"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
+# claim.folaadeleke.com is the public address; workers.dev stays on for links already sent.
+workers_dev = true
+routes = [{ pattern = "claim.folaadeleke.com", custom_domain = true }]
 
-# Nightly sweep of expired subscriber codes (02:15 UTC).
+# 02:15 UTC nightly: sweep expired worker-minted codes.
+# :07 hourly: abandoned checkout offer. :37 hourly: welcome-code expiry reminder.
+# :22 and :52: Instagram sign-up form leads into beehiiv.
+# One trigger for both (must match HOURLY_CRON in src/index.js): the free plan allows
+# 5 cron triggers per account. Each firing is a separate run with its own subrequest
+# budget; the Worker picks the job from the scheduled minute.
 [triggers]
-crons = ["15 2 * * *"]
+crons = ["15 2 * * *", "7,22,37,52 * * * *"]
 
 [[kv_namespaces]]
 binding = "CLAIMS"
@@ -14,13 +22,55 @@ id = "49c69dcd4ad34a2dad5879be470dd7e2"
 ALLOWED_ORIGIN      = "https://folaadeleke.com"
 SHOPIFY_SHOP        = "fola-adeleke.myshopify.com"
 SHOPIFY_API_VERSION = "2026-07"
-DISCOUNT_PERCENTAGE = "25"
+DISCOUNT_PERCENTAGE = "15"
 DISCOUNT_HOURS      = "24"
 DISCOUNT_TITLE      = "Subscriber welcome"
 CODE_PREFIX         = "FA-WELCOME-"
 
+# Abandoned checkout offer (src/comeback.js). Off until COMEBACK_ENABLED = "true".
+COMEBACK_ENABLED         = "true"    # live, but only for COMEBACK_ALLOWLIST (a secret)
+COMEBACK_PERCENTAGE      = "10"
+COMEBACK_DELAY_HOURS     = "1"       # checkout untouched this long before the email (24 for launch)
+COMEBACK_LOOKBACK_HOURS  = "6"       # how far past the delay a missed run still catches up
+COMEBACK_HOURS           = "48"      # code lifetime from send
+COMEBACK_CODE_PREFIX     = "FA-BACK-"
+COMEBACK_MAX_PER_RUN     = "15"      # keeps each run inside the Worker subrequest limit
+COMEBACK_REQUIRE_CONSENT = "true"    # only customers subscribed to email marketing
+COMEBACK_FROM            = "Fola Adeleke <hello@send.folaadeleke.com>"  # must be on the Resend-verified domain
+COMEBACK_REPLY_TO        = "hello@folaadeleke.com"
+PRINTS_COLLECTION_ID     = "gid://shopify/Collection/693260288383"
+SHOP_STOREFRONT          = "https://shop.folaadeleke.com"
+
+# Welcome-code expiry reminder (src/reminder.js). Live: REMINDER_ENABLED = "true".
+# Needs RESEND_API_KEY, BEEHIIV_API_KEY, BEEHIIV_PUBLICATION_ID and UNSUBSCRIBE_SECRET.
+REMINDER_ENABLED          = "true"
+REMINDER_ALLOWLIST        = ""       # comma-separated test addresses; empty = everyone eligible
+REMINDER_LEAD_HOURS       = "12"     # send once the code has this long or less left
+REMINDER_MIN_HOURS        = "1"      # ...but not with less than this left
+REMINDER_MAX_PER_RUN      = "12"
+REMINDER_FROM             = "Fola Adeleke <hello@send.folaadeleke.com>"
+REMINDER_REPLY_TO         = "hello@folaadeleke.com"
+REMINDER_UNSUBSCRIBE_BASE = "https://claim.folaadeleke.com"
+
+# Instagram sign-up form → beehiiv (src/meta-leads.js). Off until LEADS_ENABLED = "true".
+# Needs META_PAGE_TOKEN (secret) plus BEEHIIV_API_KEY and BEEHIIV_PUBLICATION_ID.
+LEADS_ENABLED      = "false"
+META_PAGE_ID       = ""                       # the Facebook Page linked to the Instagram account
+META_FORM_IDS      = ""                       # optional, comma-separated; empty = every form on the Page
+META_GRAPH_VERSION = "v24.0"
+LEADS_SINCE        = "2026-12-15T17:00:00Z"   # first run only: just before the last manual import
+LEADS_TAG          = "instagram"              # the welcome automation's "tag added" trigger
+LEADS_MAX_PER_RUN  = "15"
+
 # Secrets — set with `wrangler secret put <NAME>`, never in this file:
-#   SHOPIFY_ADMIN_TOKEN      custom app token with write_discounts
+#   SHOPIFY_ADMIN_TOKEN      custom app token: write_discounts, read_discounts,
+#                            read_orders, read_customers, read_products
+#   RESEND_API_KEY           abandoned checkout offer: sends the email
+#   COMEBACK_ALLOWLIST       comma-separated test addresses for the abandoned checkout offer.
+#                            A secret so addresses stay out of this public repo. Unset or
+#                            empty = EVERYONE eligible: set it before COMEBACK_ENABLED is true.
 #   CLAIM_SECRET             the ?c= value in the welcome-email link
-#   BEEHIIV_API_KEY          (optional) verify the address is on the list
-#   BEEHIIV_PUBLICATION_ID   (optional) pub_... id
+#   UNSUBSCRIBE_SECRET       expiry reminder: signs /unsubscribe links (NOT CLAIM_SECRET, which is shared)
+#   BEEHIIV_API_KEY          verify the address is on the list (required for the reminder)
+#   BEEHIIV_PUBLICATION_ID   pub_... id (required for the reminder)
+#   META_PAGE_TOKEN          long-lived Page access token with leads_retrieval (Instagram form leads)

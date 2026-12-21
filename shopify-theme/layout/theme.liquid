@@ -6,11 +6,12 @@
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" type="image/svg+xml" href="{{ 'favicon.svg' | asset_url }}" />
 
+  {%- comment -%} Same title pattern as folaadeleke.com: "Page — Fola Adeleke®". {%- endcomment -%}
   <title>
-    {%- if page_title == blank -%}
-      {{ shop.name }}
+    {%- if page_title == blank or template.name == 'index' -%}
+      Shop — Fola Adeleke®
     {%- else -%}
-      {{ page_title }} — {{ shop.name }}
+      {{ page_title }} — Fola Adeleke®
     {%- endif -%}
   </title>
 
@@ -21,34 +22,37 @@
   {{ content_for_header }}
 
   {{ 'base.css' | asset_url | stylesheet_tag }}
-
-  <script async src="https://js.klarna.com/web-sdk/v1/klarna.js"
-    data-client-id="YOUR_KLARNA_CLIENT_ID"></script>
 </head>
 
 <body>
+
+  {%- comment -%}
+    Header and drawer mirror folaadeleke.com (prints/index.html) so moving
+    between the site and the shop feels like one place. Keep the two in step.
+  {%- endcomment -%}
+  {%- assign site = 'https://www.folaadeleke.com' -%}
 
   <!-- ── NAVIGATION ── -->
   <header>
     <nav class="site-nav">
       <div class="nav-left">
-        <button class="hamburger" id="hamburger-btn" aria-label="Menu" aria-expanded="false">&#9776;</button>
+        <button class="hamburger" id="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">&#9776;</button>
       </div>
 
       <div class="nav-brand">
         {%- if settings.logo != blank -%}
-          <a href="https://www.folaadeleke.com" class="nav-brand-logo-link">
-            {{ settings.logo | image_url: width: 200 | image_tag: class: 'nav-brand-logo', alt: shop.name }}
+          <a href="{{ site }}/" class="nav-brand-logo-link">
+            {{ settings.logo | image_url: width: 200 | image_tag: class: 'nav-brand-logo', alt: 'Fola Adeleke®' }}
           </a>
         {%- else -%}
-          <a href="https://www.folaadeleke.com" class="nav-brand-text">Fola Adeleke®</a>
+          <a href="{{ site }}/" class="nav-brand-text">Fola Adeleke®</a>
         {%- endif -%}
       </div>
 
       <div class="nav-right">
-        <a href="https://www.folaadeleke.com/#contact" target="_blank" rel="noopener" class="nav-contact">Contact</a>
-        <a href="{{ routes.cart_url }}" class="cart-icon-wrap" aria-label="Cart">
-          Cart
+        <a href="{{ site }}/contact" class="nav-contact">Contact</a>
+        <a href="{{ routes.cart_url }}" class="cart-icon-wrap" aria-label="Basket{% if cart.item_count > 0 %}, {{ cart.item_count }} {{ cart.item_count | pluralize: 'item', 'items' }}{% endif %}">
+          Basket
           <span class="cart-count" data-count="{{ cart.item_count }}">
             {%- if cart.item_count > 0 -%}{{ cart.item_count }}{%- endif -%}
           </span>
@@ -57,40 +61,60 @@
     </nav>
   </header>
 
-  <!-- ── DRAWER OVERLAY ── -->
-  <div class="drawer-overlay" id="drawer-overlay"></div>
-
   <!-- ── DRAWER ── -->
-  <div class="drawer" id="drawer" aria-hidden="true">
-    <button class="drawer-close" id="drawer-close" aria-label="Close menu">&times;</button>
-    <a href="https://www.folaadeleke.com">Home</a>
-    <a href="{{ routes.collections_url }}">Prints</a>
-    <a href="https://www.folaadeleke.com/#contact" target="_blank" rel="noopener">Contact</a>
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <div class="drawer" id="drawer" aria-hidden="true" aria-label="Navigation drawer">
+    <button class="drawer-close" id="drawer-close" aria-label="Close menu">&#x2715;</button>
+    <a href="{{ site }}/">Home</a>
+    <div class="drawer-group open" id="drawer-products">
+      <button class="drawer-group-toggle" id="drawer-products-toggle" aria-expanded="true">Products <span class="drawer-caret" aria-hidden="true">&#9660;</span></button>
+      <div class="drawer-submenu">
+        <a href="{{ site }}/prints">Prints</a>
+        <a href="{{ site }}/products/mama-comfort">Mama Comfort</a>
+        <a href="{{ site }}/products/propeller-wallpaper-pack">Phone Wallpapers</a>
+      </div>
+    </div>
+    <a href="{{ site }}/living-room">Living Room</a>
+    <a href="{{ site }}/concepts/ferm-living">Concepts</a>
+    <a href="{{ site }}/artist">Artist</a>
+    <a href="{{ site }}/press">Press</a>
+    <a href="{{ site }}/contact">Contact</a>
+    <div class="drawer-foot">
+      <div class="drawer-foot-links">
+        <a href="https://www.instagram.com/fola_adeleke" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.tiktok.com/@folaadeleke" target="_blank" rel="noopener">TikTok</a>
+        <a href="{{ site }}/privacy">Privacy</a>
+        <a href="{{ site }}/terms">Terms</a>
+      </div>
+      <p>&copy; {{ 'now' | date: '%Y' }} Fola Adeleke&reg;. All rights reserved.</p>
+    </div>
   </div>
 
   <script>
-    var hamburger = document.getElementById('hamburger-btn');
-    var overlay   = document.getElementById('drawer-overlay');
-    var drawer    = document.getElementById('drawer');
-    var closeBtn  = document.getElementById('drawer-close');
+    (function () {
+      var hamburger = document.getElementById('hamburger-btn');
+      var overlay   = document.getElementById('drawer-overlay');
+      var drawer    = document.getElementById('drawer');
+      var closeBtn  = document.getElementById('drawer-close');
+      var group     = document.getElementById('drawer-products');
+      var toggle    = document.getElementById('drawer-products-toggle');
 
-    function openDrawer() {
-      drawer.classList.add('open');
-      overlay.classList.add('open');
-      hamburger.setAttribute('aria-expanded', 'true');
-      drawer.setAttribute('aria-hidden', 'false');
-    }
+      function setOpen(open) {
+        drawer.classList.toggle('open', open);
+        overlay.classList.toggle('open', open);
+        hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+      }
 
-    function closeDrawer() {
-      drawer.classList.remove('open');
-      overlay.classList.remove('open');
-      hamburger.setAttribute('aria-expanded', 'false');
-      drawer.setAttribute('aria-hidden', 'true');
-    }
-
-    hamburger.addEventListener('click', openDrawer);
-    closeBtn.addEventListener('click', closeDrawer);
-    overlay.addEventListener('click', closeDrawer);
+      hamburger.addEventListener('click', function () { setOpen(true); });
+      closeBtn.addEventListener('click', function () { setOpen(false); });
+      overlay.addEventListener('click', function () { setOpen(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+      toggle.addEventListener('click', function () {
+        var isOpen = group.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    })();
   </script>
 
   <!-- ── PAGE CONTENT ── -->
@@ -100,9 +124,14 @@
 
   <!-- ── FOOTER ── -->
   <footer class="site-footer">
-    <a href="https://www.instagram.com/fola_adeleke" target="_blank" rel="noopener" class="footer-instagram">Instagram</a>
-    <p>© {{ 'now' | date: '%Y' }} Fola Adeleke®. All rights reserved.</p>
-    <a href="https://www.folaadeleke.com" class="footer-main-site">← folaadeleke.com</a>
+    <div class="footer-links">
+      <a href="https://www.instagram.com/fola_adeleke" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.tiktok.com/@folaadeleke" target="_blank" rel="noopener">TikTok</a>
+      <a href="{{ site }}/privacy">Privacy</a>
+      <a href="{{ site }}/terms">Terms</a>
+    </div>
+    <p>&copy; {{ 'now' | date: '%Y' }} Fola Adeleke&reg;. All rights reserved.</p>
+    <a href="{{ site }}/" class="footer-main-site">&larr; folaadeleke.com</a>
   </footer>
 
 </body>

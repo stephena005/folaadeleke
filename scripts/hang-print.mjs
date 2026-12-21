@@ -22,7 +22,7 @@
 //   --caption / --caption-file   The hidden caption shown in the detail view.
 //   --slug        Override the slug derived from the title.
 //   --number      Plate number; defaults to the next after the highest.
-//   --edition     Default "Edition of 15".      --sizes  Default A1/A2/A3 prices.
+//   --edition     Default "Edition of 15 + 2 AP". Or e.g. "Edition of 10".      --sizes  Default A0/A1/A2 house prices (scripts/prices.mjs).
 //   --dry-run     Export to a temp file and describe the edits; write nothing.
 //
 // What it does, in order:
@@ -40,6 +40,14 @@
 //   5. Stages everything it wrote, runs scripts/check-site.mjs, and HEAD-
 //      checks the shop URL (a warning, not a failure — the product may not
 //      be published yet).
+//   6. Puts the shop in wall order (scripts/sync-shop-order.mjs): adds the
+//      product to the Shopify "Shop" collection and reorders it to match the
+//      wall. Needs SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN in .env; without
+//      them it says so and carries on. --dry-run shows the planned changes.
+//   7. Sets the house prices in Shopify (scripts/sync-shop-prices.mjs): GBP
+//      on every print's variants, and fixed USD prices on the US market's
+//      price list, so the new print doesn't sell at a converted dollar price.
+//      Same .env; without it it says so and carries on.
 // It does not commit. It does not touch the newsletter.
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -48,6 +56,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { THUMB_DIR, jpegSize, renderWall, replaceWall } from './build-home-wall.mjs';
+import { syncShopOrder } from './sync-shop-order.mjs';
+import { syncShopPrices } from './sync-shop-prices.mjs';
+import { wallSizes } from './prices.mjs';
+import { parseEdition, rebuildEditions } from './build-editions.mjs';
+import { writeAll as writeSharePages } from './build-share-pages.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, '..');
@@ -84,8 +97,11 @@ caption = curly(caption.replace(/\s+/g, ' ')).trim();
 if (!opts.shop && !opts['sold-out']) die('--shop <handle> is required, or --sold-out');
 const shopUrl = opts['sold-out'] ? null : (/^https?:/.test(opts.shop) ? opts.shop : SHOP + opts.shop.replace(/^\/+|\/+$/g, ''));
 const pair = opts.pair ?? null;
-const edition = opts.edition ?? 'Edition of 15';
-const sizes = opts.sizes ?? 'A1 — £200 / A2 — £150 / A3 — £100';
+// New works carry two artist's proofs (from 14 Dec 2026). Works hung before
+// stay "Edition of 15": their editions were sold without proofs.
+const edition = opts.edition ?? 'Edition of 15 + 2 AP';
+if (!parseEdition(edition)) die(`--edition "${edition}" must read "Edition of N" or "Edition of N + M AP" (the /editions page counts from it)`);
+const sizes = opts.sizes ?? wallSizes();
 const slug = opts.slug ?? slugify(title);
 const today = new Date().toISOString().slice(0, 10);
 
@@ -199,16 +215,44 @@ const designRe = /drop \(No\. \d+, [^)]*?, at the time of writing\)/;
 if (!designRe.test(design)) console.warn('warn    design.md: "at the time of writing" line not found, left alone');
 design = design.replace(designRe, `drop (No. ${number}, ${title}, at the time of writing)`);
 
+// The shop order is a convenience, not part of the hang: report a failure
+// and carry on, since the site edits are already done.
+async function syncShop(o = {}) {
+  try {
+    await syncShopOrder(o);
+  } catch (e) {
+    console.log(`warn    shop order not synced (${e.message}) — run npm run shop-order once it's fixed`);
+  }
+  try {
+    await syncShopPrices({ dryRun: o.dryRun });
+  } catch (e) {
+    console.log(`warn    shop prices not synced (${e.message}) — run npm run shop-prices once it's fixed`);
+  }
+}
+
 // ── write, stage, check ──────────────────────────────────────────────────
 if (dryRun) {
   console.log(`\n[dry run] would write prints/index.html, index.html, design.md, ${webRel} and ${thumbRel}; nothing written.`);
   console.log(`[dry run] export left at ${exportTo} for inspection.`);
+  await syncShop({ dryRun: true, html: prints });
   process.exit(0);
 }
 writeFileSync(PRINTS, prints);
 writeFileSync(HOME, home);
 writeFileSync(DESIGN, design);
 const touched = ['prints/index.html', 'index.html', 'design.md', webRel, thumbRel];
+// A new work is a new row on /editions, and its label is checked there.
+try {
+  touched.push(...rebuildEditions());
+} catch (e) {
+  die(`editions page not rebuilt: ${e.message}`);
+}
+// Each work has a share page (prints/<slug>/) for the Share row's link previews.
+{
+  const sp = writeSharePages();
+  touched.push(...sp.changed);
+  if (sp.removed.length) execFileSync('git', ['rm', '-q', '--cached', '--ignore-unmatch', '--', ...sp.removed], { cwd: repoRoot });
+}
 execFileSync('git', ['add', '--', ...touched], { cwd: repoRoot });
 // Sitemap dates move here too, not only in the pre-commit hook, so a commit
 // made without the hook (agent sessions, --no-verify) still passes CI.
@@ -232,6 +276,8 @@ if (shopUrl) {
     console.log(`warn    could not reach ${shopUrl} (${e.message})`);
   }
 }
+
+await syncShop();
 
 console.log(`
 Hung No. ${number} ${title} at the Entrance (/prints#${slug}).

@@ -18,6 +18,7 @@
 //         will be escaped on the way in
 
 import { readFileSync } from 'node:fs';
+import { certificateEdition, EditionError } from './edition.mjs';
 
 // The older certificates shout their titles. These are the spellings the site
 // uses; an unlisted capitalised title is an error, not something to guess at.
@@ -104,17 +105,31 @@ export function readCertificate(file, label = file) {
     issuedTo: pick(html, /Issued To<\/div>\s*<div class="footer-value">([\s\S]*?)<\/div>/, 'issued to', label),
   };
 
+  // Since artist's proofs: the whole edition, on .edition-section. Optional on
+  // a numbered certificate, required on a proof — see lib/edition.mjs.
+  const editionLabel = html.match(/class="edition-section"[^>]*\sdata-edition="([^"]*)"/)?.[1] ?? null;
+
   const signedBy = pick(html, /class="signed-by">([\s\S]*?)<\/div>/, 'signature line', label);
   const signedDate = signedBy.split('&middot;').pop().split('·').pop().trim();
 
   const raw = { title: title.raw, signedDate, ...fields };
   const text = { title: title.text, signedDate: decodeEntities(signedDate) };
   for (const [key, value] of Object.entries(fields)) text[key] = decodeEntities(value);
+  if (editionLabel) text.editionLabel = decodeEntities(editionLabel);
+
+  let edition;
+  try {
+    edition = certificateEdition(text, label);
+  } catch (error) {
+    if (error instanceof EditionError) throw new CertificateError(error.message);
+    throw error;
+  }
 
   return {
     file: label,
     raw,
     text,
+    edition,
     // The certificates link the artwork relative to their own directory; the
     // site serves it from the root.
     artSrc: pick(html, /<img class="(?:art-img|artwork-img)" src="([^"]+)"/, 'artwork image', label)
