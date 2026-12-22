@@ -58,10 +58,14 @@
   var TOUCH = window.matchMedia('(pointer: coarse)').matches;
 
   var SHEETS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420] };
-  function sheetFor(aspect, size) {
+  // square: null, or for a near-square work printed square the share of spare height trimmed off the top
+  function sheetFor(aspect, size, square) {
     var s = SHEETS[size] || SHEETS.A1, portrait = aspect < 1;
     // A square work is printed square: the short side of the A size, squared
-    if (Math.abs(aspect - 1) < 0.005) return { w: s[0], h: s[0], iw: s[0], ih: s[0], label: size + ' square · ' + s[0] + ' × ' + s[0] + ' mm' };
+    if (square != null || Math.abs(aspect - 1) < 0.005) {
+      var crop = square == null ? null : aspect < 1 ? { x: 0, y: (1 - aspect) * square, w: 1, h: aspect } : { x: (1 - 1 / aspect) / 2, y: 0, w: 1 / aspect, h: 1 };
+      return { w: s[0], h: s[0], iw: s[0], ih: s[0], crop: crop, label: size + ' square · ' + s[0] + ' × ' + s[0] + ' mm' };
+    }
     var w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0], iw, ih;
     if (aspect < w / h) { ih = h; iw = h * aspect; } else { iw = w; ih = w / aspect; }
     return { w: w, h: h, iw: iw, ih: ih, label: size + ' · ' + w + ' × ' + h + ' mm' };
@@ -121,7 +125,8 @@
     return loadImage(spec.img).then(function (img) {
       var sh = spec.sheet, pad = spec.framed ? MAT + MOULDING : 0;
       var W = sh.w + 2 * pad, H = sh.h + 2 * pad;
-      var native = img.naturalWidth / sh.iw;                   // px per mm the JPEG actually has
+      var c0 = sh.crop || { x: 0, y: 0, w: 1, h: 1 };
+      var native = img.naturalWidth * c0.w / sh.iw;                   // px per mm the JPEG actually has
       var k = Math.min(MAX_TEX / Math.max(W, H), Math.max(native, 1));
       var c = document.createElement('canvas');
       c.width = Math.round(W * k); c.height = Math.round(H * k);
@@ -143,7 +148,8 @@
         g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
       }
       var ix = pad + (sh.w - sh.iw) / 2, iy = pad + (sh.h - sh.ih) / 2;
-      g.drawImage(img, ix * k, iy * k, sh.iw * k, sh.ih * k);
+      g.drawImage(img, c0.x * img.naturalWidth, c0.y * img.naturalHeight, c0.w * img.naturalWidth, c0.h * img.naturalHeight,
+                  ix * k, iy * k, sh.iw * k, sh.ih * k);
       return new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.9); })
         .then(function (b) { return b.arrayBuffer(); })
         .then(function (buf) {
@@ -303,7 +309,7 @@
   function setNote(t) { note.textContent = t || ''; }
 
   function normalise(spec) {
-    if (!spec.sheet) spec.sheet = sheetFor(spec.aspect || 1, spec.size);
+    if (!spec.sheet) spec.sheet = sheetFor(spec.aspect || 1, spec.size, spec.square);
     if (spec.framed && !spec.frame) spec.frame = 'black';
     if (!FRAMES[spec.frame]) spec.frame = '';
     spec.framed = !!spec.frame;

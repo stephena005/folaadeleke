@@ -2,7 +2,7 @@
 // without a deploy. Run with `npm test` (no dependencies, Node 18+).
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import worker, { jpegSize, sheetFor, buildUSDA } from '../src/index.js';
+import worker, { jpegSize, sheetFor, buildUSDA, SQUARE } from '../src/index.js';
 
 const JPEG = new Uint8Array(readFileSync(new URL('../../images/prints/web/naija-chairwoman.jpg', import.meta.url)));
 const fetched = [];
@@ -25,6 +25,15 @@ assert.ok(Math.abs(sh.iw - 420) < 1e-9 || Math.abs(sh.ih - 594) < 1e-9, 'image f
 const sq = sheetFor(1, 'A3');
 assert.equal(sq.iw, 297); assert.equal(sq.ih, 297);
 assert.equal(sq.w, 297); assert.equal(sq.h, 297, 'a square work is printed on a square sheet');
+
+// A near-square work printed square: square sheet, filled, trimmed rather than banded
+const near = sheetFor(0.9, 'A0', 0.5);
+assert.equal(near.w, 841); assert.equal(near.h, 841); assert.equal(near.ih, 841);
+assert.ok(Math.abs(near.uv.v1 - near.uv.v0 - 0.9) < 1e-9 && Math.abs(near.uv.v0 - 0.05) < 1e-9);
+// The worker's list matches the cards marked on the prints page
+const page = readFileSync(new URL('../../prints/index.html', import.meta.url), 'utf8');
+const marked = Object.fromEntries([...page.matchAll(/<a class="hang[^"]*" href="#[^"]+" id="([^"]+)"[^>]*?data-square="([^"]+)"/g)].map((m) => [m[1], Number(m[2])]));
+assert.deepEqual(SQUARE, marked);
 
 // A framed A2: 200, a zip whose data start on 64-byte boundaries, stage first
 let res = await get('/usdz/naija-chairwoman/A2-framed.usdz');
