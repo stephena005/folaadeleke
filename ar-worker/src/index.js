@@ -21,6 +21,9 @@
 
 const SHEETS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420] };
 const MAT = 40, MOULDING = 20, DEPTH_FRAMED = 30, DEPTH_BARE = 2, LIP = 6, LAYER = 0.5; // mm
+// Near-square works printed square (data-square on prints/index.html): slug → share of the spare
+// height trimmed off the top
+export const SQUARE = { 'husband-and-wife': 0.5, 'throne': 0.6, 'bound': 0.78, 'on-point': 0.83, 'spotlight': 0.5, 'drowned-in-native': 0.5, 'funke-plays-the-harp': 0.5, 'right-of-way': 0.5, 'spray-life': 0.5 };
 const ROTATIONS = new Set([-90, 0, 90, 180]);
 const ROUTE = /^\/usdz\/([a-z0-9][a-z0-9-]{0,79})\/(A[0123])(?:-(framed|black|white))?\.usdz$/;
 // Moulding finishes: [linear diffuse rgb, roughness]
@@ -50,7 +53,7 @@ export default {
     const dims = jpegSize(jpeg);
     if (!dims) return new Response('Unreadable image', { status: 502 });
 
-    const usdz = buildUSDZ({ jpeg, aspect: dims.width / dims.height, size, frame, rot, title: titleFromSlug(slug) });
+    const usdz = buildUSDZ({ jpeg, aspect: dims.width / dims.height, square: SQUARE[slug], size, frame, rot, title: titleFromSlug(slug) });
     const res = new Response(usdz, {
       headers: {
         'content-type': 'model/vnd.usdz+zip',
@@ -85,9 +88,16 @@ export function jpegSize(b) {
 }
 
 // Same fit as WALL.sheetFor in prints/index.html
-export function sheetFor(aspect, size) {
+export function sheetFor(aspect, size, square) {
   const s = SHEETS[size] || SHEETS.A1, portrait = aspect < 1;
   // A square work is printed square: the short side of the A size, squared
+  if (square != null) {
+    // texture coordinates of the part that shows; v = 0 is the bottom of the image
+    const uv = aspect < 1
+      ? { u0: 0, u1: 1, v0: 1 - (1 - aspect) * square - aspect, v1: 1 - (1 - aspect) * square }
+      : { u0: (1 - 1 / aspect) / 2, u1: (1 + 1 / aspect) / 2, v0: 0, v1: 1 };
+    return { w: s[0], h: s[0], iw: s[0], ih: s[0], uv };
+  }
   if (Math.abs(aspect - 1) < 0.005) return { w: s[0], h: s[0], iw: s[0], ih: s[0] };
   const w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0];
   let iw, ih;
@@ -96,13 +106,13 @@ export function sheetFor(aspect, size) {
 }
 
 // ── Geometry (metres). The print faces +Z, upright on +Y, back on the wall at z = 0.
-function rect(w, h, z, withUV) {
+function rect(w, h, z, withUV, crop = { u0: 0, u1: 1, v0: 0, v1: 1 }) {
   const x = w / 2000, y = h / 2000, zz = z / 1000;
   // counter-clockwise seen from the front; USD UVs have v = 0 at the bottom
   return {
     points: [[-x, -y, zz], [x, -y, zz], [x, y, zz], [-x, y, zz]],
     normals: Array(4).fill([0, 0, 1]),
-    uvs: withUV ? [[0, 0], [1, 0], [1, 1], [0, 1]] : null,
+    uvs: withUV ? [[crop.u0, crop.v0], [crop.u1, crop.v0], [crop.u1, crop.v1], [crop.u0, crop.v1]] : null,
   };
 }
 // A box w × h (mm) centred on (cx, cy), from z0 to z1
@@ -171,8 +181,8 @@ function flat(name, rgb, roughness) {
 `;
 }
 
-export function buildUSDA({ aspect, size, frame, framed, rot, title }) {
-  const sh = sheetFor(aspect, size);
+export function buildUSDA({ aspect, square, size, frame, framed, rot, title }) {
+  const sh = sheetFor(aspect, size, square);
   const white = [0.92, 0.92, 0.92];
   if (framed && !frame) frame = 'black';
   if (frame && !FRAMES[frame]) frame = '';
@@ -188,7 +198,7 @@ export function buildUSDA({ aspect, size, frame, framed, rot, title }) {
     depth = DEPTH_BARE;
     parts += mesh('Sheet', box(sh.w, sh.h, depth), 'White');
   }
-  parts += mesh('Image', [rect(sh.iw, sh.ih, depth + LAYER, true)], 'Image');
+  parts += mesh('Image', [rect(sh.iw, sh.ih, depth + LAYER, true, sh.uv)], 'Image');
 
   return `#usda 1.0
 (

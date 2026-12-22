@@ -48,6 +48,7 @@ export function readPrints(printsHtml) {
     out.push({
       slug: m[1], n: Number(d.n), title: d.title, edition: d.edition || 'Edition of 15',
       aspect: Number(d.aspect) || 1,
+      square: d.square || '',
       sizes: d.sizes || '', shop: d.shop || '', isNew: d.new === '1',
       web, thumb: `${THUMB_DIR}/${web.split('/').pop()}`,
     });
@@ -70,7 +71,7 @@ export function renderWall(printsHtml, dims) {
     const loading = i < 12 ? 'eager' : 'lazy';
     return [
       `      <a class="card" href="/prints#${p.slug}" data-slug="${p.slug}" data-title="${p.title}" data-edition="${p.edition}" data-sizes="${p.sizes}"` +
-        (sold ? ' data-sold="1"' : ` data-shop="${p.shop}"`) + (p.isNew ? ' data-new="1"' : '') + '>',
+        (sold ? ' data-sold="1"' : ` data-shop="${p.shop}"`) + (p.isNew ? ' data-new="1"' : '') + (p.square ? ` data-square="${p.square}"` : '') + '>',
       (p.isNew ? '        <span class="flag">New</span>\n' : sold ? '        <span class="flag sold">Sold out</span>\n' : '') +
       `        <img src="/${p.thumb}"${size} alt="${p.title} — fine art print by Fola Adeleke" loading="${loading}" decoding="async" />`,
       `        <span class="cap"><span class="t">${p.title}</span>${sold ? '<span class="p">Sold out</span>' : ''}</span>`,
