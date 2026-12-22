@@ -35,7 +35,8 @@ If in doubt, default to *less* — fewer colors, fewer weights, fewer effects.
 ## 2. Color Palette
 
 Strictly monochrome. No accent colors anywhere in the product UI. (One
-exception: the gold propeller on the home page Entrance, §11.)
+exception: the gold propeller, `#d4af37`, on the page loader and the home
+page Entrance, §11.)
 
 | Token | Value | Usage |
 |---|---|---|
@@ -211,7 +212,7 @@ Motion is subtle, fast, and functional — never decorative:
 - Page-to-page transitions: opacity + 6px translateY fade-in (`fadeIn 0.25s ease`).
 - Hover states: opacity changes only (`0.15s`), no scale/color animation on
   buttons.
-- A dedicated page loader (propeller-spin icon) enforces a **minimum show
+- A dedicated page loader (gold propeller-spin icon, `#d4af37`) enforces a **minimum show
   time (~1.8s)** even on fast loads, and cross-fades (`~600ms`) between
   pages — this is a deliberate pacing choice, not a spinner-until-ready
   pattern.
@@ -503,7 +504,8 @@ the brand at the top, the title and edition (a link) in a corner, and a
 gold propeller (`#d4af37`) with ENTER in white at the bottom centre.
 That gold is the site's one deliberate exception to "no accent
 colours", chosen by the artist in December 2026 to echo the gold in the
-prints. Keep it to this propeller: do not spread it to other UI. There is
+prints. Keep it to the propeller (here and on the page loader): do not
+spread it to other UI. There is
 no backing behind the propeller and ENTER, so it lands on the art: on
 the lighter prints (At Ease, Life of a Masquerade) contrast at the
 button's worst point drops to ~2–4:1. The propeller turns slowly while it waits; going in spins it up, fades
