@@ -111,7 +111,7 @@ in nav/footer/brand contexts. Keep primary navigation small: Home, Products
 | `index.html` | Home page ("the Drift Wall") |
 | `prints/` | The gallery wall ("the Hang"), rooms and plate numbers |
 | `living-room/` | Living Room (formerly `/world`) |
-| `products/` | Product pages (Mama Comfort, wallpaper pack) |
+| `products/` | Product pages (Mama Comfort, wallpaper pack, greeting cards) |
 | `shopify-theme/` | Shopify prints theme |
 | `shopify-theme-figure/` | Shopify objects theme (Mama Comfort figure) |
 | `worker/` | Cloudflare Worker that mints single-use subscriber discount codes for `/claim` |
