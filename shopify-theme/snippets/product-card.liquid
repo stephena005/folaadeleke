@@ -19,6 +19,8 @@
     assign edition = 'Digital download'
   elsif product.template_suffix == 'figure'
     assign edition = 'Figure'
+  elsif product.type == 'Greeting Card'
+    assign edition = 'Greeting card'
   elsif product.template_suffix == 'cards'
     assign edition = 'Playing cards'
   else
