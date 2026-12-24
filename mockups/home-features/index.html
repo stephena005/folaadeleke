@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Home — featuring Mama Comfort &amp; wallpapers · three options</title>
+<style>
+  :root { --mono: 'Courier New', Courier, monospace; --soft: #6f6f6f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #000; font-family: var(--mono); }
+  header { padding: 28px 32px 20px; border-bottom: 1px solid #000; }
+  h1 { margin: 0 0 8px; font-size: 14px; font-weight: normal; letter-spacing: .28em; text-transform: uppercase; }
+  .sub { margin: 0; font-size: 12px; letter-spacing: .04em; color: var(--soft); line-height: 1.7; max-width: 80ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 28px; padding: 28px 32px 60px; }
+  .cap { margin: 0 0 4px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; }
+  .note { margin: 0 0 12px; font-size: 11px; color: var(--soft); line-height: 1.7; min-height: 6.8em; }
+  .frame { position: relative; aspect-ratio: 16 / 10; border: 1px solid #000; overflow: hidden; background: #000; }
+  .frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; }
+  .open { display: inline-block; margin-top: 10px; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #000; }
+  @media (max-width: 600px) { header, .grid { padding-left: 16px; padding-right: 16px; } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Home — featuring Mama Comfort &amp; the wallpapers · three options</h1>
+  <p class="sub">Each option is the real Drift Wall with one change. In all three, the menu's Products list also names
+    Mama Comfort and Phone Wallpapers. Clicking a product goes to its product page; prints still open the quick view.</p>
+</header>
+<div class="grid">
+  <div>
+    <p class="cap">A · Cards on the wall</p>
+    <p class="note">Both products ride the wall as cards, on a white mat with a black flag (Pre-order / Digital) and a one-line spec, placed at the top of the middle columns. Hovering one shows "Pre-order £150 →" in the dock. Strongest pull; the wall is no longer prints-only.</p>
+    <div class="frame"><iframe src="a-wall-cards.html" loading="lazy" title="Option A"></iframe></div>
+    <a class="open" href="a-wall-cards.html">Open full screen &rarr;</a>
+  </div>
+  <div>
+    <p class="cap">B · Slot in the dock</p>
+    <p class="note">A slot in the dock beside the 25% offer swaps between the two products every 5 seconds, with a thumbnail. It holds while hovered. Shows on phones too. The quietest option; the wall stays prints-only.</p>
+    <div class="frame"><iframe src="b-dock-slot.html" loading="lazy" title="Option B"></iframe></div>
+    <a class="open" href="b-dock-slot.html">Open full screen &rarr;</a>
+  </div>
+  <div>
+    <p class="cap">C · Banner</p>
+    <p class="note">A two-up bar under the nav, built like the puzzle-drop banner, with both products side by side at once. It costs 64px of the wall until someone closes it (✕). Clearest message; suits a launch moment.</p>
+    <div class="frame"><iframe src="c-banner.html" loading="lazy" title="Option C"></iframe></div>
+    <a class="open" href="c-banner.html">Open full screen &rarr;</a>
+  </div>
+</div>
+<script>
+  function fit() {
+    document.querySelectorAll('.frame').forEach(function (f) {
+      f.querySelector('iframe').style.transform = 'scale(' + (f.clientWidth / 1440) + ')';
+    });
+  }
+  fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) — consent mode: analytics denied until accepted -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
+    try {
+      if (localStorage.getItem('fa_consent') === 'granted') {
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+      }
+    } catch (e) {}
+    gtag('js', new Date());
+    gtag('config', 'G-K7ZCQ4YEN6');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K7ZCQ4YEN6"></script>
+  <script defer src="/js/consent.js"></script>
+  <script defer src="/js/analytics.js"></script>
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <title>Home — C · Banner</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Limited-edition mixed media and AI-assisted prints by Fola Adeleke. Living colour, African identity and culture — each print supplied with a certificate of authenticity." />
+  <link rel="canonical" href="https://folaadeleke.com/" />
+
+  <!-- Open Graph / social preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Fola Adeleke®" />
+  <meta property="og:title" content="Fola Adeleke®" />
+  <meta property="og:description" content="Limited-edition mixed media and AI-assisted prints by Fola Adeleke. Living colour, African identity and culture — each print supplied with a certificate of authenticity." />
+  <meta property="og:url" content="https://folaadeleke.com/" />
+  <meta property="og:image" content="https://folaadeleke.com/images/social/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Framed prints by Fola Adeleke hung in a white gallery space" />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fola Adeleke®" />
+  <meta name="twitter:description" content="Limited-edition mixed media and AI-assisted prints by Fola Adeleke. Living colour, African identity and culture — each print supplied with a certificate of authenticity." />
+  <meta name="twitter:image" content="https://folaadeleke.com/images/social/og-image.jpg" />
+
+  <style>
+    /* ──────────────────────────────────────────────────────────
+       HOME — "The Drift Wall"
+       A full-screen takeover: every print on the wall, in columns
+       that never stop moving, alternate columns running up and down.
+       It is the shop, not a hero: each card carries its price, a
+       click opens a quick view with sizes and a Buy button straight
+       to the Shopify product. Hover a print (or focus it) and its
+       column eases to a stop; open one and the whole wall stops.
+       Scroll or swipe to push the wall along. The dock along the
+       foot is the till. Cards are static HTML (scripts/build-home-wall.mjs)
+       so the page still lists every print without script.
+       See design.md §11.
+       ────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #000;
+      --white: #fff;
+      --grey-light: #eee;
+      --grey-mid: #6f6f6f;
+      --nav-height: 56px;
+      --dock-height: 64px;
+      --gutter: 14px;
+      --font: 'Courier New', Courier, monospace;
+      --spacing: 0.2em;
+      --ease: cubic-bezier(.16, 1, .3, 1);
+    }
+
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font);
+      background: var(--black);
+      color: var(--white);
+      -webkit-font-smoothing: antialiased;
+    }
+    html.js body { overflow: hidden; }   /* the takeover: the wall moves, the page does not */
+    a { color: inherit; }
+    button { font-family: var(--font); }
+    :focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-height);
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      padding: 0 28px;
+      background: var(--white); color: var(--black);
+      border-bottom: 1px solid var(--grey-light);
+    }
+    .hamburger { justify-self: start; background: none; border: none; color: inherit; font-size: 20px; cursor: pointer; }
+    .nav-brand { font-size: 13px; letter-spacing: var(--spacing); text-transform: uppercase; white-space: nowrap; text-decoration: none; }
+    .nav-right { justify-self: end; display: flex; gap: 22px; align-items: center; }
+    .nav-right a { font-size: 11px; letter-spacing: var(--spacing); text-transform: uppercase; text-decoration: none; }
+    .nav-shop { border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+
+    /* ─── DRAWER ─── */
+    .drawer-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.4); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
+    .drawer-overlay.open { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+    .drawer {
+      position: fixed; top: 0; left: -280px; bottom: 0; z-index: 201; width: 260px;
+      background: var(--white); color: var(--black); border-right: 1px solid var(--grey-light);
+      padding: 64px 24px 24px; display: flex; flex-direction: column; overflow-y: auto;
+      transition: left .3s ease;
+    }
+    .drawer.open { left: 0; }
+    .drawer-close { position: absolute; top: 18px; right: 18px; background: none; border: none; font-size: 18px; cursor: pointer; color: var(--black); }
+    .drawer > a, .drawer-group-toggle {
+      display: flex; justify-content: space-between; align-items: center; width: 100%;
+      padding: 14px 0; border: none; border-bottom: 1px solid var(--grey-light); background: none;
+      font-size: 12px; letter-spacing: var(--spacing); text-transform: uppercase; text-decoration: none; color: var(--black); cursor: pointer; text-align: left;
+    }
+    .drawer-group { border-bottom: 1px solid var(--grey-light); }
+    .drawer-group .drawer-group-toggle { border-bottom: none; }
+    .drawer-caret { font-size: 9px; transition: transform .2s ease; }
+    .drawer-group.open .drawer-caret { transform: rotate(180deg); }
+    .drawer-submenu { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
+    .drawer-group.open .drawer-submenu { max-height: 260px; }
+    .drawer-submenu a { display: block; padding: 10px 0 10px 16px; font-size: 11px; letter-spacing: var(--spacing); text-transform: uppercase; text-decoration: none; color: var(--grey-mid); }
+    .drawer-foot { margin-top: auto; padding-top: 28px; display: flex; flex-direction: column; gap: 10px; font-size: 10px; letter-spacing: .12em; color: var(--grey-mid); }
+    .drawer-foot div { display: flex; gap: 16px; text-transform: uppercase; }
+    .drawer-foot a { text-decoration: none; color: var(--black); }
+
+    /* ─── PAGE TRANSITION LOADER ─── */
+    #page-loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #page-loader.fade-out { opacity: 0; pointer-events: none; }
+    #page-loader.hidden { display: none; }
+    .propeller-icon {
+      width: 56px; height: 50px; background-color: #000;
+      clip-path: polygon(42.9% 62.9%, 44.9% 57.6%, 44.2% 52.3%, 42.9% 45.5%, 42.2% 40.2%, 42.2% 37.9%, 40.8% 30.3%, 40.1% 25.0%, 40.1% 21.2%, 39.5% 15.2%, 40.1% 9.8%, 43.5% 4.5%, 48.3% 0.8%, 53.1% 6.1%, 55.1% 11.4%, 55.8% 16.7%, 55.8% 22.0%, 55.8% 25.0%, 55.1% 31.8%, 53.7% 40.9%, 53.7% 43.2%, 53.1% 48.5%, 52.4% 53.8%, 53.1% 59.1%, 56.5% 63.6%, 62.6% 65.9%, 66.0% 67.4%, 72.8% 69.7%, 76.2% 71.2%, 81.6% 73.5%, 86.4% 75.8%, 90.5% 78.0%, 93.9% 81.1%, 97.3% 86.4%, 98.6% 91.7%, 95.9% 94.7%, 91.2% 96.2%, 85.7% 95.5%, 82.3% 93.9%, 76.9% 90.2%, 73.5% 87.9%, 69.4% 84.8%, 62.6% 78.8%, 57.8% 75.0%, 53.1% 71.2%, 48.3% 69.7%, 43.5% 72.0%, 38.8% 76.5%, 34.0% 81.1%, 29.3% 85.6%, 25.2% 89.4%, 21.1% 92.4%, 15.6% 96.2%, 10.2% 98.5%, 5.4% 98.5%, 0.7% 97.0%, 1.4% 91.7%, 2.7% 86.4%, 8.2% 81.1%, 12.9% 78.0%, 15.0% 76.5%, 20.4% 73.5%, 23.1% 72.0%, 32.7% 68.2%, 35.4% 66.7%, 40.1% 64.4%);
+      transform-origin: 49% 63%;
+      animation: propeller-spin 0.9s ease-in-out infinite;
+    }
+    @keyframes propeller-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* ─── PUZZLE DROP BANNER (hidden outside a drop) ─── */
+    .puzzle-banner {
+      position: fixed; top: var(--nav-height); left: 0; right: 0; z-index: 95;
+      flex-direction: column; align-items: center; gap: 6px;
+      padding: 14px 20px; text-align: center; text-decoration: none;
+      background: var(--white); border-bottom: 1px solid var(--black);
+    }
+    .puzzle-banner:hover .puzzle-banner-title { text-decoration: underline; }
+    .puzzle-banner-eyebrow { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--grey-mid); }
+    .puzzle-banner-title { font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--black); }
+
+    /* MOCKUP C — the bar takes 64px off the top of the wall until hidden */
+    :root { --bar-height: 64px; }
+    html.no-bar { --bar-height: 0px; }
+    html.no-bar .feature-bar { display: none; }
+    .feature-bar {
+      position: fixed; top: var(--nav-height); left: 0; right: 0; z-index: 95; height: var(--bar-height);
+      display: grid; grid-template-columns: 1fr 1fr 48px; background: var(--white); color: var(--black); border-bottom: 1px solid var(--black);
+    }
+    .feature-bar a {
+      display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 16px; text-decoration: none;
+      font-size: 11px; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+    }
+    .feature-bar a + a { border-left: 1px solid var(--grey-light); }
+    .feature-bar a:hover span { text-decoration: underline; }
+    .feature-bar img { width: 36px; height: 44px; object-fit: cover; flex-shrink: 0; background: #111; }
+    .feature-bar span { display: flex; flex-direction: column; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .feature-bar small { font-size: 9px; letter-spacing: .28em; color: var(--grey-mid); }
+    .feature-bar button { border: 0; border-left: 1px solid var(--grey-light); background: none; cursor: pointer; font-size: 13px; color: var(--black); }
+    @media (max-width: 700px) {
+      .feature-bar { grid-template-columns: 1fr 1fr 36px; }
+      .feature-bar a { flex-direction: column; gap: 4px; padding: 6px; font-size: 8px; letter-spacing: .08em; justify-content: center; }
+      .feature-bar img, .feature-bar small { display: none; }
+    }
+
+    /* ─── THE WALL ───
+       Without script: a plain grid of every print that scrolls.
+       With script (html.js): fixed columns between nav and dock. */
+    .drift {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--gutter);
+      padding: calc(var(--nav-height) + var(--gutter)) var(--gutter) calc(var(--dock-height) + var(--gutter));
+      background: var(--black);
+    }
+    html.js .drift {
+      position: fixed; top: calc(var(--nav-height) + var(--bar-height)); left: 0; right: 0; bottom: var(--dock-height);
+      display: flex; padding: 0 var(--gutter); overflow: hidden;
+    }
+    .col { flex: 1; position: relative; min-width: 0; }
+    .track { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+    .card {
+      display: block; position: relative; margin-bottom: var(--gutter);
+      text-decoration: none; color: var(--white);
+    }
+    html.js .card { opacity: 0; transform: translateY(40px); transition: opacity 1s ease, transform 1.2s var(--ease); }
+    html.js .drift.in .card { opacity: 1; transform: none; }
+    .card img { display: block; width: 100%; height: auto; background: #111; transition: opacity .5s; }
+    .card .cap {
+      display: flex; justify-content: space-between; gap: 8px; padding: 8px 0 0;
+      font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.7);
+    }
+    .card .cap .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card .cap .p { color: var(--white); flex-shrink: 0; }
+    .flag {
+      position: absolute; top: 8px; left: 8px; z-index: 2;
+      background: var(--white); color: var(--black); font-size: 8px; letter-spacing: .25em; text-transform: uppercase; padding: 3px 6px;
+    }
+    .flag.sold { color: var(--grey-mid); }
+    .card .hint {
+      position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 2;
+      background: var(--white); color: var(--black); font-size: 9px; letter-spacing: .25em; text-transform: uppercase;
+      padding: 9px 12px; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none;
+    }
+    /* hovering one print dims the rest, so the one you are reading leads */
+    @media (hover: hover) {
+      .drift:hover .card img { opacity: .4; }
+      .drift .card:hover img, .drift .card:focus-visible img { opacity: 1; }
+      .drift .card:hover .hint, .drift .card:focus-visible .hint { opacity: 1; }
+      .drift .card:hover .cap { color: var(--white); }
+    }
+
+    /* the statement plays the intro, then steps off the art */
+    .statement {
+      position: fixed; left: 0; right: 0; top: 50%; z-index: 20; transform: translateY(-50%);
+      text-align: center; pointer-events: none; color: var(--white); mix-blend-mode: difference; padding: 0 16px;
+      transition: opacity 1.2s ease, transform 1.2s var(--ease);
+    }
+    .statement .label { font-size: 10px; letter-spacing: .35em; text-transform: uppercase; margin-bottom: 22px; opacity: 0; transition: opacity 1s .3s; }
+    .statement h1 { font-weight: normal; font-size: clamp(38px, 8.4vw, 150px); line-height: .98; letter-spacing: -.01em; }
+    .statement h1 span { display: block; overflow: hidden; }
+    .statement h1 span i { display: block; font-style: normal; transform: translateY(105%); transition: transform 1.3s var(--ease); }
+    .statement.in .label { opacity: 1; }
+    .statement.in h1 span i { transform: none; }
+    .statement.in h1 span:nth-child(2) i { transition-delay: .15s; }
+    .statement.away { opacity: 0; transform: translateY(-60%) scale(.96); }
+    html:not(.js) .statement { position: static; transform: none; mix-blend-mode: normal; padding: calc(var(--nav-height) + 40px) 16px 0; }
+    html:not(.js) .statement h1 span i, html:not(.js) .statement .label { transform: none; opacity: 1; }
+
+    /* ─── DOCK — the till ─── */
+    .dock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: var(--dock-height);
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-left: 20px;
+      background: var(--white); color: var(--black); border-top: 1px solid var(--black);
+    }
+    html.js .dock { transform: translateY(100%); transition: transform 1s var(--ease) .5s; }
+    html.js .dock.in { transform: none; }
+    .dock .left { display: flex; align-items: center; gap: 20px; min-width: 0; }
+    .pause {
+      width: 30px; height: 30px; flex-shrink: 0; border: 1px solid var(--black); background: var(--white); color: var(--black);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 10px;
+    }
+    .looking {
+      background: none; border: none; text-align: left; cursor: pointer; color: var(--grey-mid);
+      font-size: 10px; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    }
+    .looking b { font-weight: normal; color: var(--black); }
+    .trust { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--grey-mid); white-space: nowrap; }
+    .dock .right { display: flex; align-items: stretch; height: 100%; flex-shrink: 0; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; height: 100%; padding: 0 26px;
+      background: var(--black); color: var(--white); border: 0;
+      font-size: 10px; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: opacity .15s;
+    }
+    .btn:hover { opacity: .8; }
+    .btn.offer { background: var(--white); color: var(--black); border-left: 1px solid var(--black); }
+
+    /* ─── QUICK VIEW ─── */
+    .qv-scrim { position: fixed; inset: 0; z-index: 8500; background: rgba(0,0,0,0.45); opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+    .qv-scrim.open { opacity: 1; visibility: visible; transition: opacity .35s; }
+    .qv {
+      position: fixed; z-index: 8600; top: 0; right: 0; bottom: 0; width: min(860px, 92vw);
+      background: var(--white); color: var(--black); display: grid; grid-template-columns: 1.1fr 1fr;
+      transform: translateX(100%); visibility: hidden; transition: transform .7s var(--ease), visibility 0s .7s;
+    }
+    .qv.open { transform: none; visibility: visible; transition: transform .7s var(--ease); }
+    .qv-close { position: absolute; top: 16px; right: 18px; z-index: 2; background: none; border: none; font-size: 18px; cursor: pointer; color: var(--black); }
+    .qv-img { background: var(--black); display: flex; align-items: center; justify-content: center; padding: 40px; min-height: 0; }
+    .qv-img img { max-width: 100%; max-height: 100%; object-fit: contain; border: 10px solid var(--white); }
+    .qv-info { padding: 64px 36px 32px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+    .qv-kicker { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--grey-mid); display: flex; align-items: center; gap: 8px; }
+    .qv-kicker .flag { position: static; background: var(--black); color: var(--white); }
+    .qv h2 { font-weight: normal; font-size: 26px; line-height: 1.15; letter-spacing: .01em; }
+    .qv-spec { font-size: 10px; letter-spacing: .08em; line-height: 1.9; color: var(--grey-mid); }
+    .qv-sizes { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); border: 1px solid var(--black); }
+    .qv-sizes button {
+      background: var(--white); color: var(--black); border: none; padding: 12px 6px; cursor: pointer;
+      font-size: 11px; letter-spacing: .2em; display: flex; flex-direction: column; gap: 4px; align-items: center;
+    }
+    .qv-sizes button + button { border-left: 1px solid var(--black); }
+    .qv-sizes small { font-size: 10px; letter-spacing: .08em; color: var(--grey-mid); }
+    .qv-sizes button[aria-checked="true"] { background: var(--black); color: var(--white); }
+    .qv-sizes button[aria-checked="true"] small { color: rgba(255,255,255,.75); }
+    .qv-buy {
+      display: block; width: 100%; text-align: center; background: var(--black); color: var(--white); border: 1px solid var(--black); padding: 15px;
+      font-size: 10px; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: opacity .15s;
+    }
+    .qv-buy:hover { opacity: .8; }
+    .qv-sold { font-size: 11px; letter-spacing: .08em; }
+    .qv-wall { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; align-self: flex-start; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+    .qv-offer { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--grey-light); font-size: 10px; letter-spacing: .08em; color: var(--grey-mid); }
+    .qv-offer button { background: none; border: none; border-bottom: 1px solid var(--black); padding: 0 0 1px; font-size: inherit; letter-spacing: inherit; color: var(--black); cursor: pointer; }
+
+    /* the music widget sits above the dock, and steps aside for an open print */
+    #music-node { bottom: calc(var(--dock-height) + 20px) !important; }
+    html.fa-hold-popup #music-node { display: none !important; }
+
+    @media (max-width: 1100px) { .trust { display: none; } }
+    @media (max-width: 760px) {
+      .qv { top: auto; left: 0; width: 100%; height: 88svh; grid-template-columns: 1fr; grid-template-rows: 42% 1fr; transform: translateY(100%); }
+      .qv-img { padding: 20px; }
+      .qv-info { padding: 22px 18px 24px; gap: 14px; }
+      .qv h2 { font-size: 21px; }
+    }
+    @media (max-width: 700px) {
+      :root { --gutter: 8px; --dock-height: 56px; }
+      nav { padding: 0 16px; }
+      .nav-brand { font-size: 11px; letter-spacing: .14em; }
+      .nav-right .nav-basket { display: none; }
+      .nav-right a { font-size: 10px; letter-spacing: .14em; }
+      .drift { grid-template-columns: repeat(2, 1fr); }
+      .card .cap {
+        position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; justify-content: flex-end;
+        background: var(--black); font-size: 8px; letter-spacing: .12em;
+      }
+      .card .cap .t { display: none; }
+      .card .cap:not(:has(.p)) { display: none; }
+      .dock { padding: 0; }
+      .dock .left { display: none; }
+      .dock .right { flex: 1; }
+      .btn { flex: 1; padding: 0 10px; font-size: 9px; letter-spacing: .14em; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── PAGE TRANSITION LOADER ─── -->
+  <div id="page-loader"><div class="propeller-icon"></div></div>
+  <noscript><style>#page-loader { display: none; }</style></noscript>
+
+  <!-- ── NAVIGATION ── -->
+  <nav>
+    <button class="hamburger" aria-label="Open menu" onclick="openDrawer()">☰</button>
+    <a class="nav-brand" href="/">Fola Adeleke®</a>
+    <div class="nav-right">
+      <a class="nav-shop" href="/prints">Shop Prints</a>
+      <a class="nav-basket" href="https://shop.folaadeleke.com/cart">Basket</a>
+    </div>
+  </nav>
+
+  <!-- MOCKUP C — two-up product banner under the nav -->
+  <div class="feature-bar" id="featureBar">
+    <a href="/products/mama-comfort"><img src="/images/mama-comfort/card-black-gold.jpg" alt="" /><span><small>Pre-order now · Edition of 20</small>Mama Comfort — the figure &mdash; £150 &rarr;</span></a>
+    <a href="/products/propeller-wallpaper-pack"><img src="/images/Propeller/propeller-wallpapers-1290x2796/propeller-indigo-1290x2796.jpg" alt="" /><span><small>Digital · Instant download</small>Propeller phone wallpapers &mdash; £9.99 &rarr;</span></a>
+    <button type="button" aria-label="Hide" onclick="document.documentElement.classList.add('no-bar')">✕</button>
+  </div>
+
+  <!-- ── DRAWER ── -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <div class="drawer" id="drawer">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close menu">✕</button>
+    <a href="/">Home</a>
+    <div class="drawer-group" id="productsDrawerGroup">
+      <button class="drawer-group-toggle" onclick="toggleDrawerGroup()" aria-expanded="false">Products <span class="drawer-caret">▼</span></button>
+      <div class="drawer-submenu">
+        <a href="/prints">Prints</a>
+        <a href="/living-room">Living Room</a>
+        <a href="/products/mama-comfort">Mama Comfort</a>
+        <a href="/products/propeller-wallpaper-pack">Phone Wallpapers</a>
+        <a href="/products">All products</a>
+      </div>
+    </div>
+    <a href="/artist">Artist</a>
+    <a href="/press">Press</a>
+    <a href="/contact">Contact</a>
+    <div class="drawer-foot">
+      <div><a href="https://www.instagram.com/fola_adeleke" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@folaadeleke" target="_blank" rel="noopener">TikTok</a></div>
+      <div><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+      <p>© 2026 Fola Adeleke®. All rights reserved.</p>
+    </div>
+  </div>
+
+    <!-- ── PUZZLE DROP BANNER ──
+         Hidden until 15:00 BST Fri 25 Sep 2026, then hidden again at
+         campaign end. BANNER_START must stay in step with CAMPAIGN_END
+         in match/index.html — they are separate constants, so if the
+         go-live slips, change both. -->
+    <a class="puzzle-banner" href="/match" id="puzzleBanner" style="display:none;">
+      <span class="puzzle-banner-eyebrow">Print&nbsp;Drop &middot; 25%&nbsp;Off &middot; 24&nbsp;Hours&nbsp;Only</span>
+      <span class="puzzle-banner-title">Match The Eight &mdash; Unlock 25% Off &rarr;</span>
+    </a>
+    <script>
+      (function () {
+        var BANNER_START = new Date('2026-09-25T14:00:00Z').getTime(); // 15:00 BST Fri 25 Sep
+        var BANNER_END   = new Date('2026-09-26T14:00:00Z').getTime(); // matches CAMPAIGN_END
+        var el = document.getElementById('puzzleBanner');
+        if (!el) return;
+        var MAX_DELAY = 2147483647; // setTimeout overflows past ~24.8 days and fires immediately
+
+        function apply() {
+          var now = Date.now();
+          if (now >= BANNER_START && now < BANNER_END) {
+            el.style.display = 'flex';
+          } else {
+            el.style.display = 'none';
+          }
+          var next = now < BANNER_START ? BANNER_START - now
+                   : now < BANNER_END   ? BANNER_END - now
+                   : null;
+          if (next !== null && next <= MAX_DELAY) setTimeout(apply, next + 500);
+        }
+        apply();
+      })();
+    </script>
+
+  <!-- ═══════════════════════════════════════
+       HOME — THE DRIFT WALL
+  ════════════════════════════════════════ -->
+  <div class="statement" id="statement">
+    <p class="label">Fola Adeleke — Mixed Media Artist</p>
+    <h1><span><i>LAYERED MEMORY.</i></span><span><i>LIVING COLOUR.</i></span></h1>
+  </div>
+
+  <main class="drift" id="drift" aria-label="Every print — select one to see sizes and buy">
+      <!-- WALL:START — generated by scripts/build-home-wall.mjs from prints/index.html; edit the prints page, not this -->
+      <a class="card" href="/prints#red-carpet-ready" data-slug="red-carpet-ready" data-title="Red Carpet Ready" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/red-carpet-ready" data-new="1">
+        <span class="flag">New</span>
+        <img src="/images/prints/thumbs/red-carpet-ready.jpg" width="480" height="640" alt="Red Carpet Ready — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">Red Carpet Ready</span></span>
+      </a>
+      <a class="card" href="/prints#drowned-in-native" data-slug="drowned-in-native" data-title="Drowned in Native" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/drowned-in-native" data-new="1">
+        <span class="flag">New</span>
+        <img src="/images/prints/thumbs/drowned-in-native.jpg" width="640" height="627" alt="Drowned in Native — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">Drowned in Native</span></span>
+      </a>
+      <a class="card" href="/prints#spotlight" data-slug="spotlight" data-title="Spotlight" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/spotlight" data-new="1">
+        <span class="flag">New</span>
+        <img src="/images/prints/thumbs/spotlight.jpg" width="640" height="623" alt="Spotlight — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">Spotlight</span></span>
+      </a>
+      <a class="card" href="/prints#mummys-boy" data-slug="mummys-boy" data-title="Mummy’s Boy" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/mummys-boy">
+        <img src="/images/prints/thumbs/mummys-boy.jpg" width="520" height="640" alt="Mummy’s Boy — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">Mummy’s Boy</span></span>
+      </a>
+      <a class="card" href="/prints#loud-cloth" data-slug="loud-cloth" data-title="Loud Cloth" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/loud-cloth">
+        <img src="/images/prints/thumbs/loud-cloth.jpg" width="533" height="640" alt="Loud Cloth — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">Loud Cloth</span></span>
+      </a>
+      <a class="card" href="/prints#bearing-fruit" data-slug="bearing-fruit" data-title="Bearing Fruit" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/bearing-fruit">
+        <img src="/images/prints/thumbs/bearing-fruit.jpg" width="512" height="640" alt="Bearing Fruit — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">Bearing Fruit</span></span>
+      </a>
+      <a class="card" href="/prints#on-point" data-slug="on-point" data-title="On Point" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/on-point">
+        <img src="/images/prints/thumbs/on-point.jpg" width="584" height="640" alt="On Point — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">On Point</span></span>
+      </a>
+      <a class="card" href="/prints#the-land-is-green" data-slug="the-land-is-green" data-title="The Land Is Green" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/the-land-is-green">
+        <img src="/images/prints/thumbs/the-land-is-green.jpg" width="532" height="640" alt="The Land Is Green — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">The Land Is Green</span></span>
+      </a>
+      <a class="card" href="/prints#attention-seeker" data-slug="attention-seeker" data-title="Attention Seeker" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/attention-seeker">
+        <img src="/images/prints/thumbs/attention-seeker.jpg" width="491" height="640" alt="Attention Seeker — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">Attention Seeker</span></span>
+      </a>
+      <a class="card" href="/prints#centre-of-the-stage" data-slug="centre-of-the-stage" data-title="Centre of the Stage" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/centre-of-stage">
+        <img src="/images/prints/thumbs/centre-of-the-stage.jpg" width="475" height="640" alt="Centre of the Stage — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">Centre of the Stage</span></span>
+      </a>
+      <a class="card" href="/prints#i-do" data-slug="i-do" data-title="I Do" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/i-do">
+        <img src="/images/prints/thumbs/i-do.jpg" width="519" height="640" alt="I Do — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">I Do</span></span>
+      </a>
+      <a class="card" href="/prints#papas-girl" data-slug="papas-girl" data-title="Papa’s Girl" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/papa-s-girl">
+        <img src="/images/prints/thumbs/papas-girl.jpg" width="480" height="640" alt="Papa’s Girl — fine art print by Fola Adeleke" loading="eager" decoding="async" />
+        <span class="cap"><span class="t">Papa’s Girl</span></span>
+      </a>
+      <a class="card" href="/prints#the-crown-she-carries" data-slug="the-crown-she-carries" data-title="The Crown She Carries" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/the-crown-she-carries">
+        <img src="/images/prints/thumbs/the-crown-she-carries.jpg" width="516" height="640" alt="The Crown She Carries — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">The Crown She Carries</span></span>
+      </a>
+      <a class="card" href="/prints#state-of-the-union" data-slug="state-of-the-union" data-title="State of the Union" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/state-of-the-union">
+        <img src="/images/prints/thumbs/state-of-the-union.jpg" width="535" height="640" alt="State of the Union — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">State of the Union</span></span>
+      </a>
+      <a class="card" href="/prints#kingdom-we-carry" data-slug="kingdom-we-carry" data-title="The Kingdom We Carry" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/kingdom-we-carry">
+        <img src="/images/prints/thumbs/kingdom-we-carry.jpg" width="640" height="640" alt="The Kingdom We Carry — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">The Kingdom We Carry</span></span>
+      </a>
+      <a class="card" href="/prints#sisterhood" data-slug="sisterhood" data-title="Sisterhood" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/sisterhood">
+        <img src="/images/prints/thumbs/sisterhood.jpg" width="434" height="640" alt="Sisterhood — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Sisterhood</span></span>
+      </a>
+      <a class="card" href="/prints#loud-celebration" data-slug="loud-celebration" data-title="Loud Celebration" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/loud-celebration">
+        <img src="/images/prints/thumbs/loud-celebration.jpg" width="640" height="627" alt="Loud Celebration — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Loud Celebration</span></span>
+      </a>
+      <a class="card" href="/prints#no-vc" data-slug="no-vc" data-title="No VC / No Vacation" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/novc">
+        <img src="/images/prints/thumbs/no-vc.jpg" width="456" height="640" alt="No VC / No Vacation — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">No VC / No Vacation</span></span>
+      </a>
+      <a class="card" href="/prints#unapologetic" data-slug="unapologetic" data-title="Unapologetic" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/unapologetic">
+        <img src="/images/prints/thumbs/unapologetic.jpg" width="452" height="640" alt="Unapologetic — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Unapologetic</span></span>
+      </a>
+      <a class="card" href="/prints#drowned-taiwo" data-slug="drowned-taiwo" data-title="Drowned in Native Cloth — Taiwo" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/drowned-in-cloth">
+        <img src="/images/prints/thumbs/drowned-taiwo.jpg" width="640" height="640" alt="Drowned in Native Cloth — Taiwo — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Drowned in Native Cloth — Taiwo</span></span>
+      </a>
+      <a class="card" href="/prints#drowned-kehinde" data-slug="drowned-kehinde" data-title="Drowned in Native Cloth — Kehinde" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/drowned-in-cloth-kehinde">
+        <img src="/images/prints/thumbs/drowned-kehinde.jpg" width="640" height="640" alt="Drowned in Native Cloth — Kehinde — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Drowned in Native Cloth — Kehinde</span></span>
+      </a>
+      <a class="card" href="/prints#iykyk" data-slug="iykyk" data-title="If You Know, You Know, Sha" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/if-you-know-you-know-sha">
+        <img src="/images/prints/thumbs/iykyk.jpg" width="640" height="640" alt="If You Know, You Know, Sha — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">If You Know, You Know, Sha</span></span>
+      </a>
+      <a class="card" href="/prints#husband-and-wife" data-slug="husband-and-wife" data-title="Husband &amp; Wife" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/husband-and-wife">
+        <img src="/images/prints/thumbs/husband-and-wife.jpg" width="586" height="640" alt="Husband &amp; Wife — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Husband &amp; Wife</span></span>
+      </a>
+      <a class="card" href="/prints#elders-guidance" data-slug="elders-guidance" data-title="Elders Guidance" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/elders-guidance">
+        <img src="/images/prints/thumbs/elders-guidance.jpg" width="640" height="533" alt="Elders Guidance — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Elders Guidance</span></span>
+      </a>
+      <a class="card" href="/prints#saturday-function" data-slug="saturday-function" data-title="Saturday Function" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/saturday-function">
+        <img src="/images/prints/thumbs/saturday-function.jpg" width="640" height="452" alt="Saturday Function — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Saturday Function</span></span>
+      </a>
+      <a class="card" href="/prints#birthday-function" data-slug="birthday-function" data-title="Birthday Function" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/birthday-function">
+        <img src="/images/prints/thumbs/birthday-function.jpg" width="452" height="640" alt="Birthday Function — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Birthday Function</span></span>
+      </a>
+      <a class="card" href="/prints#my-sons-father" data-slug="my-sons-father" data-title="My Son’s Father Was Fatherless" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/my-sons-father">
+        <img src="/images/prints/thumbs/my-sons-father.jpg" width="640" height="640" alt="My Son’s Father Was Fatherless — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">My Son’s Father Was Fatherless</span></span>
+      </a>
+      <a class="card" href="/prints#black-excellence" data-slug="black-excellence" data-title="Black Excellence" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/black-excellence">
+        <img src="/images/prints/thumbs/black-excellence.jpg" width="640" height="427" alt="Black Excellence — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Black Excellence</span></span>
+      </a>
+      <a class="card" href="/prints#family-council" data-slug="family-council" data-title="Family Council" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/family-council">
+        <img src="/images/prints/thumbs/family-council.jpg" width="640" height="640" alt="Family Council — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Family Council</span></span>
+      </a>
+      <a class="card" href="/prints#we-give-thanks" data-slug="we-give-thanks" data-title="We Give Thanks" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/we-give-thanks">
+        <img src="/images/prints/thumbs/we-give-thanks.jpg" width="640" height="453" alt="We Give Thanks — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">We Give Thanks</span></span>
+      </a>
+      <a class="card" href="/prints#anniversary" data-slug="anniversary" data-title="Anniversary" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/anniversary">
+        <img src="/images/prints/thumbs/anniversary.jpg" width="447" height="640" alt="Anniversary — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Anniversary</span></span>
+      </a>
+      <a class="card" href="/prints#life-of-a-masquerade" data-slug="life-of-a-masquerade" data-title="Life of a Masquerade" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/life-is-a-masquerade">
+        <img src="/images/prints/thumbs/life-of-a-masquerade.jpg" width="640" height="452" alt="Life of a Masquerade — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Life of a Masquerade</span></span>
+      </a>
+      <a class="card" href="/prints#uncles-stay-lit" data-slug="uncles-stay-lit" data-title="Uncles Stay Lit" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/uncles-stay-lit">
+        <img src="/images/prints/thumbs/uncles-stay-lit.jpg" width="452" height="640" alt="Uncles Stay Lit — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Uncles Stay Lit</span></span>
+      </a>
+      <a class="card" href="/prints#loud-ancestors" data-slug="loud-ancestors" data-title="Loud Ancestors" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/loud-ancestors">
+        <img src="/images/prints/thumbs/loud-ancestors.jpg" width="422" height="640" alt="Loud Ancestors — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Loud Ancestors</span></span>
+      </a>
+      <a class="card" href="/prints#yemaya" data-slug="yemaya" data-title="Yemaya" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/yemaya">
+        <img src="/images/prints/thumbs/yemaya.jpg" width="447" height="640" alt="Yemaya — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Yemaya</span></span>
+      </a>
+      <a class="card" href="/prints#community" data-slug="community" data-title="Community" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/community">
+        <img src="/images/prints/thumbs/community.jpg" width="453" height="640" alt="Community — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Community</span></span>
+      </a>
+      <a class="card" href="/prints#one-vow" data-slug="one-vow" data-title="One Vow" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/one-vow">
+        <img src="/images/prints/thumbs/one-vow.jpg" width="441" height="640" alt="One Vow — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">One Vow</span></span>
+      </a>
+      <a class="card" href="/prints#brotherhood" data-slug="brotherhood" data-title="Brotherhood" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/brotherhood">
+        <img src="/images/prints/thumbs/brotherhood.jpg" width="427" height="640" alt="Brotherhood — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Brotherhood</span></span>
+      </a>
+      <a class="card" href="/prints#girl-dad" data-slug="girl-dad" data-title="Girl Dad" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/girl-dad">
+        <img src="/images/prints/thumbs/girl-dad.jpg" width="512" height="640" alt="Girl Dad — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Girl Dad</span></span>
+      </a>
+      <a class="card" href="/prints#mother-of-a-nation" data-slug="mother-of-a-nation" data-title="Mother of a Nation" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/mother-of-a-nation">
+        <img src="/images/prints/thumbs/mother-of-a-nation.jpg" width="427" height="640" alt="Mother of a Nation — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">Mother of a Nation</span></span>
+      </a>
+      <a class="card" href="/prints#city-girls" data-slug="city-girls" data-title="City Girls" data-edition="Edition of 15" data-sizes="A1 — £200 / A2 — £150 / A3 — £100" data-shop="https://shop.folaadeleke.com/products/city-girls">
+        <img src="/images/prints/thumbs/city-girls.jpg" width="544" height="640" alt="City Girls — fine art print by Fola Adeleke" loading="lazy" decoding="async" />
+        <span class="cap"><span class="t">City Girls</span></span>
+      </a>
+      <!-- WALL:END -->
+  </main>
+
+  <div class="dock" id="dock">
+    <div class="left">
+      <button class="pause" id="pause" type="button" aria-label="Pause the wall" aria-pressed="false">❚❚</button>
+      <button class="looking" id="looking" type="button">Limited editions — <b>hover one to stop it</b></button>
+      <span class="trust">Edition of 15 · Signed &amp; numbered · Certificate of authenticity</span>
+    </div>
+    <div class="right">
+      <button class="btn offer" type="button" id="offerBtn">25% off first order</button>
+      <a class="btn" href="/prints">Shop all prints &rarr;</a>
+    </div>
+  </div>
+
+  <div class="qv-scrim" id="qvScrim"></div>
+  <aside class="qv" id="qv" role="dialog" aria-modal="true" aria-labelledby="qvTitle" aria-hidden="true"></aside>
+
+  <script>
+    // ── DRAWER ─────────────────────────────────────────────
+    function openDrawer() {
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawerOverlay').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('drawerOverlay').classList.remove('open');
+    }
+    function toggleDrawerGroup() {
+      var group = document.getElementById('productsDrawerGroup');
+      var isOpen = group.classList.toggle('open');
+      group.querySelector('.drawer-group-toggle').setAttribute('aria-expanded', isOpen);
+    }
+
+    // ── THE DRIFT WALL ─────────────────────────────────────
+    (function () {
+      var root = document.documentElement;
+      var drift = document.getElementById('drift');
+      var source = [].slice.call(drift.querySelectorAll('.card'));
+      if (!source.length) return;
+      root.classList.add('js');
+
+      var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var SPEC = 'Archival pigment print · Signed &amp; numbered · Certificate of authenticity';
+
+      // Everything about a print is on its card (from prints/index.html).
+      var prints = source.map(function (a) {
+        var d = a.dataset;
+        var sizes = (d.sizes || '').split('/').map(function (s) {
+          var m = /(A\d)\s*(?:—\s*£(\d+))?/.exec(s);
+          return m ? { id: m[1], price: m[2] ? +m[2] : null } : null;
+        }).filter(Boolean).sort(function (x, y) { return (x.price || 0) - (y.price || 0); });
+        return {
+          el: a, slug: d.slug, title: d.title, edition: d.edition, shop: d.shop || '',
+          sold: d.sold === '1' || !d.shop, isNew: d.new === '1', sizes: sizes,
+          img: a.querySelector('img').getAttribute('src'), href: a.getAttribute('href'),
+          price: a.dataset.sold ? 'Sold out' : ''
+        };
+      });
+      var bySlug = {};
+      prints.forEach(function (p) { bySlug[p.slug] = p; });
+
+      function shuffle(a) {
+        a = a.slice();
+        for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+      }
+      function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+      function track(name, params) { if (typeof gtag === 'function') gtag('event', name, params); }
+
+      // ── columns ──
+      var cols = [], rafId, last = 0, boost = 0, lean = 0, modal = false, userPaused = false;
+      function colCount() { return innerWidth < 700 ? 3 : innerWidth < 1100 ? 4 : 6; }
+
+      function build() {
+        cancelAnimationFrame(rafId);
+        cols = [];
+        var n = colCount();
+        // New work at the top of the middle columns, where eyes land first.
+        var fresh = prints.filter(function (p) { return p.isNew; });
+        var rest = shuffle(prints.filter(function (p) { return !p.isNew; }));
+        var mid = Math.floor(n / 2);
+        fresh.forEach(function (p, i) { rest.splice((mid - 1 + i + n) % n, 0, p); });
+        var buckets = []; for (var i = 0; i < n; i++) buckets.push([]);
+        rest.forEach(function (p, i) { buckets[i % n].push(p); });
+
+        drift.innerHTML = '';
+        buckets.forEach(function (list, c) {
+          var col = document.createElement('div'); col.className = 'col';
+          var tr = document.createElement('div'); tr.className = 'track';
+          // two passes so the loop is seamless; the second is decoration only
+          for (var r = 0; r < 2; r++) list.forEach(function (p, k) {
+            var a = p.el.cloneNode(true);
+            a.style.transitionDelay = ((c * 90) + k * 60) + 'ms';
+            if (!a.querySelector('.hint')) a.insertAdjacentHTML('beforeend', '<span class="hint">Quick view</span>');
+            if (r) { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; a.querySelector('img').loading = 'lazy'; }
+            tr.appendChild(a);
+          });
+          col.appendChild(tr); drift.appendChild(col);
+          var state = { el: col, track: tr, dir: c % 2 ? 1 : -1, speed: 22 + (c * 7) % 15, y: 0, half: 0, k: 1, paused: false, init: false };
+          cols.push(state);
+          col.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') state.paused = true; });
+          col.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') state.paused = false; });
+          col.addEventListener('focusin', function () { state.paused = true; });
+          col.addEventListener('focusout', function () { state.paused = false; });
+        });
+      }
+
+      function frame(t) {
+        var dt = Math.min(64, t - (last || t)) / 1000; last = t;
+        boost *= 0.94;                                    // a scroll push decays back to cruise
+        cols.forEach(function (c, i) {
+          c.half = c.track.offsetHeight / 2 || c.half;
+          if (!c.init && c.half) { c.init = true; c.y = c.dir > 0 ? -c.half : 0; }
+          var target = (c.paused || modal || userPaused) ? 0 : 1;
+          c.k += (target - c.k) * 0.08;                   // ease to a stop, ease back
+          var v = (c.speed * (reduced ? .35 : 1) * c.dir + boost * (c.dir > 0 ? 1 : -1) * .5) * c.k;
+          if (isFinite(v)) c.y += v * dt;
+          if (c.half && c.y <= -c.half) c.y += c.half;
+          if (c.half && c.y > 0) c.y -= c.half;
+          var skew = lean * (i - (cols.length - 1) / 2) * 6;        // the cursor leans the wall
+          c.track.style.transform = 'translate3d(0,' + (c.y + skew).toFixed(1) + 'px,0)';
+        });
+        rafId = requestAnimationFrame(frame);
+      }
+
+      addEventListener('wheel', function (e) {
+        if (reduced || modal) return;
+        boost = Math.max(-1600, Math.min(1600, boost + e.deltaY * 1.2));
+      }, { passive: true });
+      var ty = null;
+      drift.addEventListener('touchstart', function (e) { ty = e.touches[0].clientY; }, { passive: true });
+      drift.addEventListener('touchmove', function (e) {
+        if (ty == null || reduced) return;
+        boost += (ty - e.touches[0].clientY) * 6; ty = e.touches[0].clientY;
+      }, { passive: true });
+      addEventListener('mousemove', function (e) { lean += ((e.clientX / innerWidth - .5) - lean) * .2; });
+
+      // ── dock ──
+      var looking = document.getElementById('looking');
+      looking.innerHTML = prints.length + ' limited editions — <b>' + (matchMedia('(hover: hover)').matches ? 'hover one to stop it' : 'tap one to buy') + '</b>';
+      drift.addEventListener('mouseover', function (e) {
+        var a = e.target.closest('.card'); if (!a) return;
+        var p = bySlug[a.dataset.slug];
+        looking.setAttribute('data-slug', p.slug);
+        looking.innerHTML = esc(p.title) + ' — <b>' + (p.sold ? esc(p.price) : 'Buy &rarr;') + '</b>';
+      });
+      looking.addEventListener('click', function () { if (looking.dataset.slug) openQuick(bySlug[looking.dataset.slug], looking); });
+      var pauseBtn = document.getElementById('pause');
+      pauseBtn.addEventListener('click', function () {
+        userPaused = !userPaused;
+        pauseBtn.setAttribute('aria-pressed', userPaused);
+        pauseBtn.setAttribute('aria-label', userPaused ? 'Play the wall' : 'Pause the wall');
+        pauseBtn.textContent = userPaused ? '▶' : '❚❚';
+      });
+      function offer() { if (window.faNewsletter) window.faNewsletter.open(); else location.href = '/newsletter.html'; }
+      document.getElementById('offerBtn').addEventListener('click', offer);
+
+      // ── quick view ──
+      var qv = document.getElementById('qv'), scrim = document.getElementById('qvScrim'), opener = null;
+      function setModal(on) { modal = on; root.classList.toggle('fa-hold-popup', on); }
+
+      function openQuick(p, from) {
+        if (!p) return;
+        opener = from || null;
+        var pick = p.sizes.filter(function (s) { return s.id === 'A2'; })[0] || p.sizes[0];
+        qv.style.setProperty('--n', p.sizes.length || 1);
+        qv.innerHTML =
+          '<button class="qv-close" type="button" aria-label="Close">✕</button>' +
+          '<div class="qv-img"><img src="' + p.img + '" alt="' + esc(p.title) + ' — fine art print by Fola Adeleke"></div>' +
+          '<div class="qv-info">' +
+            '<p class="qv-kicker">' + (p.isNew ? '<span class="flag">New</span>' : '') + esc(p.edition) + ' · Limited</p>' +
+            '<h2 id="qvTitle">' + esc(p.title) + '</h2>' +
+            '<p class="qv-spec">' + SPEC + '</p>' +
+            (p.sold
+              ? '<p class="qv-sold">This edition has sold out.</p><button class="qv-buy" type="button" data-offer>Join the list for the next drop</button>'
+              : '<div class="qv-sizes" role="radiogroup" aria-label="Size">' + p.sizes.map(function (s) {
+                  return '<button type="button" role="radio" data-size="' + s.id + '" aria-checked="' + (s === pick) + '">' + s.id + '<small>£' + s.price + '</small></button>';
+                }).join('') + '</div>' +
+                '<a class="qv-buy" href="' + p.shop + '"></a>') +
+            '<a class="qv-wall" href="' + p.href + '">See it on the wall &rarr;</a>' +
+            '<p class="qv-offer">First order? <button type="button" data-offer>Take 25% off with the Notes</button></p>' +
+          '</div>';
+        var buy = qv.querySelector('a.qv-buy');
+        function label() { if (buy) buy.innerHTML = 'Buy ' + pick.id + ' — £' + pick.price + ' &rarr;'; }
+        label();
+        [].forEach.call(qv.querySelectorAll('[data-size]'), function (b) {
+          b.addEventListener('click', function () {
+            pick = p.sizes.filter(function (s) { return s.id === b.dataset.size; })[0];
+            [].forEach.call(qv.querySelectorAll('[data-size]'), function (x) { x.setAttribute('aria-checked', x === b); });
+            label();
+          });
+        });
+        if (buy) buy.addEventListener('click', function () {
+          track('select_item', { item_list_name: 'home_wall', items: [{ item_id: p.slug, item_name: p.title, item_variant: pick.id, price: pick.price, currency: 'GBP' }] });
+        });
+        [].forEach.call(qv.querySelectorAll('[data-offer]'), function (b) { b.addEventListener('click', function () { closeQuick(); offer(); }); });
+        qv.querySelector('.qv-close').addEventListener('click', closeQuick);
+        qv.setAttribute('aria-hidden', 'false');
+        scrim.classList.add('open');
+        requestAnimationFrame(function () { qv.classList.add('open'); });
+        setModal(true);
+        setTimeout(function () { var f = qv.querySelector('.qv-close'); if (f) f.focus(); }, 50);
+        track('view_item', { item_list_name: 'home_wall', items: [{ item_id: p.slug, item_name: p.title, currency: 'GBP' }] });
+      }
+      function closeQuick() {
+        if (!qv.classList.contains('open')) return;
+        qv.classList.remove('open'); qv.setAttribute('aria-hidden', 'true');
+        scrim.classList.remove('open');
+        setModal(false);
+        if (opener && opener.focus) opener.focus();
+      }
+      scrim.addEventListener('click', closeQuick);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeDrawer(); closeQuick(); return; }
+        if (e.key !== 'Tab' || !qv.classList.contains('open')) return;   // keep Tab inside the open product
+        var items = qv.querySelectorAll('button, a[href]');
+        var first = items[0], lastItem = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastItem.focus(); }
+        else if (!e.shiftKey && document.activeElement === lastItem) { e.preventDefault(); first.focus(); }
+      });
+
+      // A card opens the quick view. Handled here, below the document-level
+      // page-loader listener, so that listener never sees it and navigates.
+      // Cmd/Ctrl/middle-click still opens the print page as a normal link.
+      drift.addEventListener('click', function (e) {
+        var a = e.target.closest('.card');
+        if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault(); e.stopPropagation();
+        openQuick(bySlug[a.dataset.slug], a);
+      });
+
+      // ── go ──
+      build();
+      function start() {
+        drift.classList.add('in');
+        document.getElementById('statement').classList.add('in');
+        document.getElementById('dock').classList.add('in');
+        setTimeout(function () { document.getElementById('statement').classList.add('away'); }, 4500);
+        rafId = requestAnimationFrame(frame);
+      }
+      // Start as the loading curtain begins to lift (same 1.8s minimum as the
+      // loader script below), so the wall is already moving when it clears.
+      var t0 = Date.now();
+      function whenLoaded() { setTimeout(start, Math.max(0, 1800 - (Date.now() - t0))); }
+      if (document.readyState === 'complete') whenLoaded();
+      else addEventListener('load', whenLoaded);
+
+      // Mobile Safari fires resize as the address bar collapses: rebuild only
+      // when the column count actually changes.
+      var rt;
+      addEventListener('resize', function () {
+        if (colCount() === cols.length) return;
+        clearTimeout(rt);
+        rt = setTimeout(function () { build(); drift.classList.add('in'); rafId = requestAnimationFrame(frame); }, 250);
+      });
+    })();
+  </script>
+
+  <!-- ── Music node ───────────────────────────── -->
+  <style>
+    #music-node {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #music-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: #6f6f6f;
+      white-space: nowrap;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 24px;
+      padding: 6px 12px;
+      opacity: 0;
+      transform: translateX(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    #music-node:hover #music-pill,
+    #music-node.playing #music-pill {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    #music-label {
+      text-decoration: none;
+      color: #6f6f6f;
+      transition: color 0.15s;
+    }
+    #music-label:hover { color: #000; }
+
+    #music-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid #ccc;
+      background: #fff;
+      color: #000;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.2s, transform 0.15s;
+      position: relative;
+    }
+
+    #music-btn:hover {
+      border-color: #000;
+      transform: scale(1.06);
+    }
+
+    #music-node.playing #music-btn {
+      border-color: #000;
+    }
+
+    #music-node.playing #music-btn::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      border: 1px solid #999;
+      animation: music-pulse 2s ease-out infinite;
+    }
+
+    @keyframes music-pulse {
+      0%   { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+  </style>
+
+  <div id="music-node">
+    <div id="music-pill">
+      <a id="music-label" href="https://open.spotify.com/playlist/2EvrAgnHW9v3V2P5GMELXu" target="_blank" rel="noopener noreferrer">Fola's vibe</a>
+    </div>
+    <button id="music-btn" aria-label="Play / pause">
+      <svg id="icon-play" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 2L10 6L3 10V2Z" fill="currentColor"/></svg>
+      <svg id="icon-pause" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" style="display:none"><rect x="2.5" y="2" width="2.5" height="8" rx="1" fill="currentColor"/><rect x="7" y="2" width="2.5" height="8" rx="1" fill="currentColor"/></svg>
+    </button>
+    <iframe id="music-iframe"
+      src=""
+      data-src="https://open.spotify.com/embed/playlist/2EvrAgnHW9v3V2P5GMELXu?utm_source=generator&theme=0&autoplay=1"
+      width="0" height="0" frameborder="0"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      style="display:none">
+    </iframe>
+  </div>
+
+  <script>
+    (function () {
+      var node = document.getElementById('music-node');
+      var btn = document.getElementById('music-btn');
+      var iframe = document.getElementById('music-iframe');
+      var iconPlay = document.getElementById('icon-play');
+      var iconPause = document.getElementById('icon-pause');
+      var playing = false;
+      var controller = null;
+
+      window.onSpotifyIframeApiReady = function (IFrameAPI) {
+        var element = iframe;
+        var options = {
+          uri: 'spotify:playlist:2EvrAgnHW9v3V2P5GMELXu',
+          width: 0,
+          height: 0
+        };
+        IFrameAPI.createController(element, options, function (c) {
+          controller = c;
+          if (sessionStorage.getItem('music_playing') === '1') {
+            playing = true;
+            node.classList.add('playing');
+            iconPlay.style.display = 'none';
+            iconPause.style.display = '';
+            controller.resume();
+          }
+        });
+      };
+
+      var script = document.createElement('script');
+      script.src = 'https://open.spotify.com/embed/iframe-api/v1';
+      script.async = true;
+      document.head.appendChild(script);
+
+      btn.addEventListener('click', function () {
+        if (!playing) {
+          playing = true;
+          node.classList.add('playing');
+          iconPlay.style.display = 'none';
+          iconPause.style.display = '';
+          sessionStorage.setItem('music_playing', '1');
+          if (controller) controller.resume();
+        } else {
+          playing = false;
+          node.classList.remove('playing');
+          iconPlay.style.display = '';
+          iconPause.style.display = 'none';
+          sessionStorage.removeItem('music_playing');
+          if (controller) controller.pause();
+        }
+      });
+    })();
+  </script>
+
+  <!-- ─── LOADER SCRIPT ─── -->
+  <script>
+    (function() {
+      var loader = document.getElementById('page-loader');
+      var FADE = 608;
+      var MIN_SHOW = 1800;
+      var start = Date.now();
+      function fadeOut() {
+        loader.style.transition = 'opacity ' + FADE + 'ms ease';
+        loader.style.opacity = '0';
+        setTimeout(function() { loader.classList.add('hidden'); }, FADE);
+      }
+      window.addEventListener('load', function() {
+        var elapsed = Date.now() - start;
+        var remaining = Math.max(0, MIN_SHOW - elapsed);
+        setTimeout(fadeOut, remaining);
+      });
+      document.addEventListener('click', function(e) {
+        var link = e.target.closest('a[href]');
+        if (!link) return;
+        var href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || link.target === '_blank' || link.hostname !== location.hostname) return;
+        e.preventDefault();
+        loader.classList.remove('hidden');
+        loader.style.opacity = '0';
+        loader.offsetHeight;
+        loader.style.transition = 'opacity ' + FADE + 'ms ease';
+        loader.style.opacity = '1';
+        setTimeout(function() { window.location.href = href; }, FADE);
+      });
+    })();
+  </script>
+</body>
+</html>

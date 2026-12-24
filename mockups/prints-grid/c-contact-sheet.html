@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Works — Grid C · Contact sheet</title>
+<link rel="stylesheet" href="shared.css" />
+<style>
+  body { overflow: hidden; }
+  .split { position: fixed; top: calc(var(--nav-height) + var(--bar-height)); left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 420px; }
+
+  /* The sheet: every print as a small numbered frame, all 41 on one screen */
+  .sheet { overflow-y: auto; padding: 24px 32px 48px; }
+  .strip { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--divider); }
+  .strip:first-child { border-top: 0; }
+  .strip[hidden] { display: none; }
+  .strip-label { font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); line-height: 1.8; padding-top: 2px; }
+  .strip-label b { display: block; font-weight: normal; color: var(--black); }
+  .frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+  .f { position: relative; text-align: left; padding: 0; }
+  .f .sq { aspect-ratio: 1; background: var(--floor); display: flex; align-items: center; justify-content: center; padding: 6px; outline: 1px solid transparent; outline-offset: 0; transition: outline-color .12s; }
+  .f img { max-width: 100%; max-height: 100%; }
+  .f.sold img { opacity: .5; }
+  .f .no { display: flex; justify-content: space-between; margin-top: 5px; font-size: 8px; letter-spacing: .2em; color: var(--muted); }
+  .f .no em { font-style: normal; color: var(--black); letter-spacing: .25em; }
+  .f:hover .sq { outline-color: var(--hair); }
+  .f[aria-current="true"] .sq { outline: 1px solid var(--black); background: var(--white); }
+  .f[aria-current="true"] .no { color: var(--black); }
+
+  /* Loupe: the selected print, large, with everything needed to buy */
+  .loupe { border-left: 1px solid var(--divider); display: flex; flex-direction: column; min-height: 0; }
+  .loupe-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 32px 40px 20px; }
+  .loupe-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border: 1px solid var(--black); padding: 10px; background: var(--white); }
+  .loupe-info { padding: 20px 40px 28px; border-top: 1px solid var(--divider); }
+  .plate { font-size: 9px; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .title { font-size: 13px; font-weight: normal; letter-spacing: .2em; text-transform: uppercase; }
+  .edition { font-size: 10px; color: var(--muted); margin: 6px 0 14px; }
+  .sizes { font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; line-height: 1.8; }
+  .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .acquire { background: var(--black); color: var(--white); padding: 12px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; text-align: center; text-decoration: none; transition: opacity .15s; }
+  .acquire:hover { opacity: .75; }
+  .actions .chip { padding: 12px 14px; }
+  .hint { margin-top: 12px; font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .split { position: static; display: block; padding-top: calc(var(--nav-height) + var(--bar-height)); padding-bottom: 210px; }
+    .sheet { overflow: visible; padding: 16px; }
+    .strip { grid-template-columns: 1fr; gap: 8px; }
+    .strip-label b { display: inline; margin-right: 8px; }
+    .frames { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .f .no span { display: none; }
+    /* Loupe docks to the bottom as a mini player */
+    .loupe { position: fixed; left: 0; right: 0; bottom: 0; flex-direction: row; background: var(--white); border-left: 0; border-top: 1px solid var(--black); z-index: 80; height: 190px; }
+    .loupe-stage { flex: 0 0 120px; padding: 12px; }
+    .loupe-stage img { padding: 4px; }
+    .loupe-info { flex: 1; border-top: 0; padding: 14px 16px 14px 4px; overflow: hidden; }
+    .edition { margin: 4px 0 8px; } .sizes, .hint { display: none; }
+    .actions { grid-template-columns: 1fr; }
+    .actions .chip { display: none; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div><button class="hamburger" aria-label="Open menu">&#9776;</button></div>
+  <a class="nav-brand" href="/">Fola Adeleke®</a>
+  <div class="nav-right"><a class="nav-contact" href="/contact">Contact</a></div>
+</nav>
+<div class="bar">
+  <div class="seg" role="group" aria-label="View">
+    <a class="chip" href="/prints/" aria-pressed="false">Wall</a>
+    <button class="chip" aria-pressed="true">Index</button>
+  </div>
+  <div class="bar-rooms" id="rooms"></div>
+  <div class="bar-right"><span class="count" id="count"></span></div>
+</div>
+<div class="split">
+  <div class="sheet" id="sheet"></div>
+  <aside class="loupe" aria-live="polite">
+    <div class="loupe-stage"><img id="lImg" alt="" /></div>
+    <div class="loupe-info">
+      <div class="plate"><span id="lNo"></span><span id="lRoom"></span></div>
+      <h1 class="title" id="lTitle"></h1>
+      <div class="edition" id="lEdition"></div>
+      <div class="sizes" id="lSizes"></div>
+      <div class="actions">
+        <a class="acquire" id="lBuy" target="_blank" rel="noopener">Acquire print</a>
+        <a class="chip" id="lWall">See on the wall &#8594;</a>
+      </div>
+      <p class="hint">&#8592; &#8594; to step through</p>
+    </div>
+  </aside>
+</div>
+<script src="shared.js"></script>
+<script>
+  loadPrints().then(function (rooms) {
+    var sheet = document.getElementById('sheet');
+    var all = [];
+    sheet.innerHTML = rooms.map(function (r) {
+      return '<section class="strip" data-key="' + r.key + '"><div class="strip-label"><b>' + r.numeral + '</b>' + (r.numeral !== 'Entrance' ? r.name : 'New work') + '</div><div class="frames">' +
+        r.prints.map(function (p) {
+          p.i = all.push(p) - 1;
+          return '<button class="f' + (p.sold ? ' sold' : '') + '" data-i="' + p.i + '" aria-label="' + p.title + '">' +
+            '<div class="sq"><img src="' + p.img + '" alt="" loading="lazy" decoding="async" /></div>' +
+            '<div class="no"><em>' + pad(p.n) + '</em><span>' + (p.isNew ? 'New' : '£' + p.from) + '</span></div></button>';
+        }).join('') + '</div></section>';
+    }).join('');
+
+    var frames = sheet.querySelectorAll('.f'), cur = -1;
+    function show(i) {
+      var p = all[i]; if (!p) return; cur = i;
+      frames.forEach(function (f) { f.setAttribute('aria-current', +f.dataset.i === i); });
+      lImg.src = p.img; lImg.alt = p.title + ' — fine art print by Fola Adeleke';
+      lNo.textContent = 'No. ' + pad(p.n) + (p.isNew ? ' · New' : '');
+      lRoom.textContent = p.room;
+      lTitle.textContent = p.title;
+      lEdition.textContent = p.edition;
+      lSizes.innerHTML = p.sizes.join('<br />');
+      lBuy.href = p.shop; lWall.href = wallLink(p.slug);
+    }
+    sheet.addEventListener('mouseover', function (e) { var f = e.target.closest('.f'); if (f && matchMedia('(hover: hover)').matches) show(+f.dataset.i); });
+    sheet.addEventListener('focusin', function (e) { var f = e.target.closest('.f'); if (f) show(+f.dataset.i); });
+    sheet.addEventListener('click', function (e) { var f = e.target.closest('.f'); if (f) show(+f.dataset.i); });
+    addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      var visible = all.filter(function (p) { return !frames[p.i].closest('.strip').hidden; });
+      var pos = visible.indexOf(all[cur]) + (e.key === 'ArrowRight' ? 1 : -1);
+      if (visible[pos]) { show(visible[pos].i); frames[visible[pos].i].scrollIntoView({ block: 'nearest' }); }
+      e.preventDefault();
+    });
+
+    document.getElementById('count').textContent = all.length + ' works';
+    roomChips(document.getElementById('rooms'), rooms, function (key) {
+      sheet.querySelectorAll('.strip').forEach(function (s) { s.hidden = key && s.dataset.key !== key; });
+      var first = sheet.querySelector('.strip:not([hidden]) .f'); if (first) show(+first.dataset.i);
+    });
+    show(0);
+  });
+</script>
+</body>
+</html>

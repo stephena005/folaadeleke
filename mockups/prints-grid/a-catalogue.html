@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Works — Grid A · Catalogue</title>
+<link rel="stylesheet" href="shared.css" />
+<style>
+  main { padding: calc(var(--nav-height) + var(--bar-height)) 32px 80px; }
+  .room { padding-top: 48px; scroll-margin-top: calc(var(--nav-height) + var(--bar-height)); }
+  .room-head { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: baseline; padding-bottom: 20px; border-bottom: 1px solid var(--black); margin-bottom: 28px; }
+  .room-head .numeral { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+  .room-head h2 { font-size: 13px; font-weight: normal; letter-spacing: .24em; text-transform: uppercase; margin-top: 8px; }
+  .room-head p { font-size: 11px; font-style: italic; color: var(--muted); line-height: 1.8; }
+  .room-head p span { font-style: normal; font-size: 9px; letter-spacing: .25em; text-transform: uppercase; margin-left: 12px; }
+
+  .grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 40px 28px; }
+  .tile { position: relative; text-decoration: none; display: block; }
+  /* The mat: every print uncropped on a fixed 4:5 sheet, so rows line up */
+  .mat { aspect-ratio: 4 / 5; border: 1px solid var(--hair); padding: 9%; display: flex; align-items: center; justify-content: center; transition: border-color .15s; }
+  .mat img { max-width: 100%; max-height: 100%; width: auto; height: auto; background: var(--floor); }
+  .tile:hover .mat, .tile:focus-visible .mat { border-color: var(--black); }
+  .tile .flag { position: absolute; top: -9px; right: -1px; }
+  .tile.sold img { opacity: .5; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
+  .meta b { display: block; font-weight: normal; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 4px; }
+  .meta span { font-size: 9px; letter-spacing: .1em; color: var(--muted); }
+  .meta .no { font-size: 9px; letter-spacing: .2em; color: var(--muted); white-space: nowrap; }
+  .buy { position: absolute; left: 50%; bottom: calc(9% - 4px); transform: translate(-50%, 6px); opacity: 0; background: var(--black); color: var(--white); padding: 6px 12px; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; transition: opacity .15s, transform .15s; }
+  .cell { position: relative; }
+  .cell:hover .buy, .buy:focus-visible { opacity: 1; transform: translate(-50%, 0); }
+  .cell[hidden] { display: none; }
+
+  /* Compact density drops the tombstone to title only */
+  .dense .meta span, .dense .meta .no { display: none; }
+  .dense .grid { gap: 24px 16px; }
+
+  @media (max-width: 900px) {
+    main { padding-left: 16px; padding-right: 16px; }
+    .room-head { grid-template-columns: 1fr; gap: 10px; }
+    .grid { grid-template-columns: repeat(var(--mcols, 2), minmax(0, 1fr)); gap: 28px 14px; }
+    .buy { display: none; }
+    #density { display: none; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div><button class="hamburger" aria-label="Open menu">&#9776;</button></div>
+  <a class="nav-brand" href="/">Fola Adeleke®</a>
+  <div class="nav-right"><a class="nav-contact" href="/contact">Contact</a></div>
+</nav>
+<div class="bar">
+  <div class="seg" role="group" aria-label="View">
+    <a class="chip" href="/prints/" aria-pressed="false">Wall</a>
+    <button class="chip" aria-pressed="true">Grid</button>
+  </div>
+  <div class="bar-rooms" id="rooms"></div>
+  <div class="bar-right">
+    <span class="count" id="count"></span>
+    <div class="seg" id="density" role="group" aria-label="Density">
+      <button class="chip" data-cols="3" aria-pressed="false">L</button>
+      <button class="chip" data-cols="4" aria-pressed="true">M</button>
+      <button class="chip" data-cols="6" aria-pressed="false">S</button>
+    </div>
+  </div>
+</div>
+<main id="main"></main>
+<script src="shared.js"></script>
+<script>
+  loadPrints().then(function (rooms) {
+    var main = document.getElementById('main');
+    main.innerHTML = rooms.map(function (r) {
+      return '<section class="room" id="' + r.key + '">' +
+        '<div class="room-head"><div><div class="numeral">' + r.numeral + '</div><h2>' + r.name + '</h2></div>' +
+        '<p>' + r.blurb + '<span>' + r.prints.length + (r.prints.length === 1 ? ' work' : ' works') + '</span></p></div>' +
+        '<div class="grid">' + r.prints.map(function (p) {
+          return '<div class="cell">' +
+            '<a class="tile' + (p.sold ? ' sold' : '') + '" href="' + wallLink(p.slug) + '">' +
+              (p.isNew ? '<span class="flag">New</span>' : '') +
+              '<div class="mat"><img src="' + p.img + '" alt="' + p.title + ' — fine art print by Fola Adeleke" loading="lazy" decoding="async" /></div>' +
+              '<div class="meta"><div><b>' + p.title + '</b><span>' + p.edition + ' · from £' + p.from + '</span></div><span class="no">No. ' + pad(p.n) + '</span></div>' +
+            '</a>' +
+            '<a class="buy" href="' + p.shop + '" target="_blank" rel="noopener">Buy</a>' +
+          '</div>';
+        }).join('') + '</div></section>';
+    }).join('');
+
+    var total = rooms.reduce(function (s, r) { return s + r.prints.length; }, 0);
+    document.getElementById('count').textContent = total + ' works';
+
+    roomChips(document.getElementById('rooms'), rooms, function (key) {
+      main.querySelectorAll('.room').forEach(function (s) { s.hidden = key && s.id !== key; });
+      window.scrollTo({ top: 0 });
+    });
+
+    document.getElementById('density').addEventListener('click', function (e) {
+      var b = e.target.closest('.chip'); if (!b) return;
+      this.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b); });
+      main.style.setProperty('--cols', b.dataset.cols);
+      main.classList.toggle('dense', b.dataset.cols === '6');
+    });
+  });
+</script>
+</body>
+</html>

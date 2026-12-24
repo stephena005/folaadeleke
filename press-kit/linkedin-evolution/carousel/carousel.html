@@ -1,0 +1,101 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Carousel</title>
+<style>
+@page{size:1080px 1350px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#888;font-family:"American Typewriter","Courier New",monospace;color:#000}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;background:#fff;padding:80px 80px;display:flex;flex-direction:column;page-break-after:always;break-after:page}
+.s.dark{background:#000;color:#fff}
+.tag{font-size:22px;letter-spacing:.28em;text-transform:uppercase;color:#777}
+.dark .tag{color:#aaa}
+h1{font-weight:400;font-size:92px;line-height:1.05;letter-spacing:.02em;margin-top:40px}
+h2{font-weight:400;font-size:60px;line-height:1.1;margin-top:26px}
+p{font-size:30px;line-height:1.5;margin-top:24px}
+.shot{width:920px;height:575px;border:1px solid #ccc;box-shadow:0 18px 50px rgba(0,0,0,.18);background:#eee url() center/cover;margin-top:36px}
+.dark .shot{border-color:#333;box-shadow:none}
+.stat{margin-top:auto;display:flex;align-items:flex-end;gap:28px;border-top:2px solid currentColor;padding-top:30px}
+.stat b{font-weight:400;font-size:150px;line-height:.9}
+.stat span{font-size:26px;line-height:1.35;letter-spacing:.06em;text-transform:uppercase;padding-bottom:10px}
+.foot{position:absolute;left:80px;right:80px;bottom:44px;display:flex;justify-content:space-between;font-size:20px;letter-spacing:.2em;color:#999;text-transform:uppercase}
+.stat+.foot{display:none}
+.pad{height:70px}
+ul{list-style:none;margin-top:30px}
+li{font-size:32px;line-height:1.45;padding:18px 0;border-top:1px solid #444}
+li b{font-weight:400;display:block;font-size:22px;letter-spacing:.2em;color:#aaa;text-transform:uppercase}
+svg text{font-family:"American Typewriter","Courier New",monospace}
+</style></head><body>
+
+<section class="s dark">
+  <div class="tag">Fola Adeleke® · Building in public</div>
+  <h1 style="margin-top:auto">8 months of my home page.</h1>
+  <p style="margin-bottom:auto;color:#ccc;max-width:820px">From a countdown clock to a gallery wall, and what each version did for a first-time visitor.</p>
+  <div class="tag" style="margin-bottom:20px">Swipe →</div>
+</section>
+
+<section class="s">
+  <div class="tag">April 17 · The countdown</div>
+  <h2>"Something is coming."</h2>
+  <div class="shot" style="background-image:url(../01-apr-countdown-desktop.png)"></div>
+  <p>A clock and an email box. Nothing to look at, nothing to do but wait.</p>
+  <div class="stat"><b>73%</b><span>of visitors left<br>without engaging</span></div>
+</section>
+
+<section class="s">
+  <div class="tag">April 22 · The launch</div>
+  <h2>People could finally see the work.</h2>
+  <div class="shot" style="background-image:url(../02-apr-shop-desktop.png)"></div>
+  <p>A gallery hero and a way to join the list. Better, but still a shop front, not a gallery.</p>
+  <div class="stat"><b>57%</b><span>bounce in May</span></div>
+</section>
+
+<section class="s dark">
+  <div class="tag">June · It felt like a place</div>
+  <h2>A music pill. A propeller loader. A press page.</h2>
+  <div class="shot" style="background-image:url(../03-jun-music-desktop.png)"></div>
+  <p style="color:#ccc">None of it sold anything. It made the site feel like one world, not a list of pages.</p>
+  <div class="stat"><b>29%</b><span>bounce in June</span></div>
+</section>
+
+<section class="s">
+  <div class="tag">September · The page started to speak</div>
+  <h2>A statement, a hero, and reasons to trust.</h2>
+  <div class="shot" style="background-image:url(../04-sep-hero-desktop.png)"></div>
+  <p>"Layered memory. Living colour." Plus a certificate of authenticity with every edition and a clear AI-assisted note.</p>
+  <div class="stat"><b>15%</b><span>bounce in September</span></div>
+</section>
+
+<section class="s dark">
+  <div class="tag">October · The Drift Wall</div>
+  <h2>The home page became the gallery wall.</h2>
+  <div class="shot" style="background-image:url(../05-oct-drift-wall-desktop.png)"></div>
+  <p style="color:#ccc">Each new print is hung as it's released. We dropped "From £" so the first thing you see is the art, not the price.</p>
+  <div class="stat"><b>10%</b><span>bounce · avg visit<br>56s → 81s</span></div>
+</section>
+
+<section class="s">
+  <div class="tag">Bounce rate by month · home page</div>
+  <h2>Most of the drop came before the wall.</h2>
+  <svg viewBox="0 0 920 520" width="920" height="520" style="margin-top:30px">
+    <g stroke="#ddd"><line x1="40" y1="20" x2="900" y2="20"/><line x1="40" y1="166" x2="900" y2="166"/><line x1="40" y1="288" x2="900" y2="288"/><line x1="40" y1="410" x2="900" y2="410"/></g>
+    <g font-size="18" fill="#888"><text x="0" y="26">80%</text><text x="0" y="172">50%</text><text x="0" y="294">25%</text><text x="8" y="416">0</text></g>
+    <polyline fill="none" stroke="#000" stroke-width="4" points="70,52 160,134 250,269 340,273 430,332 520,336 610,359 700,340 790,264"/>
+    <g fill="#000"><circle cx="70" cy="52" r="8"/><circle cx="160" cy="134" r="8"/><circle cx="250" cy="269" r="8"/><circle cx="340" cy="273" r="8"/><circle cx="430" cy="332" r="8"/><circle cx="520" cy="336" r="8"/><circle cx="610" cy="359" r="9"/><circle cx="700" cy="340" r="8"/><circle cx="790" cy="264" r="8"/></g>
+    <g font-size="24" font-weight="700"><text x="96" y="58">73%</text><text x="578" y="342">10%</text></g>
+    <g font-size="19" fill="#555" text-anchor="middle"><text x="70" y="450">Apr</text><text x="160" y="450">May</text><text x="250" y="450">Jun</text><text x="340" y="450">Jul</text><text x="430" y="450">Aug</text><text x="520" y="450">Sep</text><text x="610" y="450">Oct</text><text x="700" y="450">Nov</text><text x="790" y="450">Dec*</text></g>
+    <line x1="610" y1="20" x2="610" y2="410" stroke="#000" stroke-dasharray="6 6"/>
+    <text x="620" y="44" font-size="19" fill="#000">Drift Wall, Oct 7</text>
+  </svg>
+  <p>The music, the transitions and the statement did most of the work. The wall added the last stretch and longer visits.</p>
+  <div class="foot" style="bottom:44px"><span>*Dec to the 21st</span><span>GA4 · foladeleke.com home page</span></div>
+</section>
+
+<section class="s dark">
+  <div class="tag">What I learned</div>
+  <ul style="margin-top:50px">
+    <li><b>01</b>Make it feel alive before you make it clever.</li>
+    <li><b>02</b>Trust signals earn the second scroll.</li>
+    <li><b>03</b>Lead with the art, not the price.</li>
+    <li><b>04</b>The home page isn't where most new people arrive. They land on a print page, then explore. The wall is for those who come looking for the artist.</li>
+  </ul>
+  <div style="margin-top:auto"><div class="tag">foladeleke.com</div></div>
+</section>
+</body></html>

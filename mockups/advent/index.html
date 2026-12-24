@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  MOCKUP — "Twelve Doors" calendar for the Twelve Days of Christmas (25 December – 5 January).
+  Not a live page: it lives under /mockups/ and is noindex. The bar at the
+  top simulates the date so every door state can be reviewed. Door content
+  here is placeholder; in production, doors must not be readable before
+  their day (commit per day, or serve from the Worker).
+-->
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Twelve Doors — Fola Adeleke&#174;</title>
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --paper:#faf9f7; --card:#ffffff; --ink:#111111; --ink-soft:#4f4f4f;
+      --label:#6f6f6f; --rule:#dcdcdc; --black:#000; --white:#fff;
+      --footer-bg:#f2f0ed; --footer-ink:#666666;
+      --rev-label:#9a9a9a; --rev-body:#c9c9c9;
+      --mono:'Courier New', Courier, monospace;
+    }
+    body { font-family:var(--mono); background:var(--paper); color:var(--ink);
+      min-height:100vh; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+    :focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+    a { color:var(--ink); }
+    button { font-family:inherit; cursor:pointer; }
+
+    /* Mockup-only date simulator */
+    .sim { background:var(--black); color:var(--rev-body); font-size:10px; letter-spacing:0.2em;
+      text-transform:uppercase; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center;
+      justify-content:center; padding:9px 16px; }
+    .sim span { color:var(--rev-label); }
+    .sim button { background:none; border:1px solid rgba(255,255,255,0.3); color:var(--rev-body);
+      font-size:10px; letter-spacing:0.18em; text-transform:uppercase; padding:5px 9px; }
+    .sim button[aria-pressed="true"] { background:var(--white); color:var(--black); border-color:var(--white); }
+
+    nav { height:56px; background:var(--card); border-bottom:1px solid var(--ink);
+      display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:0 24px; }
+    .nav-brand { text-align:center; font-size:13px; letter-spacing:0.26em; text-transform:uppercase;
+      text-decoration:none; color:var(--ink); }
+    .nav-link { font-size:11px; letter-spacing:0.2em; text-transform:uppercase; text-decoration:none; color:var(--label); }
+    .nav-link:hover { color:var(--ink); text-decoration:underline; }
+    .nav-left { justify-self:start; } .nav-right { justify-self:end; }
+
+    header.intro { text-align:center; padding:64px 24px 40px; max-width:640px; margin:0 auto; }
+    .eyebrow { font-size:10px; letter-spacing:0.35em; text-transform:uppercase; color:var(--label); margin-bottom:22px; }
+    h1 { font-size:clamp(30px, 6vw, 52px); font-weight:normal; letter-spacing:0.16em; text-transform:uppercase;
+      line-height:1.15; margin-bottom:24px; }
+    .lede { font-size:13px; line-height:1.9; letter-spacing:0.05em; color:var(--ink-soft); max-width:46ch; margin:0 auto; }
+    .next { margin-top:34px; display:inline-flex; gap:14px; align-items:baseline; border-top:1px solid var(--rule);
+      border-bottom:1px solid var(--rule); padding:12px 4px; }
+    .next .k { font-size:10px; letter-spacing:0.3em; text-transform:uppercase; color:var(--label); }
+    .next .v { font-size:20px; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; }
+
+    .grid { list-style:none; display:grid; grid-template-columns:repeat(4, 1fr); gap:1px;
+      background:var(--ink); border:1px solid var(--ink); max-width:1040px; width:calc(100% - 48px);
+      margin:0 auto 72px; }
+    .door { position:relative; aspect-ratio:3 / 4; background:var(--card); }
+    .door > button, .door > div { position:absolute; inset:0; width:100%; height:100%; border:0;
+      background:none; text-align:left; color:inherit; display:flex; flex-direction:column;
+      justify-content:space-between; padding:16px; }
+    .num { font-size:clamp(40px, 6vw, 72px); letter-spacing:-0.02em; line-height:1; }
+    .meta { font-size:10px; letter-spacing:0.28em; text-transform:uppercase; color:var(--label); }
+    .meta b { font-weight:normal; color:var(--ink); }
+
+    /* shut: not yet */
+    .door.shut .num { color:var(--label); }
+    .door.shut > div::after { content:""; position:absolute; top:16px; right:16px; width:14px; height:14px;
+      border:1px solid var(--rule); }
+
+    /* today: inverted */
+    .door.today { background:var(--black); color:var(--white); }
+    .door.today .meta { color:var(--rev-label); }
+    .door.today .meta b { color:var(--white); }
+    .door.today .open-cta { font-size:11px; letter-spacing:0.25em; text-transform:uppercase;
+      border:1px solid var(--white); padding:11px 0; text-align:center; transition:opacity 0.15s; }
+    .door.today button:hover .open-cta { opacity:0.75; }
+
+    /* opened: image behind */
+    .door.opened { background:var(--black); }
+    .door.opened img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .door.opened > button { justify-content:flex-end; padding:0; }
+    .door.opened .strip { position:relative; background:var(--card); border-top:1px solid var(--ink);
+      padding:10px 12px; display:flex; justify-content:space-between; gap:8px; font-size:10px;
+      letter-spacing:0.22em; text-transform:uppercase; }
+    .door.opened .strip .t { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .door.opened .strip .s { color:var(--label); flex-shrink:0; }
+    .door.opened button:hover img { opacity:0.85; }
+    .door.opened img { transition:opacity 0.15s; }
+    .door.finale-shut { background:var(--card); }
+
+    footer { text-align:center; padding:26px 24px; background:var(--footer-bg); border-top:1px solid var(--rule);
+      font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--footer-ink); margin-top:auto; }
+
+    /* modal */
+    .scrim { position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; align-items:center;
+      justify-content:center; padding:20px; z-index:10; }
+    .scrim.on { display:flex; animation:fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+    .modal { background:var(--card); border:1px solid var(--ink); width:100%; max-width:460px;
+      max-height:calc(100vh - 40px); overflow:auto; position:relative; }
+    .modal .media { aspect-ratio:4 / 3; background:var(--black); }
+    .modal .media img { width:100%; height:100%; object-fit:cover; display:block; }
+    .modal .media.veil { display:flex; align-items:center; justify-content:center; color:var(--rev-label);
+      font-size:10px; letter-spacing:0.35em; text-transform:uppercase; }
+    .modal .body { padding:32px 36px 36px; }
+    .modal h2 { font-size:18px; font-weight:normal; letter-spacing:0.18em; text-transform:uppercase; margin:12px 0 14px; }
+    .modal p { font-size:13px; line-height:1.85; letter-spacing:0.04em; color:var(--ink-soft); }
+    .modal .fine { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--label); margin-top:16px; }
+    .btn { display:block; width:100%; margin-top:24px; background:var(--black); color:var(--white); border:0;
+      font-size:12px; letter-spacing:0.2em; text-transform:uppercase; padding:16px; text-align:center;
+      text-decoration:none; transition:opacity 0.15s; }
+    .btn:hover { opacity:0.8; }
+    .gate { display:flex; margin-top:24px; }
+    .gate input { flex:1; min-width:0; border:1px solid var(--ink); border-right:0; padding:14px; font:inherit;
+      font-size:12px; letter-spacing:0.12em; outline:none; background:var(--white); }
+    .gate input::placeholder { text-transform:uppercase; color:var(--label); letter-spacing:0.2em; }
+    .gate .btn { width:auto; margin:0; padding:14px 18px; }
+    .close { position:absolute; top:0; right:0; width:44px; height:44px; background:var(--white);
+      border:0; border-left:1px solid var(--ink); border-bottom:1px solid var(--ink); font-size:18px; color:var(--ink); }
+
+    @media (max-width:820px) { .grid { grid-template-columns:repeat(3, 1fr); } }
+    @media (max-width:540px) {
+      .grid { grid-template-columns:repeat(2, 1fr); width:calc(100% - 32px); }
+      header.intro { padding:48px 20px 32px; }
+      .modal .body { padding:28px 24px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sim" role="group" aria-label="Mockup: simulate date">
+    <span>Mockup &middot; View as</span>
+    <button data-d="2026-12-24T10:00">24 Dec</button>
+    <button data-d="2026-12-25T10:00">25 Dec</button>
+    <button data-d="2026-12-29T10:00">29 Dec</button>
+    <button data-d="2027-01-01T10:00">1 Jan</button>
+    <button data-d="2027-01-05T10:00">5 Jan</button>
+    <button data-d="2027-01-07T10:00">7 Jan</button>
+  </div>
+
+  <nav>
+    <div class="nav-left"><a class="nav-link" href="/">Home</a></div>
+    <a class="nav-brand" href="/">Fola&nbsp;Adeleke&#174;</a>
+    <div class="nav-right"><a class="nav-link" href="/prints">Prints</a></div>
+  </nav>
+
+  <header class="intro">
+    <p class="eyebrow" id="eyebrow">The Twelve Days &middot; 25 December&ndash;5 January</p>
+    <h1>Twelve<br />Doors</h1>
+    <p class="lede" id="lede">One door a day from Christmas Day to Twelfth Night. Wallpapers, puzzles, small favours &mdash; and behind the last, a new print.</p>
+    <div class="next" id="next"><span class="k" id="nextK">Next door in</span><span class="v" id="nextV">--:--:--</span></div>
+  </header>
+
+  <ol class="grid" id="grid" aria-label="Advent doors"></ol>
+
+  <footer>Fola Adeleke&#174; &nbsp;&middot;&nbsp; <a href="/">folaadeleke.com</a></footer>
+
+  <div class="scrim" id="scrim" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <button class="close" id="mClose" aria-label="Close">&times;</button>
+      <div class="media" id="mMedia"></div>
+      <div class="body">
+        <p class="eyebrow" id="mEyebrow" style="margin:0"></p>
+        <h2 id="mTitle"></h2>
+        <p id="mCopy"></p>
+        <div id="mAction"></div>
+        <p class="fine" id="mFine"></p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // d = door number (1 = Christmas Day). window = days a door's offer/puzzle stays live (null = permanent)
+  const DOORS = [
+    { d:1,  kind:'Free',    title:'Wallpaper No. 1',         img:'/images/prints/web/loud-celebration.jpg',  window:null,
+      copy:'Loud Celebration, cut for your phone and desktop. Happy Christmas.', action:{ type:'link', label:'Download wallpaper' } },
+    { d:2,  kind:'Offer',   title:'Free UK Postage',         img:'/images/prints/web/yemaya.jpg',       window:2,
+      copy:'Boxing Day. Every print ships free in the UK for 48 hours.', action:{ type:'link', label:'Shop the prints' } },
+    { d:3,  kind:'Puzzle',  title:'Find the Five',           img:'/images/prints/web/city-girls.jpg',   window:2,
+      copy:'Five differences hide in this print. Find all five and a code is yours.', action:{ type:'link', label:'Play' } },
+    { d:4,  kind:'Story',   title:'The Court Cards',         img:'/images/world/room-a-cards.png',      window:null,
+      copy:'The story behind the court cards in the Living Room deck.', action:{ type:'link', label:'Read' } },
+    { d:5,  kind:'Puzzle',  title:'Guess the Print',         img:'/images/prints/web/unapologetic.jpg', window:2,
+      copy:'One detail, cropped tight. Name the print it came from.', action:{ type:'gate', label:'Unlock' } },
+    { d:6,  kind:'Offer',   title:'Mama Comfort, Signed',    img:'/images/mama-comfort/boxed-c04.jpg',  window:2,
+      copy:'For the gift you meant to buy. Each figure ships with a handwritten card from Fola.', action:{ type:'link', label:'Shop Mama Comfort' } },
+    { d:7,  kind:'Story',   title:'The Year on the Wall',    img:'/images/world/room-a-light-1.jpg',    window:null,
+      copy:'New Year\u2019s Eve. Every print hung this year, in the order it went up.', action:{ type:'link', label:'Look back' } },
+    { d:8,  kind:'Free',    title:'Wallpaper No. 2',         img:'/images/prints/web/no-vc.jpg',        window:null,
+      copy:'New year, new lock screen. No VC, cut for your phone and desktop.', action:{ type:'link', label:'Download wallpaper' } },
+    { d:9,  kind:'Puzzle',  title:'Match the Eight',         img:'/images/prints/web/sisterhood.jpg',   window:2,
+      copy:'Eight pairs, face down. Clear the board for a code.', action:{ type:'link', label:'Play' } },
+    { d:10, kind:'Puzzle',  title:'Rearrange',               img:'/images/prints/thumbs/anniversary.jpg', window:2,
+      copy:'Nine tiles, one print. Put it back together.', action:{ type:'link', label:'Play' } },
+    { d:11, kind:'Buyers',  title:'A First Look',            img:'/images/prints/thumbs/bearing-fruit.jpg', window:null,
+      copy:'Collectors see tomorrow\u2019s print a day early. Check your inbox.', action:{ type:'none' } },
+    { d:12, kind:'Finale',  title:'Plate No. 54',            img:null,                                   window:1,
+      copy:'Twelfth Night. A new print, hung at the Entrance today. Edition of 15. The first 24 hours come signed with a note.', action:{ type:'link', label:'See the print' } },
+  ];
+
+  let now = new Date('2026-12-29T10:00');
+  const grid = document.getElementById('grid');
+  const pad = n => String(n).padStart(2, '0');
+  const START = new Date('2026-12-25T09:00');
+  const openAt = d => new Date(START.getTime() + (d - 1) * 864e5);
+  const dayLabel = d => openAt(d).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+
+  function state(door) {
+    const start = openAt(door.d);
+    if (now < start) return 'shut';
+    const end = door.window ? new Date(start.getTime() + door.window * 864e5) : null;
+    const today = now - start < 864e5;
+    if (today) return 'today';
+    return end && now >= end ? 'expired' : 'opened';
+  }
+
+  function render() {
+    grid.innerHTML = '';
+    DOORS.forEach(door => {
+      const s = state(door);
+      const li = document.createElement('li');
+      li.className = 'door ' + (s === 'expired' ? 'opened' : s);
+      const label = dayLabel(door.d);
+      if (s === 'shut') {
+        li.innerHTML = `<div aria-label="Door ${door.d}, opens ${label}"><span class="num">${door.d}</span>
+          <span class="meta">Opens <b>${label}</b></span></div>`;
+      } else if (s === 'today') {
+        li.innerHTML = `<button aria-label="Open door ${door.d}"><span><span class="num">${door.d}</span></span>
+          <span><span class="meta" style="display:block;margin-bottom:12px"><b>Today</b> &middot; ${door.kind}</span>
+          <span class="open-cta" style="display:block">Open</span></span></button>`;
+      } else {
+        const img = door.img ? `<img src="${door.img}" alt="" loading="lazy" />` : '';
+        const tag = s === 'expired' ? 'Closed' : door.kind;
+        li.innerHTML = `${img}<button aria-label="Door ${door.d}: ${door.title}"><span class="strip">
+          <span class="t">${pad(door.d)} &middot; ${door.title}</span><span class="s">${tag}</span></span></button>`;
+      }
+      const btn = li.querySelector('button');
+      if (btn) btn.addEventListener('click', () => openModal(door, s));
+      grid.appendChild(li);
+    });
+
+    // header + countdown
+    const first = openAt(1), last = openAt(12);
+    const nextDoor = DOORS.find(x => openAt(x.d) > now);
+    const nk = document.getElementById('nextK'), nv = document.getElementById('nextV');
+    const next = document.getElementById('next');
+    next.style.display = '';
+    if (now < first) { nk.textContent = 'Door 1 opens in'; nv.textContent = countdown(first); }
+    else if (nextDoor) { nk.textContent = `Door ${nextDoor.d} in`; nv.textContent = countdown(openAt(nextDoor.d)); }
+    else if (now - last < 864e5) { nk.textContent = 'Last door'; nv.textContent = 'Open now'; }
+    else {
+      next.style.display = 'none';
+      document.getElementById('eyebrow').innerHTML = 'The Twelve Days &middot; Closed';
+      document.getElementById('lede').textContent = 'All twelve doors are open. The free ones stay free; the offers have ended. See you next Christmas.';
+    }
+  }
+
+  function countdown(t) {
+    let s = Math.max(0, Math.floor((t - now) / 1000));
+    const h = Math.floor(s / 3600); s %= 3600;
+    return `${pad(h)}:${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
+  }
+
+  const scrim = document.getElementById('scrim');
+  function openModal(door, s) {
+    const media = document.getElementById('mMedia');
+    media.className = 'media';
+    media.innerHTML = door.img ? `<img src="${door.img}" alt="${door.title}" />` : '';
+    if (!door.img) { media.classList.add('veil'); media.textContent = 'Plate No. 54'; }
+    document.getElementById('mEyebrow').innerHTML = `Door ${door.d} &middot; ${door.kind}`;
+    document.getElementById('mTitle').textContent = door.title;
+    const act = document.getElementById('mAction'), fine = document.getElementById('mFine');
+    fine.textContent = '';
+    if (s === 'expired') {
+      document.getElementById('mCopy').textContent = 'This door’s window has closed. The next ones go to the newsletter first.';
+      act.innerHTML = `<a class="btn" href="/newsletter.html">Join the newsletter</a>`;
+    } else {
+      document.getElementById('mCopy').textContent = door.copy;
+      if (door.action.type === 'gate') {
+        act.innerHTML = `<form class="gate" onsubmit="event.preventDefault();this.outerHTML='<p class=&quot;fine&quot; style=&quot;margin-top:24px&quot;>Code sent. Check your inbox.</p>'">
+          <input type="email" required placeholder="Your email" aria-label="Email" />
+          <button class="btn">${door.action.label}</button></form>`;
+        fine.textContent = 'Single-use code. Subscribers only.';
+      } else if (door.action.type === 'link') {
+        act.innerHTML = `<a class="btn" href="#" onclick="return false">${door.action.label} &rarr;</a>`;
+      } else act.innerHTML = '';
+      if (door.window) fine.textContent ||= `Open for ${door.window * 24} hours.`;
+    }
+    scrim.classList.add('on'); scrim.setAttribute('aria-hidden', 'false');
+    document.getElementById('mClose').focus();
+  }
+  function closeModal() { scrim.classList.remove('on'); scrim.setAttribute('aria-hidden', 'true'); }
+  document.getElementById('mClose').addEventListener('click', closeModal);
+  scrim.addEventListener('click', e => { if (e.target === scrim) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  document.querySelectorAll('.sim button').forEach(b => {
+    b.addEventListener('click', () => {
+      now = new Date(b.dataset.d);
+      document.querySelectorAll('.sim button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      document.getElementById('eyebrow').innerHTML = 'The Twelve Days &middot; 25 December&ndash;5 January';
+      document.getElementById('lede').innerHTML = 'One door a day from Christmas Day to Twelfth Night. Wallpapers, puzzles, small favours &mdash; and behind the last, a new print.';
+      render();
+    });
+  });
+  document.querySelector('.sim button[data-d="2026-12-29T10:00"]').setAttribute('aria-pressed', 'true');
+  render();
+  setInterval(() => { now = new Date(now.getTime() + 1000); const v = document.getElementById('nextV');
+    const nd = DOORS.find(x => openAt(x.d) > now); if (nd) v.textContent = countdown(openAt(nd.d)); else if (now < openAt(1)) v.textContent = countdown(openAt(1)); }, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Works — Grid B · Salon hang</title>
+<link rel="stylesheet" href="shared.css" />
+<style>
+  main { padding: calc(var(--nav-height) + var(--bar-height) + 32px) 32px 80px; }
+  .room { margin-bottom: 36px; }
+  .room[hidden] { display: none; }
+  .room-label { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+  .room-label b { font-weight: normal; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; }
+  .room-label span { font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
+  .room-label i { flex: 1; height: 1px; background: var(--divider); align-self: center; }
+
+  /* Justified rows: every print at its true proportions, no cropping */
+  .row { display: flex; gap: var(--gap); margin-bottom: var(--gap); }
+  :root { --gap: 10px; }
+  .p { position: relative; display: block; flex: 0 0 auto; overflow: hidden; background: var(--floor); text-decoration: none; }
+  .p img { width: 100%; height: 100%; transition: opacity .2s; }
+  .p.sold img { opacity: .5; }
+  .p .flag { position: absolute; top: 6px; left: 6px; }
+  .cap { position: absolute; inset: auto 0 0 0; padding: 28px 10px 9px; background: linear-gradient(transparent, rgba(0,0,0,.72)); color: var(--white); opacity: 0; transform: translateY(4px); transition: opacity .18s, transform .18s; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+  .cap b { font-weight: normal; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+  .cap span { font-size: 9px; letter-spacing: .1em; white-space: nowrap; opacity: .85; }
+  .p:hover .cap, .p:focus-visible .cap { opacity: 1; transform: none; }
+  .p:hover img { opacity: .92; }
+
+  .zoom { display: flex; align-items: center; gap: 10px; }
+  .zoom input { width: 120px; accent-color: #000; }
+  .zoom span { font-size: 12px; line-height: 1; }
+
+  @media (hover: none) { .cap { opacity: 1; transform: none; } }
+  @media (max-width: 900px) {
+    main { padding-left: 16px; padding-right: 16px; }
+    :root { --gap: 6px; }
+    .cap { padding: 18px 6px 6px; } .cap span { display: none; } .cap b { font-size: 8px; }
+    .zoom input { width: 80px; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div><button class="hamburger" aria-label="Open menu">&#9776;</button></div>
+  <a class="nav-brand" href="/">Fola Adeleke®</a>
+  <div class="nav-right"><a class="nav-contact" href="/contact">Contact</a></div>
+</nav>
+<div class="bar">
+  <div class="seg" role="group" aria-label="View">
+    <a class="chip" href="/prints/" aria-pressed="false">Wall</a>
+    <button class="chip" aria-pressed="true">Salon</button>
+  </div>
+  <div class="bar-rooms" id="rooms"></div>
+  <div class="bar-right">
+    <span class="count" id="count"></span>
+    <label class="zoom"><span aria-hidden="true">&#8722;</span><input id="zoom" type="range" min="110" max="380" value="220" aria-label="Print size" /><span aria-hidden="true">+</span></label>
+  </div>
+</div>
+<main id="main"></main>
+<script src="shared.js"></script>
+<script>
+  loadPrints().then(function (rooms) {
+    var main = document.getElementById('main');
+    var zoom = document.getElementById('zoom');
+    var filter = null;
+
+    function card(p, w, h) {
+      return '<a class="p' + (p.sold ? ' sold' : '') + '" href="' + wallLink(p.slug) + '" style="width:' + w + 'px;height:' + h + 'px">' +
+        (p.isNew ? '<span class="flag">New</span>' : '') +
+        '<img src="' + p.img + '" alt="' + p.title + ' — fine art print by Fola Adeleke" loading="lazy" decoding="async" />' +
+        '<div class="cap"><b>' + p.title + '</b><span>from £' + p.from + '</span></div></a>';
+    }
+
+    // Greedy justified layout: fill a row at the target height, then scale
+    // it so it lands exactly on the container width.
+    function rows(prints, width, target, gap) {
+      var out = [], row = [], sum = 0;
+      prints.forEach(function (p) {
+        row.push(p); sum += p.aspect;
+        if (sum * target + gap * (row.length - 1) >= width) { out.push({ items: row, sum: sum, full: true }); row = []; sum = 0; }
+      });
+      if (row.length) out.push({ items: row, sum: sum, full: false });
+      return out.map(function (r) {
+        var h = r.full ? (width - gap * (r.items.length - 1)) / r.sum : target;
+        return '<div class="row">' + r.items.map(function (p) { return card(p, Math.floor(p.aspect * h), Math.round(h)); }).join('') + '</div>';
+      }).join('');
+    }
+
+    function render() {
+      var width = main.clientWidth - parseFloat(getComputedStyle(main).paddingLeft) * 2;
+      var gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap'));
+      var target = +zoom.value * (innerWidth < 900 ? .55 : 1);
+      main.innerHTML = rooms.map(function (r) {
+        return '<section class="room"' + (filter && filter !== r.key ? ' hidden' : '') + '>' +
+          '<div class="room-label"><b>' + r.numeral + (r.numeral !== 'Entrance' ? ' · ' + r.name : '') + '</b><i></i><span>' + r.prints.length + (r.prints.length === 1 ? ' work' : ' works') + '</span></div>' +
+          rows(r.prints, width, target, gap) + '</section>';
+      }).join('');
+    }
+
+    document.getElementById('count').textContent = rooms.reduce(function (s, r) { return s + r.prints.length; }, 0) + ' works';
+    roomChips(document.getElementById('rooms'), rooms, function (key) { filter = key; render(); window.scrollTo({ top: 0 }); });
+    zoom.addEventListener('input', render);
+    addEventListener('resize', render);
+    render();
+  });
+</script>
+</body>
+</html>
