@@ -562,11 +562,12 @@ was in the menu, the sitemap and shared links. The images stayed in
 `images/world/`, including the share image `og-world.jpg`.
 
 **The room is one image, everything you buy is a layer.** The plate
-(`images/world/room-b.jpg`, 2688 × 1152, an AI render) is the backdrop.
+(`images/world/room-b-table.jpg`, 2688 × 1152, an AI render: `room-b.jpg`
+with a live-edge coffee table and the I Do greeting card composited in) is the backdrop.
 On top of it sit the real print files, mapped into each frame with a
 CSS `matrix3d` and multiplied by a light map cut from the render
 (`room-b-light-*.jpg`), so a swapped print takes on the room's sunlight.
-The figure, phone and card box are alpha cut-outs of the render, used
+The figure, phone, card box and greeting card are alpha cut-outs of the render, used
 for the hover lift. The leaning rack is a feathered patch from an edited
 render (`room-b-rack-patch.webp`). All coordinates are plate pixels in
 `window.ROOM` in `living-room/index.html`; the engine is

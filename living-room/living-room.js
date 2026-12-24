@@ -47,6 +47,14 @@
   function thumb(slug) { return '/images/prints/thumbs/' + slug + '.jpg'; }
 
   var PRODUCTS = {
+    'greeting-card': {
+      kicker: 'Greeting Card', flag: 'New', title: 'I Do Greeting Card', price: '£12',
+      priceNote: 'Envelope included · 3 or more cards save 15%',
+      desc: '“Congratulations, you two”. A 7 × 5 in (127 × 178 mm) folded card, blank inside. Cards are sent separately from prints.',
+      href: '/products/greeting-cards', cta: 'View all cards',
+      imgs: ['/images/cards/i-do.jpg'],
+      thumb: '/images/cards/i-do.jpg'
+    },
     'mama-comfort': {
       kicker: 'Collectible Figure', flag: 'Pre-order', title: 'Mama Comfort', price: '£150',
       priceNote: 'Paid in full at checkout · Est. dispatch end of February 2027',

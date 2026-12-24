@@ -47,7 +47,7 @@
   <meta name="twitter:description" content="Step into the Living Room: Fola Adeleke prints on the wall and in the rack, the Mama Comfort figure and more, styled in a sunlit West African home. Hover to explore, click to shop." />
   <meta name="twitter:image" content="https://folaadeleke.com/images/world/og-world.jpg" />
   <link rel="stylesheet" href="/living-room/living-room.css" />
-  <link rel="preload" as="image" href="/images/world/room-b.jpg" />
+  <link rel="preload" as="image" href="/images/world/room-b-table.jpg" />
 </head>
 <body>
   <!-- THE LIVING ROOM (/living-room). A 21:9 photographed room you shop by
@@ -87,7 +87,7 @@
   <h1 class="visually-hidden">The Living Room</h1>
   <main class="stage" id="stage">
     <div class="scene" id="scene">
-      <img class="plate" src="/images/world/room-b.jpg" alt="A sunlit living room: three Fola Adeleke prints above an ebony credenza with the Mama Comfort figure and a stack of framed prints leaning against it, a fiddle-leaf fig, a slate-blue sofa with adire and aso-oke cushions, and a rattan side table with a deck of Fola Adeleke playing cards." />
+      <img class="plate" src="/images/world/room-b-table.jpg" alt="A sunlit living room: three Fola Adeleke prints above an ebony credenza with the Mama Comfort figure and a stack of framed prints leaning against it, a fiddle-leaf fig, a slate-blue sofa with adire and aso-oke cushions, a live-edge wooden coffee table with an I Do greeting card standing on it, and a rattan side table with a deck of Fola Adeleke playing cards." />
       <div class="sun"></div>
       <canvas class="dust" id="dust" aria-hidden="true"></canvas>
       <div class="dim"></div>
@@ -133,6 +133,7 @@
       <a href="/products/mama-comfort">Mama Comfort</a>
       <a href="/products/propeller-wallpaper-pack">Propeller Wallpaper Collection</a>
       <a href="https://shop.folaadeleke.com/products/playing-cards">Fola Adeleke Playing Cards</a>
+      <a href="/products/greeting-cards">I Do Greeting Card</a>
       <a class="all" href="/products">All products &rarr;</a>
   </div>
 
@@ -157,7 +158,7 @@
   <script>
     // Plate pixels (2688 × 1152). Wall frames rehang from curated sets; the rack holds the rest.
     window.ROOM = {
-      w: 2688, h: 1152, pan: 'mouse', startX: .5,
+      w: 2688, h: 1152, pan: 'mouse', startX: .34,
       wall: [
         { box: [485, 150, 720, 444], quad: [[506, 168], [698, 168], [698, 421], [506, 421]],
           lift: '/images/world/room-b-mummys-boy.jpg', light: '/images/world/room-b-light-1.jpg',
@@ -174,6 +175,7 @@
         lift: '/images/world/room-b-rack.webp', light: '/images/world/room-b-light-rack.jpg',
         set: ['black-excellence', 'elders-guidance', 'saturday-function', 'we-give-thanks', 'life-of-a-masquerade', 'family-council', 'drowned-taiwo', 'drowned-kehinde', 'kingdom-we-carry', 'my-sons-father', 'husband-and-wife', 'iykyk'] },
       spots: [
+        { id: 'greeting-card', box: [970, 638, 1098, 834], lift: '/images/world/room-b-greeting-card.webp', dotY: 846 },
         { id: 'mama-comfort', box: [1200, 340, 1306, 582], lift: '/images/world/room-b-figure.webp', dotY: 430 },
         { id: 'phone',       box: [1944, 716, 2062, 760], lift: '/images/world/room-b-phone.webp' },
         { id: 'cards',       box: [2393, 626, 2451, 718], lift: '/images/world/room-b-cards.webp' }
