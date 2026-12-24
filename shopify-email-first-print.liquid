@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ email.subject }}</title>
+  <style type="text/css">
+    body, table, td, p, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+    table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; }
+    img { -ms-interpolation-mode:bicubic; border:0; height:auto; line-height:100%; outline:none; text-decoration:none; }
+    body { margin:0 !important; padding:0 !important; background-color:#faf9f7; }
+    a[x-apple-data-detectors] { color:inherit !important; text-decoration:none !important; }
+
+    @media only screen and (max-width:620px) {
+      .email-container { width:100% !important; }
+      .mobile-padding  { padding-left:24px !important; padding-right:24px !important; }
+      .mobile-heading  { font-size:26px !important; letter-spacing:0.12em !important; }
+    }
+  </style>
+</head>
+
+<body style="margin:0; padding:0; background-color:#faf9f7;">
+
+  <div style="display:none; font-size:1px; color:#faf9f7; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">
+    {{ email.preview_text }}
+  </div>
+
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#faf9f7;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+
+        <table role="presentation" class="email-container" border="0" cellpadding="0" cellspacing="0" width="560" style="max-width:560px; width:100%; background-color:#ffffff;">
+
+          <!-- HEADER -->
+          <tr>
+            <td class="mobile-padding" style="padding:22px 32px 20px; border-bottom:1px solid #111111;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+                <tr>
+                  <td align="left" style="font-family:'Courier New',Courier,monospace; font-size:13px; letter-spacing:0.26em; text-transform:uppercase; color:#111111;">
+                    Fola&nbsp;Adeleke<span style="font-size:9px; vertical-align:super; letter-spacing:0;">&reg;</span>
+                  </td>
+                  <td align="right" style="font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.24em; text-transform:uppercase; color:#6f6f6f;">
+                    Your edition
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- HEADLINE -->
+          <tr>
+            <td class="mobile-padding" style="padding:40px 32px 0;">
+              <h1 class="mobile-heading" style="margin:0; font-family:'Courier New',Courier,monospace; font-size:34px; font-weight:normal; letter-spacing:0.16em; text-transform:uppercase; color:#000000; line-height:1.2;">
+                Thank you
+              </h1>
+            </td>
+          </tr>
+          <tr>
+            <td class="mobile-padding" style="padding:22px 32px 0;">
+              {%- if customer.first_name != blank %}
+              <p style="margin:0 0 16px; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#111111;">
+                Dear {{ customer.first_name | escape }},
+              </p>
+              {%- endif %}
+              <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#111111;">
+                Thank you for bringing a Fola Adeleke print into your home. It means a great deal that this work now lives with you.
+              </p>
+            </td>
+          </tr>
+
+          <!-- THE PRINT THEY BOUGHT -->
+          {%- for line in customer.last_order.line_items %}
+            {%- assign size = line.variant.title | slice: 0, 2 %}
+            {%- if size == 'A0' or size == 'A1' or size == 'A2' or size == 'A3' %}
+          <tr>
+            <td class="mobile-padding" style="padding:32px 32px 0;">
+              {%- if line.product.featured_image %}
+              <img src="{{ line.product.featured_image | image_url: width: 1120 | prepend: 'https:' | replace: 'https:https:', 'https:' }}" width="496" alt="{{ line.product.title | escape }}, fine art print by Fola Adeleke" style="display:block; width:100%; max-width:496px; height:auto;" />
+              {%- endif %}
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="border-bottom:1px solid #dcdcdc;">
+                <tr>
+                  <td align="left" style="padding:14px 8px 16px 0; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:#111111;">
+                    {{ line.product.title | escape }}
+                  </td>
+                  <td align="right" style="padding:14px 0 16px; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#6f6f6f; white-space:nowrap;">
+                    {{ size }} print
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+            {%- endif %}
+          {%- endfor %}
+
+          <!-- EDITION + CERTIFICATE -->
+          <tr>
+            <td class="mobile-padding" style="padding:40px 32px 0;">
+              <p style="margin:0 0 18px; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:#6f6f6f; border-bottom:1px solid #111111; padding-bottom:12px;">
+                01 &nbsp;&middot;&nbsp; Your certificate
+              </p>
+              <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#111111;">
+                Your print is part of an edition of 15, accompanied by a numbered digital certificate of authenticity.
+              </p>
+            </td>
+          </tr>
+
+          <!-- CARE -->
+          <tr>
+            <td class="mobile-padding" style="padding:40px 32px 0;">
+              <p style="margin:0 0 18px; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:#6f6f6f; border-bottom:1px solid #111111; padding-bottom:12px;">
+                02 &nbsp;&middot;&nbsp; Care
+              </p>
+              <p style="margin:0; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#111111;">
+                Handle it by the edges with clean, dry hands, keep it away from direct sunlight and moisture, and back up your digital certificate alongside your purchase records.
+              </p>
+            </td>
+          </tr>
+
+          <!-- SIGN-OFF -->
+          <tr>
+            <td class="mobile-padding" style="padding:40px 32px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+                <tr>
+                  <td style="border-top:1px solid #dcdcdc; padding-top:28px;">
+                    <p style="margin:0 0 8px; font-family:Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#4f4f4f;">
+                      With gratitude,
+                    </p>
+                    <p style="margin:0; font-family:'Courier New',Courier,monospace; font-size:14px; letter-spacing:0.18em; color:#111111;">
+                      Fola Adeleke
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- FOOTER -->
+          <tr>
+            <td class="mobile-padding" style="padding:26px 32px; background-color:#f2f0ed; border-top:1px solid #dcdcdc;">
+              <p style="margin:0 0 10px; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.26em; text-transform:uppercase; color:#111111;">
+                Fola Adeleke&reg;
+              </p>
+              <p style="margin:0 0 14px; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.05em; color:#666666; line-height:1.9;">
+                &copy; {{ 'now' | date: '%Y' }} Fola Adeleke. All rights reserved.<br />
+                {{ shop.address.address1 }}, {% if shop.address.address2 != blank %}{{ shop.address.address2 }}, {% endif %}{{ shop.address.city }} {{ shop.address.zip }}
+              </p>
+              <p style="margin:0; font-family:'Courier New',Courier,monospace; font-size:11px; letter-spacing:0.03em; color:#666666; line-height:1.9;">
+                You're receiving this because you bought a print and agreed to hear from us.<br />
+                <a href="{{ unsubscribe_url }}" style="color:#111111; text-decoration:underline;">Unsubscribe</a>
+                &nbsp;&middot;&nbsp;
+                <a href="https://folaadeleke.com" style="color:#111111; text-decoration:underline;">Visit the site</a>
+              </p>
+              {{ open_tracking_block }}
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>
