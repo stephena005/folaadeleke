@@ -371,3 +371,22 @@ cron :22 and :52 → Graph API  /{page}/leadgen_forms → /{form}/leads (created
 The token stops working if the person who made it loses their Page role or
 changes their Facebook password. `lastLeads.error` then shows a Graph 190
 error: make a new token (step 2) and `wrangler secret put` it again.
+
+---
+
+# Newsletter sign-up form (`src/subscribe.js`)
+
+`/newsletter.html` posts to `POST /subscribe`, which creates the beehiiv
+subscriber with first name, surname and, optionally, phone and SMS consent.
+It uses the `BEEHIIV_API_KEY` and `BEEHIIV_PUBLICATION_ID` secrets already set
+above, and the beehiiv custom fields **First Name, Last Name, Phone, SMS
+Consent** (beehiiv silently drops names it doesn't know).
+
+- An **SMS Consent** value (timestamp and wording version) is the only record
+  that someone agreed to texts. A phone number without it must not be texted.
+- beehiiv does not send the texts. Whatever does must honour STOP.
+- An existing subscriber only has empty fields filled.
+- New subscribers are tagged `website`. If the welcome doesn't arrive on a test
+  sign-up, add a "tag added: website" trigger to the welcome automation.
+
+Deploy the Worker **before** the page reaches `main`, or sign-ups fail.

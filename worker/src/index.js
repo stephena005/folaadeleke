@@ -7,6 +7,7 @@
  * welcome email. One code per email address, ever.
  *
  *   POST /claim   { email, c }  -> { status, code, expiresAt }
+ *   POST /subscribe             newsletter sign-up form into beehiiv (subscribe.js)
  *   GET  /health                -> { ok, lastSweep, lastComeback, lastReminder, lastLeads }
  *   cron (daily)                -> deletes expired FA-WELCOME / FA-BACK codes
  *   cron (hourly)               -> abandoned checkout offer (comeback.js)
@@ -21,6 +22,7 @@
  * ═══════════════════════════════════════════════════════════════
  */
 
+import { subscribe } from './subscribe.js';
 import { shopifyGraphQL, randomCode, sha256Hex } from './shared.js';
 import { runComeback, COMEBACK_CRON } from './comeback.js';
 import { queueReminder, runReminders, handleUnsubscribe, REMINDER_CRON, REMINDER_MINUTE } from './reminder.js';
@@ -54,6 +56,20 @@ export default {
 
     if (url.pathname === '/unsubscribe' && (request.method === 'GET' || request.method === 'POST')) {
       return handleUnsubscribe(request, env);
+    }
+
+    if (request.method === 'POST' && url.pathname === '/subscribe') {
+      // Browsers always send Origin on a cross-site POST; other sites' forms are turned away.
+      if (request.headers.get('Origin') !== origin) return json({ status: 'error', message: 'Not allowed' }, 403, origin);
+      try {
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== 'object') return json({ status: 'error', message: 'Bad request.' }, 400, origin);
+        const out = await subscribe(env, body, request.headers.get('CF-Connecting-IP') || 'unknown');
+        return json(out.body, out.code, origin);
+      } catch (err) {
+        console.error('subscribe failed', err && err.stack ? err.stack : err);
+        return json({ status: 'error', message: 'Something went wrong. Try again shortly.' }, 500, origin);
+      }
     }
 
     if (request.method !== 'POST' || url.pathname !== '/claim') {
