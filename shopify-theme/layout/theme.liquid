@@ -50,6 +50,7 @@
       </div>
 
       <div class="nav-right">
+        <a href="{{ site }}/products/greeting-cards" class="nav-cards"><span class="nav-long">Shop Greeting </span>Cards</a>
         <a href="{{ site }}/contact" class="nav-contact">Contact</a>
         <a href="{{ routes.cart_url }}" class="cart-icon-wrap" aria-label="Basket{% if cart.item_count > 0 %}, {{ cart.item_count }} {{ cart.item_count | pluralize: 'item', 'items' }}{% endif %}">
           Basket
