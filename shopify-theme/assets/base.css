@@ -229,6 +229,30 @@ body {
   .nav-brand-text { letter-spacing: 0.15em; }
 }
 
+/* Shop Greeting Cards, as on folaadeleke.com: just "Cards" on narrower screens */
+.nav-cards {
+  font-family: var(--font);
+  font-size: 11px;
+  letter-spacing: var(--spacing);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--black);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+}
+@media (max-width: 768px) { .nav-long { display: none; } }
+@media (max-width: 480px) {
+  .nav-brand-text { font-size: 11px; white-space: nowrap; }
+  .nav-right { gap: 12px; }
+  .nav-right .nav-cards, .nav-right .cart-icon-wrap { font-size: 10px; letter-spacing: .1em; }
+}
+@media (max-width: 360px) {
+  .nav-brand-text { font-size: 10px; letter-spacing: .06em; }
+  .nav-right { gap: 8px; }
+  .nav-right .nav-cards, .nav-right .cart-icon-wrap { letter-spacing: .02em; }
+}
+
 /* ── MAIN CONTENT OFFSET ── */
 .main-content {
   padding-top: var(--nav-height);
