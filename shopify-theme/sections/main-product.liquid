@@ -65,6 +65,12 @@
       {%- endif -%}
     {%- endfor -%}
 
+    <!-- Greeting cards are one size and not an edition -->
+    {%- assign is_card = false -%}
+    {%- if product.type == 'Greeting Card' -%}
+      {%- assign is_card = true -%}
+    {%- endif -%}
+
     <!-- Price -->
     {%- assign current_variant = product.selected_or_first_available_variant -%}
     <p class="product-price" id="product-price">
@@ -110,7 +116,7 @@
           {%- endfor -%}
         </div>
       </div>
-      {%- assign square_handles = 'loud-celebration,drowned-in-cloth,drowned-in-cloth-kehinde,drowned-in-native,if-you-know-you-know-sha,spotlight,kingdom-we-carry,family-council,my-sons-father' | split: ',' -%}
+      {%- assign square_handles = 'loud-celebration,drowned-in-cloth,drowned-in-cloth-kehinde,drowned-in-native,if-you-know-you-know-sha,spotlight,kingdom-we-carry,family-council,my-sons-father,husband-and-wife,on-point,throne,bound,right-of-way,funke-plays-the-harp,beyond-the-ocean,never-easy,to-serve-is-to-honour,self-made,spray-life,sisterhood-act-ii' | split: ',' -%}
       {%- if square_handles contains product.handle -%}
         {%- assign dim_a0 = '841 × 841 mm / 33.1 × 33.1 in' -%}
         {%- assign dim_a1 = '594 × 594 mm / 23.4 × 23.4 in' -%}
@@ -136,6 +142,11 @@
           {%- endcase -%}
         </span>
       </div>
+    {%- elsif is_card -%}
+      <div class="product-spec-row">
+        <span class="spec-label">Size</span>
+        <span class="spec-value">7 × 5 in / 127 × 178 mm</span>
+      </div>
     {%- elsif is_digital -%}
       <div class="product-spec-row">
         <span class="spec-label">Format</span>
@@ -148,6 +159,7 @@
       </div>
     {%- endif -%}
 
+    {%- unless is_card -%}
     <div class="product-spec-row">
       <span class="spec-label">{%- if is_digital -%}Delivery{%- else -%}Edition{%- endif -%}</span>
       <span class="spec-value">
@@ -160,6 +172,7 @@
         {%- endif -%}
       </span>
     </div>
+    {%- endunless -%}
 
     <!-- Divider -->
     <hr class="product-rule" />
@@ -230,6 +243,8 @@
       <div class="accordion-body" id="accordion-shipping" hidden>
         {%- if is_digital -%}
           <p>This is a digital product — nothing is shipped. After checkout you'll receive a download link by email, usually within a few minutes.</p>
+        {%- elsif is_card -%}
+          <p>Cards are sent separately from prints. Dispatch within 3–5 business days. Tracked shipping worldwide.</p>
         {%- else -%}
           <p>Prints are shipped flat, wrapped in acid-free tissue, and packaged in a rigid mailer. Dispatch within 3–5 business days. Tracked shipping worldwide.</p>
         {%- endif -%}
@@ -242,6 +257,9 @@
       <div class="accordion-body" id="accordion-returns" hidden>
         {%- if is_digital -%}
           <p>Because your download starts straight away, you can't cancel once it has started. You agree to this at checkout. If the files are faulty or don't work, contact us and we'll fix them, send them again or refund you.</p>
+        {%- elsif is_card -%}
+          <p>Changed your mind? Tell us within 14 days of delivery and return the card in its original packaging within 14 days of telling us. We refund the card and standard delivery. Return postage is at your cost, and we may reduce the refund if the card has been written in or creased.</p>
+          <p>If your card arrives damaged or not as described, email us with a photo as soon as you can and we'll replace it or refund you in full, including postage. <a href="/policies/refund-policy">Refund policy</a></p>
         {%- else -%}
           <p>Changed your mind? Tell us within 14 days of delivery and return the print in its original packaging within 14 days of telling us. We refund the print and standard delivery. Return postage is at your cost, and we may reduce the refund if the print has been framed, trimmed or creased.</p>
           <p>If your print arrives damaged or not as described, email us with a photo as soon as you can and we'll replace it or refund you in full, including postage. <a href="/policies/refund-policy">Refund policy</a></p>
@@ -256,7 +274,7 @@
       <div class="accordion-body" id="accordion-sizeguide" hidden>
         <p class="size-guide-note">{{ product.metafields.custom.digital_includes | default: 'Delivered as individual wallpaper files, one per colorway, sized for modern phone lock and home screens.' }}</p>
       </div>
-      {%- else -%}
+      {%- elsif is_card == false -%}
       <button class="accordion-trigger" aria-expanded="false" data-accordion="sizeguide">
         <span>Size Guide</span>
         <span class="accordion-icon">+</span>
