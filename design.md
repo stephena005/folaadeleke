@@ -490,6 +490,8 @@ one, delete it.
 **The nav carries two shop links**, Shop Prints and Shop Greeting Cards,
 beside Basket. At 1000px and under they shorten to "Prints" and "Cards"
 so both fit beside the brand.
+Other site pages carry Shop Greeting Cards beside their own top-right link
+(Contact or Prints), shortened to "Cards" at 768px and under.
 
 **The newsletter card** waits 8s after the curtain (20s after the
 Entrance), or exit intent, on the home page, holds while a print is open (`html.fa-hold-popup`), and
