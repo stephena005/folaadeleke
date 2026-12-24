@@ -1,0 +1,51 @@
+{
+  "number": 14,
+  "subject": "The work, now in a card",
+  "preheader": "Nine greeting cards, blank inside, envelope included.",
+  "hero": {
+    "image": "images/cards/mother-of-a-nation.jpg",
+    "link": "https://folaadeleke.com/products/greeting-cards",
+    "title": "Mother of a Nation",
+    "meta": "Greeting card · digital mock-up",
+    "alt": "Mother of a Nation greeting card, captioned For Mum, with a kraft envelope"
+  },
+  "headline": "Greeting cards are here",
+  "intro": "Nine works from the wall, now as folded cards you can write in and send. Each is 7 × 5 in (127 × 178 mm), blank inside, with an envelope.",
+  "intro2": "Birthdays, weddings, anniversaries, congratulations, Mum and Dad, and thank you.",
+  "items": [
+    {
+      "label": "Birthdays",
+      "headline": "For your sis, for your bro",
+      "copy": "Sisterhood says Happy birthday, sis. Brotherhood says Happy birthday, bro.",
+      "image": "images/cards/sisterhood.jpg",
+      "alt": "Sisterhood greeting card, captioned Happy birthday, sis, with envelope",
+      "link": "https://folaadeleke.com/products/greeting-cards",
+      "linkText": "See the birthday cards"
+    },
+    {
+      "label": "Weddings and anniversaries",
+      "headline": "Congratulations, you two",
+      "copy": "I Do for the wedding, and Anniversary for every year after it.",
+      "image": "images/cards/i-do.jpg",
+      "alt": "I Do greeting card, captioned Congratulations, you two, with envelope",
+      "link": "https://folaadeleke.com/products/greeting-cards",
+      "linkText": "See the wedding cards"
+    },
+    {
+      "label": "Parents, wins and thanks",
+      "headline": "Say it properly",
+      "copy": "Mother of a Nation for Mum. Girl Dad for Father’s Day. Centre of the Stage for the one who did that, Celebration for cheers, and To Serve Is to Honour to say thank you.",
+      "image": "images/cards/girl-dad.jpg",
+      "alt": "Girl Dad greeting card, captioned Happy Father’s Day, with envelope",
+      "link": "https://folaadeleke.com/products/greeting-cards",
+      "linkText": "See all nine"
+    }
+  ],
+  "band": {
+    "label": "Mix and match",
+    "headline": "The more you send, the more you save",
+    "copy": "3 or more cards save 15%, 5 or more save 20%, 10 or more save 25%. Applied automatically at checkout. Cards are sent separately from prints.",
+    "link": "https://folaadeleke.com/products/greeting-cards",
+    "button": "Choose your cards"
+  }
+}
