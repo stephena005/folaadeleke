@@ -46,7 +46,7 @@
   var RISE         = 900;
   var DIM          = 420;
   var EASE         = 'cubic-bezier(.16, 1, .3, 1)';
-  var BEEHIIV      = 'https://subscribe-forms.beehiiv.com/b64503cb-8e19-4aec-9d50-a7a707588ca5';
+  var SIGNUP       = '/newsletter.html';
 
   // The card shows one print from the Hang, the next one each time it is shown,
   // so a returning visitor works through the set instead of seeing the same one.
@@ -72,7 +72,7 @@
     /unsubscribe/, /newsletter/, /feedback/, /404/
   ];
 
-  var overlay, card, strip, emailInput, msg, formWrap, okWrap, lastFocus, stripTimer;
+  var overlay, card, strip, emailInput, msg, lastFocus, stripTimer;
 
   // ── storage (private mode throws) ───────────────────────────
   function get(k, store) {
@@ -238,7 +238,6 @@
       '.fa-np-msg{font-size:9px;letter-spacing:.1em;color:#6f6f6f;min-height:14px;margin:0 0 12px}',
       '.fa-np-legal{font-size:8px;letter-spacing:.06em;color:#6f6f6f;line-height:1.9;margin:0}',
       '.fa-np-legal a{color:#6f6f6f;text-decoration:underline}',
-      '.fa-np-ok p{margin:0 0 12px;font-family:' + mono + '}',
 
       /* Strip sits BELOW the nav in the stack, so it slides out from under it
          rather than across it, and parks out of sight while closed. */
@@ -293,17 +292,11 @@
           '<input type="text" class="fa-np-hp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
           '<div class="fa-np-field">' +
             '<input type="email" id="fa-np-email" placeholder="YOUR EMAIL" autocomplete="email" aria-label="Your email">' +
-            '<button type="button" class="fa-np-join">Subscribe</button>' +
+            '<button type="button" class="fa-np-join">Continue</button>' +
           '</div>' +
           '<p class="fa-np-msg" role="status"></p>' +
           '<p class="fa-np-legal">By subscribing you agree to receive emails from Fola Adeleke. ' +
             '<a href="/unsubscribe.html">Unsubscribe</a> any time.</p>' +
-        '</div>' +
-        '<div class="fa-np-ok" hidden>' +
-          '<p class="fa-np-kicker">Fola Adeleke’s Notes</p>' +
-          '<p style="font-size:14px;letter-spacing:.3em;text-transform:uppercase">Almost there.</p>' +
-          '<p style="font-size:10px;letter-spacing:.08em;line-height:1.9;color:#6f6f6f">' +
-            'Check the new tab to confirm your<br>subscription and unlock your 15% off.</p>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -311,8 +304,6 @@
     card       = overlay.querySelector('.fa-np-card');
     emailInput = overlay.querySelector('#fa-np-email');
     msg        = overlay.querySelector('.fa-np-msg');
-    formWrap   = overlay.querySelector('.fa-np-body');
-    okWrap     = overlay.querySelector('.fa-np-ok');
 
     overlay.addEventListener('click', function (e) { if (e.target === overlay) closeCard(true); });
     overlay.querySelector('.fa-np-close').addEventListener('click', function () { closeCard(true); });
@@ -409,14 +400,10 @@
       return;
     }
 
-    // Beehiiv's hosted form, email pre-filled — the only guaranteed-working path.
-    window.open(BEEHIIV + '?email=' + encodeURIComponent(email), '_blank');
-    set(SUBBED, '1');
-    // Counts the hand-off to Beehiiv, not the confirmed subscription —
-    // Beehiiv's own dashboard has the confirmed number.
-    track('sign_up', { method: 'newsletter_popup' });
-    formWrap.hidden = true;
-    okWrap.hidden = false;
+    // Our own sign-up page takes the name and phone, with the address filled
+    // in. It goes in the fragment so it never reaches a server log. That page
+    // records the sign-up once it has actually happened.
+    window.location.href = SIGNUP + '#email=' + encodeURIComponent(email);
   }
 
   // The home card can be asked for twice (timer, exit intent): run it once,
