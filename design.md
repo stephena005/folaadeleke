@@ -559,7 +559,7 @@ It launched as "World" at `/world` and was renamed in October 2026.
 redirects): it sends visitors to `/living-room` with any `#hash` or
 `?query` kept, and its canonical points there. Keep it, because `/world`
 was in the menu, the sitemap and shared links. The images stayed in
-`images/world/`, including the share image `og-world.jpg`.
+`images/world/`, including the share image `og-living-room.jpg`.
 
 **The room is one image, everything you buy is a layer.** The plate
 (`images/world/room-b-table.jpg`, 2688 × 1152, an AI render: `room-b.jpg`
