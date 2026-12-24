@@ -146,6 +146,22 @@
     .verify-links { text-align: center; margin-top: 32px; }
     .verify-links a { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--black); text-decoration: none; border-bottom: 1px solid var(--black); }
     .verify-links a:hover { color: var(--grey-mid); border-color: var(--grey-mid); }
+    /* Shop Greeting Cards, top right: just "Cards" on narrower screens */
+    nav .nav-right { display: flex; gap: 20px; align-items: center; }
+    .nav-cards { white-space: nowrap; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+    @media (max-width: 768px) { .nav-long { display: none; } }
+    @media (max-width: 480px) {
+      body nav { padding-left: 16px; padding-right: 16px; }
+      nav .nav-brand { font-size: 11px; letter-spacing: .14em; white-space: nowrap; }
+      nav .nav-right { gap: 12px; }
+      nav .nav-right a { font-size: 10px; letter-spacing: .1em; padding-left: 0; padding-right: 0; }
+    }
+    @media (max-width: 360px) {
+      body nav { padding-left: 12px; padding-right: 12px; }
+      nav .nav-brand { font-size: 10px; letter-spacing: .06em; }
+      nav .nav-right { gap: 8px; }
+      nav .nav-right a { letter-spacing: .02em; }
+    }
   </style>
 </head>
 <body>
@@ -158,6 +174,7 @@
     </div>
     <a class="nav-brand" href="/">Fola Adeleke&#174;</a>
     <div class="nav-right">
+      <a class="nav-link nav-cards" href="/products/greeting-cards"><span class="nav-long">Shop Greeting </span>Cards</a>
       <a class="nav-link" href="/contact">Contact</a>
     </div>
   </nav>

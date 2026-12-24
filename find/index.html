@@ -128,6 +128,22 @@
       .eyebrow { letter-spacing:0.2em; }
       h1 { font-size:26px; letter-spacing:0.14em; }
     }
+    /* Shop Greeting Cards, top right: just "Cards" on narrower screens */
+    nav .nav-right { display: flex; gap: 20px; align-items: center; }
+    .nav-cards { white-space: nowrap; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+    @media (max-width: 768px) { .nav-long { display: none; } }
+    @media (max-width: 480px) {
+      body nav { padding-left: 16px; padding-right: 16px; }
+      nav .nav-brand { font-size: 11px; letter-spacing: .14em; white-space: nowrap; }
+      nav .nav-right { gap: 12px; }
+      nav .nav-right a { font-size: 10px; letter-spacing: .1em; padding-left: 0; padding-right: 0; }
+    }
+    @media (max-width: 360px) {
+      body nav { padding-left: 12px; padding-right: 12px; }
+      nav .nav-brand { font-size: 10px; letter-spacing: .06em; }
+      nav .nav-right { gap: 8px; }
+      nav .nav-right a { letter-spacing: .02em; }
+    }
   </style>
 </head>
 <body>
@@ -135,7 +151,7 @@
   <nav>
     <div class="nav-left"><a class="nav-link" href="/">Home</a></div>
     <a class="nav-brand" href="/">Fola&nbsp;Adeleke&#174;</a>
-    <div class="nav-right"><a class="nav-link" href="/prints">Prints</a></div>
+    <div class="nav-right"><a class="nav-link nav-cards" href="/products/greeting-cards"><span class="nav-long">Shop Greeting </span>Cards</a><a class="nav-link" href="/prints">Prints</a></div>
   </nav>
 
   <div class="shell">
