@@ -1,0 +1,33 @@
+{
+  "number": 15,
+  "subject": "Happy holidays, and thank you",
+  "preheader": "A note from the studio, and free shipping until 31 December.",
+  "hero": {
+    "image": "images/prints/web/we-give-thanks.jpg",
+    "link": "https://folaadeleke.com/prints#we-give-thanks",
+    "title": "We Give Thanks",
+    "meta": "Fine art print",
+    "alt": "We Give Thanks: a family gathered around a long candlelit dinner table"
+  },
+  "headline": "Happy holidays",
+  "intro": "However you are spending these days, around a full table or somewhere quiet, I hope they are kind to you.",
+  "intro2": "Thank you for reading these notes, for giving the work a place on your walls, and for sending it on to the people you love.",
+  "items": [
+    {
+      "label": "A toast",
+      "headline": "Here is to you",
+      "copy": "Six glasses meeting in the middle. Celebration, for whatever you are raising one to.",
+      "image": "images/prints/web/celebration.jpg",
+      "alt": "Celebration: six hands in gold jewellery raising glasses together against deep blue",
+      "link": "https://folaadeleke.com/prints#celebration",
+      "linkText": "See Celebration"
+    }
+  ],
+  "band": {
+    "label": "Until Thursday 31 December",
+    "headline": "Free shipping, worldwide",
+    "copy": "Shipping is free on every order until 23:59 UK time on Thursday 31 December.",
+    "link": "https://folaadeleke.com/prints",
+    "button": "See the wall"
+  }
+}
