@@ -7,18 +7,17 @@
 // whatever this says.
 
 const PUBLISH_DIRS = new Set([
-  'artist', 'claim', 'concepts', 'contact', 'editions', 'enquiry', 'events', 'find', 'guess',
+  'artist', 'claim', 'concepts', 'contact', 'editions', 'enquiry', 'find', 'guess',
   'hundred', 'images', 'internship', 'interview', 'js', 'living-room', 'match', 'press', 'press-kit',
   'prints', 'privacy', 'products', 'rearrange', 'terms', 'trade', 'verify', 'world',
 ]);
 
 const WITHHOLD_DIRS = new Set([
-  '.github', '.githooks', 'ar-worker', 'mockups', 'scripts', 'shopify-theme', 'shopify-theme-figure', 'worker',
+  '.github', '.githooks', 'ar-worker', 'events', 'mockups', 'scripts', 'shopify-theme', 'shopify-theme-figure', 'worker',
 ]);
 
 const PUBLISH_ROOT = [
   /^(404|feedback|index|newsletter|scrapbook|studio|subscribe-embed|unsubscribe)\.html$/,
-  /^newsletter-(?!template\.)[a-z0-9-]+\.html$/, // sent issues and campaigns
   /^(apple-touch-icon|home-page)\.png$/,
   /^(favicon|studio-icon)\.svg$/,
   /^(manifest\.json|sw\.js|robots\.txt|sitemap\.xml|portfolio\.pdf)$/,
@@ -26,12 +25,13 @@ const PUBLISH_ROOT = [
 
 const WITHHOLD_ROOT = [
   /^(\.gitignore|CLAUDE\.md|CNAME|design\.md|package\.json|package-lock\.json|wrangler\.jsonc)$/,
-  /^(coa-email|feedback-email|welcome-email|newsletter-template|beehiiv-issue-004-block)\.html$/,
+  /^(coa-email|feedback-email|welcome-email|beehiiv-issue-004-block)\.html$/,
+  /^newsletter-[a-z0-9-]+\.html$/, // email sources; newsletter.html (sign-up) is published
   /\.liquid$/,
 ];
 
 // Working files that sit inside published directories.
-const WITHHOLD_ANYWHERE = /\.(md|mjs|py|sh)$/i;
+const WITHHOLD_ANYWHERE = /\.(md|mjs|py|sh)$|^trade\/[^/]+\/outreach\.html$/i;
 
 /** 'publish', 'withhold', or null when nobody has decided. */
 export function classify(path) {
