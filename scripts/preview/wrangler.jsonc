@@ -1,0 +1,13 @@
+// Password-locked test deploy (not the live site). From the repo root:
+//   npm run build
+//   npx wrangler deploy -c scripts/preview/wrangler.jsonc
+//   npx wrangler secret put GATE_PASSWORD -c scripts/preview/wrangler.jsonc
+// Sign in as "fola". Until the password is set, every request is refused.
+{
+  "name": "folaadeleke-test",
+  "main": "gate.js",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "../../dist", "binding": "ASSETS", "run_worker_first": true, "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" }
+}
