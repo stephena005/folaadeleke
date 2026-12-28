@@ -75,8 +75,9 @@
     .verify-status { font-size: 15px; letter-spacing: 0.05em; }
     .verify-status b { font-weight: normal; border-bottom: 1px solid var(--black); }
 
-    .stage-wrap { width: 100%; max-width: 640px; margin: 0 auto 40px; }
-    .stage { width: 100%; aspect-ratio: 210 / 148; border: 1px solid var(--black); overflow: hidden; position: relative; background: #fff; }
+    /* Wider than the text column, but never taller than the window */
+    .stage-wrap { width: min(calc(100vw - 40px), 1000px, max(640px, calc((100vh - 220px) * 210 / 148))); margin: 0 0 40px 50%; transform: translateX(-50%); }
+    .stage { width: 100%; aspect-ratio: 210 / 148; border: 1px solid var(--black); overflow: hidden; position: relative; background: #fff; cursor: zoom-in; }
     .cert-plate { width: 794px; height: 560px; position: absolute; top: 0; left: 0; transform-origin: top left; background: #ffffff; color: #1a1a1a; font-family: 'Courier New', ui-monospace, monospace; display: flex; overflow: hidden; }
     .art-panel { width: 295px; height: 560px; flex-shrink: 0; position: relative; }
     .art-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; }
@@ -135,9 +136,25 @@
     @keyframes fade-up { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
 
     @media (prefers-reduced-motion: reduce) {
-      .cert-plate, .art-panel, .content-panel, .brand, .art-tag { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .cert-plate, .art-panel, .content-panel, .brand, .art-tag { opacity: 1 !important; animation: none !important; }
+      .art-panel, .content-panel, .brand, .art-tag { transform: none !important; }
       .ident-propeller { display: none; }
     }
+
+    /* Close-up: the same certificate, large enough to read, scrolled or
+       tapped around. Tap switches between the close view and the whole. */
+    .closeup-open, .closeup-close { font-family: var(--font); font-size: 11px; letter-spacing: var(--spacing); text-transform: uppercase; color: var(--black); background: var(--white); border: 1px solid var(--black); border-radius: 0; padding: 14px 24px; cursor: pointer; }
+    .closeup-open { display: block; margin: 16px auto 0; }
+    .closeup-open:hover, .closeup-close:hover { background: var(--black); color: var(--white); }
+    .closeup { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border: none; background: var(--white); }
+    .closeup[open] { display: flex; flex-direction: column; }
+    .closeup-bar { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid var(--grey-light); }
+    .closeup-hint { font-size: 11px; letter-spacing: 0.08em; color: var(--grey-mid); }
+    .closeup-view { flex: 1; min-height: 0; overflow: auto; display: flex; padding: 20px; }
+    .closeup-sheet { position: relative; flex: none; margin: auto; outline: 1px solid var(--black); overflow: hidden; cursor: zoom-out; }
+    .closeup-sheet.whole { cursor: zoom-in; }
+    .closeup .cert-plate, .closeup .art-panel, .closeup .content-panel, .closeup .brand, .closeup .art-tag { opacity: 1; animation: none; }
+    .closeup .art-panel, .closeup .content-panel { transform: none; }
 
     .verify-details { border-top: 1px solid var(--grey-light); padding-top: 20px; margin-top: 8px; }
     .verify-details dl { display: grid; grid-template-columns: 140px 1fr; row-gap: 10px; font-size: 12px; }
@@ -308,7 +325,18 @@
           </div>
         </div>
       </div>
+      <button class="closeup-open" id="closeupOpen" type="button">View close up</button>
     </div>
+
+    <dialog class="closeup" id="closeup" aria-label="Certificate close up">
+      <div class="closeup-bar">
+        <span class="closeup-hint">Tap to zoom, scroll to move</span>
+        <button class="closeup-close" id="closeupClose" type="button">Close</button>
+      </div>
+      <div class="closeup-view" id="closeupView" tabindex="0" role="region" aria-label="Certificate, scrollable">
+        <div class="closeup-sheet" id="closeupSheet"></div>
+      </div>
+    </dialog>
 
     <div class="verify-details">
       <dl>
@@ -358,18 +386,53 @@
       scaleStage();
       window.addEventListener('resize', scaleStage);
 
-      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!reduced) {
-        function run() {
-          stage.classList.remove('play');
-          void stage.offsetWidth;
-          stage.classList.add('play');
-        }
-        setTimeout(function() {
-          run();
-          setInterval(run, 5200);
-        }, 300);
+      // The intro plays once, then the certificate stays still to be read.
+      setTimeout(function() { stage.classList.add('play'); }, 300);
+
+      // ── close-up ──
+      var W = 794, H = 560;
+      var dialog = document.getElementById('closeup');
+      var view = document.getElementById('closeupView');
+      var sheet = document.getElementById('closeupSheet');
+      var copy = stage.querySelector('.cert-plate').cloneNode(true);
+      copy.removeChild(copy.querySelector('.ident-propeller'));
+      sheet.appendChild(copy);
+      var close = true;
+
+      function wholeScale() { return Math.min((view.clientWidth - 40) / W, (view.clientHeight - 40) / H); }
+      // x and y are the point to centre, as fractions of the certificate.
+      function show(isClose, x, y) {
+        close = isClose;
+        var whole = wholeScale();
+        var s = close ? Math.max(2.2, whole * 1.8) : whole;
+        sheet.style.width = W * s + 'px';
+        sheet.style.height = H * s + 'px';
+        copy.style.transform = 'scale(' + s + ')';
+        sheet.classList.toggle('whole', !close);
+        view.scrollLeft = 20 + x * W * s - view.clientWidth / 2;
+        view.scrollTop = 20 + y * H * s - view.clientHeight / 2;
       }
+      function open(x, y) {
+        dialog.showModal();
+        document.documentElement.style.overflow = 'hidden';
+        show(true, x, y);
+      }
+      function point(e, el) {
+        var b = el.getBoundingClientRect();
+        return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height];
+      }
+      stage.addEventListener('click', function(e) { var p = point(e, stage); open(p[0], p[1]); });
+      // The button opens on the title; on a phone, from the start of its first letter.
+      document.getElementById('closeupOpen').addEventListener('click', function() {
+        open(Math.min(0.55, 0.39 + window.innerWidth / 2 / (W * 2.2)), 0.5);
+      });
+      sheet.addEventListener('click', function(e) { var p = point(e, sheet); show(!close, p[0], p[1]); });
+      document.getElementById('closeupClose').addEventListener('click', function() { dialog.close(); });
+      dialog.addEventListener('close', function() { document.documentElement.style.overflow = ''; });
+      window.addEventListener('resize', function() {
+        if (!dialog.open) return;
+        show(close, (view.scrollLeft + view.clientWidth / 2 - 20) / sheet.offsetWidth, (view.scrollTop + view.clientHeight / 2 - 20) / sheet.offsetHeight);
+      });
     })();
   </script>
 
