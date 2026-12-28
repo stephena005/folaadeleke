@@ -193,11 +193,21 @@ for (const [, slug, card] of contents('products/index.html').matchAll(/<a class=
   const page = contents(pageFile);
   const handles = products.has(slug) ? [slug]
     : [...new Set([...page.matchAll(/shop\.folaadeleke\.com\/products\/([\w-]+)/g)].map((m) => m[1]))].filter((h) => products.has(h));
+  // A page listing several products (greeting cards) quotes a price beside
+  // each one, so check every entry against its own shop product.
+  const entries = [...page.matchAll(/<article\b[\s\S]*?<\/article>/g)]
+    .map(([a]) => ({ handle: /\/products\/([\w-]+)"/.exec(a)?.[1], price: /(?:&#163;|£)([\d.]+)/.exec(a)?.[1] }))
+    .filter((e) => handles.includes(e.handle));
   const prices = new Set(handles.map((h) => Object.values(products.get(h).variants)[0]));
   if (prices.size === 0) { fail('products/index.html', `the ${slug} card has no product in the shop`); continue; }
   if (prices.size > 1) { fail(pageFile, `the shop sells ${handles.join(', ')} at different prices (${[...prices].map(money).join(', ')}) — which one does the site quote?`); continue; }
   const [price] = prices;
-  for (const [file, text] of [['products/index.html', card], [pageFile, page]]) {
+  for (const e of entries) {
+    const want = Object.values(products.get(e.handle).variants)[0];
+    if (!e.price) fail(pageFile, `no price found for ${e.handle}`);
+    else if (parseMoney(e.price) !== want) fail(pageFile, `shows £${e.price} for ${e.handle} but the shop sells it at ${money(want)}`);
+  }
+  for (const [file, text] of [['products/index.html', card], ...(entries.length ? [] : [[pageFile, page]])]) {
     const m = PRICE.exec(text);
     if (!m) fail(file, `no price found for ${slug}`);
     else if (parseMoney(m[1]) !== price) fail(file, `shows £${m[1]} for ${slug} but the shop sells it at ${money(price)}`);
