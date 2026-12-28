@@ -41,6 +41,7 @@ npm run newsletter -- ...  # scaffold a numbered newsletter issue
 npm run close-drop     # close puzzle drops whose window has ended
 npm run shop           # check site vs Shopify
 npm run live           # check the live estate
+npm run send-coa -- ...    # email certificates through Resend (dry run unless --send)
 npm run shop-order     # put the Shopify Shop collection in wall order
 npm run shop-prices    # set every print to the house GBP and USD prices
 ```
