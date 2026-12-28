@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-28",
   "works": {
     "sundays-best": {
       "title": "Sundays Best",
@@ -77,6 +77,7 @@
   "declared": {
     "anniversary": "Edition of 15",
     "at-ease": "Edition of 15",
+    "attention-seeker": "Edition of 15",
     "black-excellence": "Edition of 15",
     "bound": "Edition of 15",
     "brotherhood": "Edition of 15",
@@ -88,6 +89,7 @@
     "drowned-in-native": "Edition of 15",
     "elders-guidance": "Edition of 15",
     "elegant-roots": "Edition of 15",
+    "h-enjoyment": "Edition of 15",
     "husband-and-wife": "Edition of 15",
     "if-you-know-you-know-sha": "Edition of 15",
     "kingdom-we-carry": "Edition of 15",
@@ -104,6 +106,7 @@
     "sisterhood": "Edition of 15",
     "sundays-best": "Edition of 15",
     "throne": "Edition of 15",
+    "to-serve-is-to-honour": "Edition of 15",
     "tradition-imagination": "Edition of 15",
     "uncles-stay-lit": "Edition of 15",
     "water-arrival": "Edition of 15",
@@ -114,15 +117,17 @@
     "sold": {
       "anniversary": 2,
       "at-ease": 1,
-      "black-excellence": 3,
+      "attention-seeker": 1,
+      "black-excellence": 5,
       "bound": 1,
-      "brotherhood": 1,
-      "celebration": 3,
-      "centre-of-stage": 3,
+      "brotherhood": 2,
+      "celebration": 6,
+      "centre-of-stage": 1,
       "city-girls": 3,
       "drowned-in-native": 2,
       "elders-guidance": 2,
       "elegant-roots": 2,
+      "h-enjoyment": 1,
       "husband-and-wife": 1,
       "if-you-know-you-know-sha": 3,
       "kingdom-we-carry": 1,
@@ -132,30 +137,32 @@
       "mummys-boy": 2,
       "novc": 6,
       "papa-s-girl": 1,
-      "right-of-way": 1,
+      "right-of-way": 3,
       "self-made": 1,
       "sisterhood": 9,
       "throne": 1,
+      "to-serve-is-to-honour": 1,
       "water-arrival": 1,
       "we-give-thanks": 1,
       "you-already-know-sha": 1
     },
     "places": {
       "Belgium": 1,
-      "California": 5,
+      "California": 7,
       "Florida": 1,
-      "France": 2,
+      "France": 3,
       "Georgia": 2,
-      "Hertfordshire": 3,
-      "Illinois": 4,
+      "Germany": 1,
+      "Hertfordshire": 1,
+      "Illinois": 5,
       "London": 14,
       "New Hampshire": 1,
-      "New York tri-state": 18,
+      "New York tri-state": 19,
       "North Carolina": 1,
       "Ontario": 1,
-      "Texas": 4,
+      "Texas": 7,
       "Washington": 1,
-      "Washington, D.C. area": 6
+      "Washington, D.C. area": 8
     }
   }
 }
