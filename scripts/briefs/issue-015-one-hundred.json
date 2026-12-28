@@ -1,0 +1,62 @@
+{
+  "number": 15,
+  "subject": "The wall holds one hundred",
+  "preheader": "After that, the oldest work leaves.",
+  "headline": "The wall holds one hundred",
+  "intro": "Making one more digital artwork costs almost nothing. Keeping every one on sale forever makes none of them matter much. So I’m setting a limit.",
+  "intro2": "The wall will hold one hundred works. It has seventy. When the hundred-and-first is hung, the oldest comes down and its print closes, however many numbers are left. Then the next, and the next. No countdown clock, and no coming back. The greeting cards stay. These five are first in line.",
+  "items": [
+    {
+      "label": "First",
+      "headline": "City Girls",
+      "copy": "Closes when work 101 is hung.",
+      "image": "images/prints/web/city-girls.jpg",
+      "alt": "City Girls — fine art print by Fola Adeleke",
+      "link": "https://folaadeleke.com/prints/#city-girls",
+      "linkText": "See City Girls"
+    },
+    {
+      "label": "Second",
+      "headline": "Mother of a Nation",
+      "copy": "Closes with work 102.",
+      "image": "images/prints/web/mother-of-a-nation.jpg",
+      "alt": "Mother of a Nation — fine art print by Fola Adeleke",
+      "link": "https://folaadeleke.com/prints/#mother-of-a-nation",
+      "linkText": "See Mother of a Nation"
+    },
+    {
+      "label": "Third",
+      "headline": "Girl Dad",
+      "copy": "Closes with work 103.",
+      "image": "images/prints/web/girl-dad.jpg",
+      "alt": "Girl Dad — fine art print by Fola Adeleke",
+      "link": "https://folaadeleke.com/prints/#girl-dad",
+      "linkText": "See Girl Dad"
+    },
+    {
+      "label": "Fourth",
+      "headline": "Brotherhood",
+      "copy": "Closes with work 104.",
+      "image": "images/prints/web/brotherhood.jpg",
+      "alt": "Brotherhood — fine art print by Fola Adeleke",
+      "link": "https://folaadeleke.com/prints/#brotherhood",
+      "linkText": "See Brotherhood"
+    },
+    {
+      "label": "Fifth",
+      "headline": "One Vow",
+      "copy": "Closes with work 105.",
+      "image": "images/prints/web/one-vow.jpg",
+      "alt": "One Vow — fine art print by Fola Adeleke",
+      "link": "https://folaadeleke.com/prints/#one-vow",
+      "linkText": "See One Vow"
+    }
+  ],
+  "band": {
+    "label": "The rule",
+    "headline": "If one belongs on your wall",
+    "copy": "You have until it closes. The next five to leave are always named.",
+    "link": "https://folaadeleke.com/hundred",
+    "button": "Read the rule"
+  }
+}
