@@ -514,6 +514,10 @@ try {
 
 html = fillTokens(html, shared);
 
+// The unsubscribe line is beehiiv's: only beehiiv fills in the tag. Sent
+// through Resend (--resend) this is an order email, and the line goes.
+html = keepBlock(html, 'BEEHIIV', !args.flags.has('resend'));
+
 const leftovers = [...new Set(html.match(/\[[A-Z][A-Z ]+\]/g) ?? [])];
 if (leftovers.length) fail(`unfilled placeholders left in the render: ${leftovers.join(', ')}`);
 
@@ -570,6 +574,11 @@ if (!args.flags.has('no-check')) {
       warn('  deployed yet; the button in this email would land on nothing.');
     }
   }
+}
+
+if (args.flags.has('resend')) {
+  console.log('\n  To send it: scripts/send-coa-emails.mjs, from a send list.');
+  process.exit(0);
 }
 
 console.log('\n  To send it (beehiiv, one post per buyer):');

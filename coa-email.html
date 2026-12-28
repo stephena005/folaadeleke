@@ -202,8 +202,9 @@
     still has every fact. The verify page is corroboration, not the
     reveal.
   · ONE inverted band, the verify link. House rule: never two.
-  · The footer carries {{unsubscribe_url}} because beehiiv sends it
-    and beehiiv requires one — not because a certificate is a
+  · The footer carries {{unsubscribe_url}} for a beehiiv send; the
+    renderer's --resend drops the line. It is there because
+    beehiiv requires one — not because a certificate is a
     marketing email. It says the unsubscribe governs the newsletter
     and that the certificate stands either way, so nobody reads it
     as a way to forfeit the record of what they own.
@@ -596,7 +597,9 @@
                 Questions about the order? <a href="mailto:hello@folaadeleke.com" style="color:#111111; text-decoration:underline;">hello@folaadeleke.com</a>
                 &nbsp;&middot;&nbsp;
                 <a href="https://folaadeleke.com" style="color:#111111; text-decoration:underline;">Visit the site</a><br />
+                <!-- BEEHIIV:START -->
                 <a href="{{unsubscribe_url}}" style="color:#111111; text-decoration:underline;">Unsubscribe from the newsletter</a> &mdash; <!-- ONE:START -->your certificate stands<!-- ONE:END --><!-- MANY:START -->your certificates stand<!-- MANY:END --> either way.
+                <!-- BEEHIIV:END -->
               </p>
             </td>
           </tr>
