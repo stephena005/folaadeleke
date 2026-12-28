@@ -20,10 +20,15 @@
 #   - an order ships to a place the map does not know (the counts are still
 #     committed; add the place to PLACES / placeFor() in build-editions.mjs).
 #
+# Only a run on main publishes. Run it by hand from another branch and it is a
+# trial: it reads Shopify, prints what would change and pushes nothing.
+#
 # Secrets (Settings → Secrets and variables → Actions):
-#   SHOPIFY_STORE        e.g. your-store.myshopify.com
-#   SHOPIFY_ADMIN_TOKEN  a custom app token with read_orders AND
-#                        read_all_orders, nothing else.
+#   SHOPIFY_STORE          e.g. your-store.myshopify.com
+#   SHOPIFY_CLIENT_ID      from the "Editions page refresh" app in Shopify's
+#   SHOPIFY_CLIENT_SECRET  Dev Dashboard (Settings). The app has read_orders,
+#                          read_all_orders and read_products, nothing else.
+#                          Each run swaps them for a token that lasts a day.
 # Privacy: the ledger holds only a count per work and a coarse place per
 # order, and the log prints only country/region codes. No buyer details.
 
@@ -47,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
           fetch-depth: 0   # update-sitemap.mjs dates pages from git history
       - uses: actions/setup-node@v4
         with:
@@ -57,7 +62,8 @@ jobs:
         id: refresh
         env:
           SHOPIFY_STORE: ${{ secrets.SHOPIFY_STORE }}
-          SHOPIFY_ADMIN_TOKEN: ${{ secrets.SHOPIFY_ADMIN_TOKEN }}
+          SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
         run: |
           set -o pipefail
           node scripts/build-editions.mjs --refresh --no-decrease 2>&1 | tee refresh.log
@@ -87,8 +93,12 @@ jobs:
           git add sitemap.xml
           node scripts/check-site.mjs
 
+      - name: Trial run, nothing published
+        if: steps.refresh.outputs.changed == 'true' && github.ref != 'refs/heads/main'
+        run: git diff HEAD -- scripts/editions-ledger.json | tee -a refresh.log
+
       - name: Commit and push
-        if: steps.refresh.outputs.changed == 'true'
+        if: steps.refresh.outputs.changed == 'true' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
