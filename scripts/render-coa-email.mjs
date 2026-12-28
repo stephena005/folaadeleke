@@ -319,6 +319,9 @@ function heroFor(title) {
       + '  Run: python3 scripts/export-coa-heroes.py\n'
       + `  If the work is new, check the title matches the certificate exactly.`);
   }
+  if (sources.length > 1 && !existsSync(resolve(HERO_DIR, 'tiles', file))) {
+    fail(`no tile exported for "${title}" — run: python3 scripts/export-coa-heroes.py`);
+  }
   return `${HERO_BASE}/${file}`;
 }
 
@@ -415,6 +418,7 @@ function certificateFields({ data, edition, signedDate, workImage, verifyUrl }, 
   return {
     '[WORK TITLE]': escapeHtml(data.title),
     '[YEAR]': escapeHtml(data.year),
+    '[TILE IMAGE URL]': workImage.replace(`${HERO_BASE}/`, `${HERO_BASE}/tiles/`),
     // A proof's "AP" is set smaller, so "AP 1/2" fits the numeral's 42% cell
     // on one line beside the note, and the number still leads.
     '[EDITION NO]': escapeHtml(edition.proof ? editionMark(edition) : data.editionNumber),
@@ -452,8 +456,12 @@ const shared = {
   '[COUNT WORD]': countWord,
   '[COUNT WORD CAP]': capitalise(countWord),
   '[BOTH OR ALL]': count === 2 ? 'both' : `all ${countWord}`,
-  '[TILE WIDTH]': `${(100 / count).toFixed(count === 3 ? 2 : 0)}%`,
-  '[TILE PX]': String(Math.floor(560 / count)),
+  // Tiles share the 560px row with a 4px gap between them.
+  // The widths must leave room for the gaps, or the gaps collapse.
+  '[TILE WIDTH]': `${(Math.floor((560 - 4 * (count - 1)) / count) / 5.6).toFixed(2)}%`,
+  '[TILE PX]': String(Math.floor((560 - 4 * (count - 1)) / count)),
+  '[TILE HEIGHT]': String(Math.round(Math.floor((560 - 4 * (count - 1)) / count) * 1.25)),
+  '[TILE COLUMNS]': String(count * 2 - 1),
   '[WORKS LIST]': escapeHtml(joinList(certificates.map((c) => `${c.data.title} ${editionOf(c)}`))),
   '[EDITIONS LIST]': ent(joinList(certificates.map((c) => `${editionRef(c.edition)} of ${c.data.title}`))),
   '[EDITION WORDS LIST]': ent(joinList(certificates.map((c, i) => {
@@ -487,6 +495,9 @@ html = keepBlock(html, 'ATTACHED', args.flags.has('attached'));
 const gap = takeBlock(html, 'BUTTON GAP');
 if (gap.content === null) fail('the template has no BUTTON GAP block');
 html = gap.html.replace('\x00', '');
+const tileGap = takeBlock(html, 'TILE GAP');
+if (many && tileGap.content === null) fail('the template has no TILE GAP block');
+if (tileGap.content !== null) html = tileGap.html.replace('\x00', '');
 
 try {
   // One panel and one button per certificate; a hero tile per certificate
@@ -496,7 +507,7 @@ try {
     return certificateFields(c, i);
   });
   html = repeatBlock(html, 'BUTTON', certificates, certificateFields, gap.content);
-  if (many) html = repeatBlock(html, 'TILE', certificates, certificateFields);
+  if (many) html = repeatBlock(html, 'TILE', certificates, certificateFields, tileGap.content);
 } catch (error) {
   fail(error.message);
 }
@@ -555,7 +566,7 @@ for (const c of certificates) {
 if (!args.flags.has('no-check')) {
   for (const c of certificates) {
     const which = many ? ` (${c.data.title})` : '';
-    const status = await headStatus(c.workImage);
+    const status = await headStatus(many ? c.workImage.replace(`${HERO_BASE}/`, `${HERO_BASE}/tiles/`) : c.workImage);
     if (status === 200) {
       console.log(`  work image is live (200)${which}`);
     } else if (status === null) {

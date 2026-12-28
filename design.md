@@ -339,7 +339,7 @@ What changes in the layout:
 | Element | One certificate | Two or three |
 |---|---|---|
 | Header label | `Certificate` | `Certificates` |
-| Hero | Full-bleed work, caption bar | One row of tiles, percentage widths, a caption per tile (`2026 · 5/15`) |
+| Hero | Full-bleed work, caption bar | One row of 4:5 tiles (`images/newsletter/coa/tiles/`), every work cropped to the same frame, 4px between, a caption per tile (`2026 · 5/15`) |
 | Panel | One | One per certificate, 36px above the first, 24px between |
 | Inverted band | One button, `View certificate` | Still one band; a button per certificate, labelled with the work |
 | Copy | Singular | Plural: intro, shipping note, sign-off, footer line |

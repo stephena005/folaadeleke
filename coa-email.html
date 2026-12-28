@@ -238,6 +238,7 @@
       .mobile-padding  { padding-left:24px !important; padding-right:24px !important; }
       .mobile-heading  { font-size:26px !important; letter-spacing:0.14em !important; }
       .mobile-numeral  { font-size:52px !important; }
+      .mobile-caption  { padding-left:8px !important; padding-right:0 !important; letter-spacing:0.08em !important; }
       .mobile-stack    { display:block !important; width:100% !important; padding:0 0 18px 0 !important; }
     }
   </style>
@@ -307,18 +308,21 @@
                 <tr>
                   <!-- TILE:START -->
                   <td width="[TILE WIDTH]" valign="top" style="font-size:0; line-height:0; padding:0;">
-                    <img src="[WORK IMAGE URL]" width="[TILE PX]" alt="[WORK TITLE] &mdash; the print now in your edition" style="display:block; border:0; outline:none; text-decoration:none; width:100%; max-width:[TILE PX]px; height:auto;" />
-                    <p style="margin:12px 0 0; padding:0 16px; font-family:'Courier New',Courier,monospace; font-size:10px; line-height:1.6; letter-spacing:0.16em; text-transform:uppercase; color:#111111;">
+                    <img src="[TILE IMAGE URL]" width="[TILE PX]" height="[TILE HEIGHT]" alt="[WORK TITLE] &mdash; the print now in your edition" style="display:block; border:0; outline:none; text-decoration:none; width:100%; height:auto;" />
+                    <p class="mobile-caption" style="margin:12px 0 0; padding:0 16px; font-family:'Courier New',Courier,monospace; font-size:10px; line-height:1.6; letter-spacing:0.16em; text-transform:uppercase; color:#111111;">
                       [WORK TITLE]
                     </p>
-                    <p style="margin:2px 0 0; padding:0 16px; font-family:'Courier New',Courier,monospace; font-size:10px; line-height:1.6; letter-spacing:0.12em; text-transform:uppercase; color:#6f6f6f;">
+                    <p class="mobile-caption" style="white-space:nowrap; margin:2px 0 0; padding:0 16px; font-family:'Courier New',Courier,monospace; font-size:10px; line-height:1.6; letter-spacing:0.12em; text-transform:uppercase; color:#6f6f6f;">
                       [YEAR] &nbsp;&middot;&nbsp; [EDITION NO]/[EDITION TOTAL]
                     </p>
                   </td>
                   <!-- TILE:END -->
+                  <!-- TILE GAP:START -->
+                  <td width="4" style="width:4px; font-size:0; line-height:0; padding:0;">&nbsp;</td>
+                  <!-- TILE GAP:END -->
                 </tr>
                 <tr>
-                  <td colspan="[COUNT]" style="height:16px; font-size:0; line-height:0;">&nbsp;</td>
+                  <td colspan="[TILE COLUMNS]" style="height:16px; font-size:0; line-height:0;">&nbsp;</td>
                 </tr>
               </table>
             </td>
