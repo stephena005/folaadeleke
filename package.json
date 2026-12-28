@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "build": "node scripts/build-site.mjs",
     "check": "node scripts/check-site.mjs",
     "close-drop": "node scripts/close-drop.mjs",
     "prepare": "git config core.hooksPath .githooks || true",

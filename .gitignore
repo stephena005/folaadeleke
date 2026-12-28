@@ -34,3 +34,7 @@ __pycache__/
 
 # Reel renders and the data they are built from (scripts/reel/render.mjs)
 scripts/reel/out/
+
+# Cloudflare deploy output (scripts/build-site.mjs) and wrangler's cache
+dist/
+.wrangler/
