@@ -25,7 +25,8 @@ readable at `folaadeleke.com/<path>`, including this one.
 `.githooks/pre-commit` runs `scripts/update-sitemap.mjs` (re-stages
 `sitemap.xml`) then `scripts/check-site.mjs`. Don't bypass it with
 `--no-verify`. CI (`.github/workflows/guardrails.yml`) runs the same check,
-but by then the commit is already live.
+but by then the commit is already live. On a push to `main`, CI also re-dates a stale `sitemap.xml` itself
+and commits it as `github-actions[bot]`; branches are never modified.
 
 ## Commands
 

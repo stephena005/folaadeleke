@@ -6,6 +6,13 @@
 # problem is ALREADY live and needs a follow-up push. The pre-commit hook
 # (.githooks/pre-commit, enabled by `npm install`) is the gate that runs
 # before anything is public.
+#
+# One thing it does fix itself: on a push to main, if sitemap.xml <lastmod>
+# dates are stale (a commit that skipped the hook, or the day rolled over
+# between push and merge), it runs scripts/update-sitemap.mjs and commits
+# the result to main as github-actions[bot] before checking. That push uses
+# the workflow token, so it does not trigger another run. Branches and PRs
+# are still checked strictly and never modified.
 
 name: Guardrails
 
@@ -15,7 +22,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # only used by the sitemap step, and only on a push to main
 
 jobs:
   check:
@@ -27,4 +34,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Refresh sitemap dates (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          node scripts/update-sitemap.mjs
+          if git diff --quiet -- sitemap.xml; then
+            echo "Sitemap dates are current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          git commit -m "Update sitemap dates" \
+            -m "Run by .github/workflows/guardrails.yml."
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+            node scripts/update-sitemap.mjs
+            git add sitemap.xml
+            git diff --cached --quiet || git commit --amend --no-edit
+          done
+          exit 1
       - run: node scripts/check-site.mjs
