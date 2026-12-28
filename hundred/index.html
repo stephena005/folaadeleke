@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) — consent mode: analytics denied until accepted -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
+    try {
+      if (localStorage.getItem('fa_consent') === 'granted') {
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+      }
+    } catch (e) {}
+    gtag('js', new Date());
+    gtag('config', 'G-K7ZCQ4YEN6');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K7ZCQ4YEN6"></script>
+  <script defer src="/js/consent.js"></script>
+  <script defer src="/js/analytics.js"></script>
+  <script defer src="/js/newsletter-popup.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <title>One Hundred &#8212; Fola Adeleke&#174;</title>
+  <meta name="description" content="The wall holds one hundred works. When it is full, each new work closes the oldest print." />
+  <link rel="canonical" href="https://folaadeleke.com/hundred" />
+
+  <!-- Open Graph / social preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Fola Adeleke®" />
+  <meta property="og:title" content="One Hundred — Fola Adeleke®" />
+  <meta property="og:description" content="The wall holds one hundred works. When it is full, each new work closes the oldest print." />
+  <meta property="og:url" content="https://folaadeleke.com/hundred" />
+  <meta property="og:image" content="https://folaadeleke.com/images/social/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_GB" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="One Hundred — Fola Adeleke®" />
+  <meta name="twitter:description" content="The wall holds one hundred works. When it is full, each new work closes the oldest print." />
+  <meta name="twitter:image" content="https://folaadeleke.com/images/social/og-image.jpg" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --black: #000; --white: #fff; --grey-light: #eee; --grey-mid: #6f6f6f; --font: 'Courier New', Courier, monospace; --spacing: 0.2em; --nav-height: 56px; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--white); color: var(--black); min-height: 100vh; overflow-x: hidden; }
+    nav { position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height); background: var(--white); border-bottom: 1px solid var(--grey-light); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 20px; z-index: 100; }
+    .nav-left { display: flex; align-items: center; }
+    .nav-right { display: flex; justify-content: flex-end; }
+    .nav-brand { text-align: center; font-size: 13px; letter-spacing: var(--spacing); text-decoration: none; color: var(--black); }
+    .nav-link { font-size: 11px; letter-spacing: var(--spacing); text-transform: uppercase; text-decoration: none; color: var(--black); }
+    .nav-link:hover { text-decoration: underline; }
+    .hamburger { background: none; border: none; cursor: pointer; font-size: 20px; padding: 4px 8px 4px 0; color: var(--black); line-height: 1; }
+    .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; }
+    .drawer-overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; left: -260px; width: 240px; height: 100%; background: var(--white); border-right: 1px solid var(--grey-light); z-index: 201; transition: left 0.3s ease; display: flex; flex-direction: column; padding: 80px 32px 40px; }
+    .drawer.open { left: 0; }
+    .drawer a, .drawer button { font-family: var(--font); font-size: 12px; letter-spacing: var(--spacing); text-transform: uppercase; text-decoration: none; color: var(--black); background: none; border: none; cursor: pointer; padding: 14px 0; border-bottom: 1px solid var(--grey-light); text-align: left; width: 100%; }
+    .drawer a:last-child { border-bottom: none; }
+    .drawer-group { border-bottom: 1px solid var(--grey-light); }
+    .drawer-group-toggle { display: flex; align-items: center; justify-content: space-between; border-bottom: none; }
+    .drawer-caret { font-size: 9px; transition: transform 0.2s ease; }
+    .drawer-group.open .drawer-caret { transform: rotate(180deg); }
+    .drawer-submenu { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
+    .drawer-group.open .drawer-submenu { max-height: 260px; }
+    .drawer-submenu a { display: block; border-bottom: none; padding: 10px 0 10px 16px; font-size: 11px; color: var(--grey-mid); }
+    .drawer-close { position: absolute; top: 18px; right: 18px; font-size: 20px; background: none; border: none; cursor: pointer; color: var(--black); line-height: 1; }
+
+    /* ── Legal document ── */
+    .legal { max-width: 720px; margin: 0 auto; padding: 120px 32px 80px; }
+    .legal h1 { font-size: 28px; font-weight: 200; letter-spacing: 0.35em; text-transform: uppercase; text-align: center; margin-bottom: 14px; }
+    .legal .updated { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grey-mid); text-align: center; margin-bottom: 44px; }
+    .legal h2 { font-size: 12px; font-weight: normal; letter-spacing: 0.22em; text-transform: uppercase; margin: 44px 0 14px; padding-top: 24px; border-top: 1px solid var(--grey-light); }
+    .legal h2:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .legal h3 { font-size: 11px; font-weight: normal; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey-mid); margin: 24px 0 10px; }
+    .legal p, .legal li { font-size: 13px; line-height: 1.9; letter-spacing: 0.02em; margin-bottom: 14px; }
+    .legal ul { padding-left: 20px; margin-bottom: 14px; }
+    .legal li { margin-bottom: 8px; }
+    .legal a { color: var(--black); text-decoration: underline; }
+    .legal table { width: 100%; border-collapse: collapse; margin: 8px 0 22px; font-size: 12px; }
+    .legal th, .legal td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--grey-light); line-height: 1.7; }
+    .legal th { font-weight: normal; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--grey-mid); }
+    .legal .table-scroll { overflow-x: auto; }
+    .legal .note { border: 1px solid var(--grey-light); padding: 18px 20px; margin: 22px 0; }
+    .legal .note p:last-child { margin-bottom: 0; }
+    .legal button.linklike { font-family: var(--font); font-size: 13px; color: var(--black); background: none; border: none; border-bottom: 1px solid var(--black); padding: 0; cursor: pointer; }
+    footer { border-top: 1px solid var(--grey-light); padding: 20px; text-align: center; }
+    .footer-social { display: flex; justify-content: center; gap: 24px; margin-bottom: 12px; }
+    .footer-social a { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); text-decoration: none; }
+    .footer-social a:hover { color: var(--black); }
+    .footer-legal { display: flex; justify-content: center; gap: 20px; margin-bottom: 12px; flex-wrap: wrap; }
+    .footer-legal a { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey-mid); text-decoration: none; }
+    .footer-legal a:hover { color: var(--black); }
+    footer p { font-size: 10px; letter-spacing: 0.08em; color: var(--grey-mid); }
+    @media (max-width: 600px) { .legal { padding: 100px 22px 60px; } .legal h1 { font-size: 20px; letter-spacing: 0.25em; } }
+    /* Shop Greeting Cards, top right: just "Cards" on narrower screens */
+    nav .nav-right { display: flex; gap: 20px; align-items: center; }
+    .nav-cards { white-space: nowrap; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+    @media (max-width: 768px) { .nav-long { display: none; } }
+    @media (max-width: 480px) {
+      body nav { padding-left: 16px; padding-right: 16px; }
+      nav .nav-brand { font-size: 11px; letter-spacing: .14em; white-space: nowrap; }
+      nav .nav-right { gap: 12px; }
+      nav .nav-right a { font-size: 10px; letter-spacing: .1em; padding-left: 0; padding-right: 0; }
+    }
+    @media (max-width: 360px) {
+      body nav { padding-left: 12px; padding-right: 12px; }
+      nav .nav-brand { font-size: 10px; letter-spacing: .06em; }
+      nav .nav-right { gap: 8px; }
+      nav .nav-right a { letter-spacing: .02em; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-left">
+      <button class="hamburger" aria-label="Open menu" onclick="openDrawer()">&#9776;</button>
+    </div>
+    <a class="nav-brand" href="/">Fola Adeleke&#174;</a>
+    <div class="nav-right">
+      <a class="nav-link nav-cards" href="/products/greeting-cards"><span class="nav-long">Shop Greeting </span>Cards</a>
+      <a class="nav-link" href="/contact">Contact</a>
+    </div>
+  </nav>
+
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <div class="drawer" id="drawer">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close menu">&#x2715;</button>
+    <a href="/">Home</a>
+    <div class="drawer-group" id="productsDrawerGroup">
+      <button class="drawer-group-toggle" onclick="toggleDrawerGroup()" aria-expanded="false">Products <span class="drawer-caret">&#9660;</span></button>
+      <div class="drawer-submenu">
+        <a href="/prints">Prints</a>
+        <a href="/products/mama-comfort">Mama Comfort</a>
+        <a href="/products/propeller-wallpaper-pack">Phone Wallpapers</a>
+        <a href="/products/greeting-cards">Greeting Cards</a>
+      </div>
+    </div>
+    <a href="/living-room">Living Room</a>
+    <a href="/artist">Artist</a>
+    <a href="/press">Press</a>
+    <a href="/contact">Contact</a>
+  </div>
+
+  <main class="legal">
+    <h1>One Hundred</h1>
+    <p class="updated"><span id="wallCount">70</span> works on the wall</p>
+
+    <p>The wall holds one hundred works.</p>
+    <p>When it is full, each new work takes the place of the oldest. The oldest print is closed: no more prints of it will be sold, in any size. It does not return as a print. The artwork may still appear on greeting cards.</p>
+    <p>The next five to leave are always named, so you have notice.</p>
+    <p>Prints already bought are unaffected. Their certificates remain valid.</p>
+
+    <h2 id="nextHeading">First to leave, when work 101 is hung</h2>
+    <ol id="nextFive">
+      <li><a href="/prints/#city-girls">City Girls</a></li>
+      <li><a href="/prints/#mother-of-a-nation">Mother of a Nation</a></li>
+      <li><a href="/prints/#girl-dad">Girl Dad</a></li>
+      <li><a href="/prints/#brotherhood">Brotherhood</a></li>
+      <li><a href="/prints/#one-vow">One Vow</a></li>
+    </ol>
+    <p><a href="/prints">See the wall</a></p>
+  </main>
+
+  <footer>
+    <div class="footer-social">
+      <a href="https://www.instagram.com/fola_adeleke" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.tiktok.com/@folaadeleke" target="_blank" rel="noopener">TikTok</a>
+    </div>
+    <div class="footer-legal">
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+    <p>&#169; 2026 Fola Adeleke&#174;. All rights reserved.</p>
+  </footer>
+
+  <script>
+    function openDrawer() {
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawerOverlay').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('drawerOverlay').classList.remove('open');
+    }
+    function toggleDrawerGroup() {
+      var group = document.getElementById('productsDrawerGroup');
+      var isOpen = group.classList.toggle('open');
+      group.querySelector('.drawer-group-toggle').setAttribute('aria-expanded', isOpen);
+    }
+  </script>
+
+  <script>
+    // Count and next five come from the wall itself, so they stay true as works are hung.
+    // The markup above is the fallback if this fails.
+    fetch('/prints/').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (text) {
+      var works = Array.prototype.slice.call(new DOMParser().parseFromString(text, 'text/html').querySelectorAll('.hang[data-n]'));
+      if (works.length < 5) return;
+      works.sort(function (a, b) { return a.dataset.n - b.dataset.n; });
+      document.getElementById('wallCount').textContent = works.length;
+      if (works.length >= 100) document.getElementById('nextHeading').textContent = 'Next to leave';
+      var list = document.getElementById('nextFive');
+      list.textContent = '';
+      works.slice(0, 5).forEach(function (w) {
+        var a = document.createElement('a');
+        a.href = '/prints/#' + w.id;
+        a.textContent = w.dataset.title;
+        list.appendChild(document.createElement('li')).appendChild(a);
+      });
+    }).catch(function () {});
+  </script>
+
+</body>
+</html>
