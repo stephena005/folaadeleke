@@ -1,7 +1,7 @@
-const CACHE = 'studio-v2';
+const CACHE = 'studio-v3';
 
 const PRECACHE = [
-  '/studio.html',
+  '/studio',
   '/studio-icon.svg',
   '/favicon.svg',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',

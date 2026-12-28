@@ -1,0 +1,11 @@
+// The website as a Cloudflare static-assets Worker (not live yet: the domain
+// still points at GitHub Pages). Build first: node scripts/build-site.mjs
+{
+  "name": "folaadeleke-site",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

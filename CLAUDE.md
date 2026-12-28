@@ -16,8 +16,10 @@ readable at `folaadeleke.com/<path>`, including this one.
 - Never commit `.env*`, `welcome-email.rendered.html` (carries the live
   `CLAIM_SECRET`), `trade/lookbook-src/` or `scripts/relief/out/`.
 - Never name private buyers on public pages (verify pages included).
-- A new top-level directory is a new public URL: add it to `PUBLIC_DIRS` in
-  `scripts/check-site.mjs` on purpose, or the guardrails fail.
+- Every new top-level file or directory goes in
+  `scripts/lib/publish-list.mjs`, as published or withheld, or the guardrails
+  fail. The list drives the planned Cloudflare deploy (`npm run build`);
+  GitHub Pages still serves every tracked file until it is switched off.
 - Every image a page links to must be tracked, or it 404s live.
 
 ## Guardrails

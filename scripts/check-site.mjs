@@ -19,7 +19,7 @@
 // Checks, in order:
 //   1. Private paths — back-office/, rendered emails, env files, buyer lists.
 //   2. Unknown top-level directory — every new one is a new public URL, so
-//      it must be added to PUBLIC_DIRS below on purpose.
+//      it must be added to scripts/lib/publish-list.mjs on purpose.
 //   3. Secrets — Shopify/GitHub/AWS token shapes, private keys, and a claim
 //      link that carries a real secret instead of the placeholder.
 //   4. Oversize files — GitHub refuses >100MB and warns at 50MB.
@@ -54,19 +54,10 @@ import { currentWall, renderWall, currentEntrance, renderEntrance, readPrints } 
 import { wallWorks, editionRows, lockProblems, render as renderEditions } from './build-editions.mjs';
 import { renderAll as renderSharePages, sharePaths, cardPath as shareCardPath, CARD_DIR as SHARE_CARD_DIR } from './build-share-pages.mjs';
 
+import { classify } from './lib/publish-list.mjs';
+
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_HOST = 'folaadeleke.com';
-
-// Every directory here is a public URL prefix. Adding a directory to the
-// repo means adding it here first, which is the moment to ask whether it
-// should be readable at folaadeleke.com/<dir>/.
-const PUBLIC_DIRS = new Set([
-  '.github', '.githooks',
-  'ar-worker', 'artist', 'claim', 'concepts', 'contact', 'editions', 'enquiry', 'events', 'find', 'guess', 'hundred',
-  'images', 'internship', 'interview', 'js', 'living-room', 'match', 'mockups', 'press', 'press-kit', 'prints',
-  'privacy', 'products', 'rearrange', 'scripts', 'shopify-theme', 'shopify-theme-figure', 'terms',
-  'trade', 'verify', 'worker', 'world',
-]);
 
 const PRIVATE_PATHS = [
   [/^back-office\//, 'back-office/ is buyer certificates, invoices and agreements — never tracked'],
@@ -126,12 +117,10 @@ for (const path of tracked) {
   for (const [re, why] of PRIVATE_PATHS) {
     if (re.test(path)) fail(path, `private path tracked — ${why}`);
   }
-  const top = path.split('/')[0];
-  if (path.includes('/')) {
-    if (!PUBLIC_DIRS.has(top)) {
-      fail(path, `new top-level directory "${top}/" would be public at https://${SITE_HOST}/${top}/ — add it to PUBLIC_DIRS in scripts/check-site.mjs if that is intended`);
-    }
-  } else if (PRIVATE_ROOT_FILE.test(path)) {
+  if (!classify(path)) {
+    fail(path, 'not on the publish list — add it to scripts/lib/publish-list.mjs, as published or withheld');
+  }
+  if (!path.includes('/') && PRIVATE_ROOT_FILE.test(path)) {
     fail(path, 'root-level document/spreadsheet would be public — is this back-office material?');
   }
   const size = sizeOf(path);
@@ -159,12 +148,11 @@ if (trackedSet.has('welcome-email.html') && !contents('welcome-email.html').incl
 function resolves(urlPath) {
   let p = urlPath.replace(/^\/+/, '');
   try { p = decodeURIComponent(p); } catch { /* leave as-is */ }
-  p = posix.normalize(p);
-  if (p === '.' || p === '') return true;
-  if (trackedSet.has(p)) return true;
-  if (trackedSet.has(posix.join(p, 'index.html'))) return true;
-  if (!posix.extname(p) && trackedSet.has(`${p}.html`)) return true;
-  return false;
+  p = posix.normalize(p).replace(/\/$/, '');
+  if (p === '.' || p === '') return 'index.html';
+  const candidates = [p, posix.join(p, 'index.html')];
+  if (!posix.extname(p)) candidates.push(`${p}.html`);
+  return candidates.find((c) => trackedSet.has(c)) ?? null;
 }
 
 // Turn an href into a site path, or null when it is not ours to check.
@@ -204,7 +192,11 @@ function checkLinks(path) {
     const key = p;
     if (seen.has(key)) return;
     seen.add(key);
-    if (!resolves(p)) fail(path, `links to ${p}, which is not a tracked file (404 once deployed)`, lineOf(text, index));
+    const file = resolves(p);
+    if (!file) fail(path, `links to ${p}, which is not a tracked file (404 once deployed)`, lineOf(text, index));
+    else if (classify(path) === 'publish' && classify(file) !== 'publish') {
+      fail(path, `links to ${p}, which the publish list withholds (404 on Cloudflare)`, lineOf(text, index));
+    }
   };
   let m;
   for (const re of [ATTR_RE, META_RE, CSS_URL_RE]) {
