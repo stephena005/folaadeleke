@@ -72,6 +72,10 @@ def works_from_certificates():
 
 def best_source(reference):
     """The largest sibling with the same crop; RGB in preference to CMYK."""
+    # images/prints/web/ holds every work side by side, so a sibling with the
+    # same crop is a different artwork there. Use the file itself.
+    if reference.parent.name == 'web':
+        return reference
     with Image.open(reference) as im:
         target = im.size[0] / im.size[1]
 
