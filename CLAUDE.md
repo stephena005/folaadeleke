@@ -90,9 +90,10 @@ Local preview: `python3 -m http.server 8123` (configured as `site` in
   a new one.
 - **Editions** → `/editions` refreshes from Shopify daily
   (`.github/workflows/editions-refresh.yml`, 03:17 UTC, pushes to `main`
-  only when a figure changed). It needs the `SHOPIFY_STORE` and
-  `SHOPIFY_ADMIN_TOKEN` Actions secrets, the token with `read_orders` and
-  `read_all_orders`. A count that would go down is refused: make a real
+  only when a figure changed). It needs the `SHOPIFY_STORE`,
+  `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` Actions secrets, from the
+  "Editions page refresh" app in Shopify's Dev Dashboard (`read_orders`,
+  `read_all_orders`, `read_products`). A count that would go down is refused: make a real
   refund by hand with `npm run editions -- --refresh`.
 - **Puzzle drops** (`find/`, `guess/`, `match/`, `rearrange/`) close
   automatically via `.github/workflows/close-drops.yml`; once closed, the

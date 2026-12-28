@@ -51,10 +51,11 @@
 // and lineItems { currentQuantity product { handle } }). Keep that file
 // outside the repository: it is personal data.
 //
-// --refresh needs SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN (read_orders) in .env,
-// the same as scripts/sync-shop-order.mjs. The token also needs
-// read_all_orders: without it Shopify returns only the last 60 days of
-// orders, and every older sale would silently drop off the count.
+// --refresh needs SHOPIFY_STORE, SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET
+// (the "Editions page refresh" app; see scripts/lib/shopify-token.mjs) in .env.
+// The app needs read_orders, read_products and read_all_orders: without the
+// last, Shopify returns only the last 60 days of orders, and every older sale
+// would silently drop off the count.
 //
 // --no-decrease refuses a refresh in which any work's Shopify count goes
 // down (exit 1, nothing written). The daily workflow
@@ -66,6 +67,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseEdition } from './lib/edition.mjs';
+import { hasShopifyAccess, shopifyToken } from './lib/shopify-token.mjs';
 
 const API_VERSION = '2026-10';
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -539,12 +541,12 @@ async function main() {
     orders = raw.data?.orders?.nodes ?? raw.orders?.nodes ?? raw;
   } else if (args.includes('--refresh')) {
     const env = loadEnv();
-    if (!env.SHOPIFY_STORE || !env.SHOPIFY_ADMIN_TOKEN) {
-      console.error('build-editions: --refresh needs SHOPIFY_STORE and SHOPIFY_ADMIN_TOKEN in .env (read_orders).');
+    if (!hasShopifyAccess(env)) {
+      console.error('build-editions: --refresh needs SHOPIFY_STORE, SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET in .env.');
       console.error('  Without them, save an orders query to a file outside the repo and pass --orders <file>.');
       process.exit(1);
     }
-    orders = await fetchOrders(env.SHOPIFY_STORE, env.SHOPIFY_ADMIN_TOKEN);
+    orders = await fetchOrders(env.SHOPIFY_STORE, await shopifyToken(env, ['read_orders', 'read_all_orders']));
   }
 
   if (orders) {
