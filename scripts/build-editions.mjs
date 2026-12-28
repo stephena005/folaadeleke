@@ -29,7 +29,9 @@
 //
 // Sources, in scripts/editions-ledger.json:
 //   shop      — generated. Shopify orders, less test, cancelled and refunded
-//               lines (currentQuantity). Rewritten by --refresh / --orders.
+//               lines (currentQuantity), and less orders refunded in full. A buyer
+//               who was refunded but kept the print goes in offShop.
+//               Rewritten by --refresh / --orders.
 //   declared  — generated. The lock above.
 //   offShop   — by hand. Sales that never went through Shopify (the
 //               Wheatbaker commission, proofs). One line per print, with the
@@ -45,7 +47,7 @@
 // row to PLACES / a rule to placeFor() on purpose.
 //
 // --orders takes the JSON of an Admin GraphQL orders query (data.orders.nodes
-// with test, cancelledAt, shippingAddress { zip provinceCode countryCodeV2 }
+// with test, cancelledAt, displayFinancialStatus, shippingAddress { zip provinceCode countryCodeV2 }
 // and lineItems { currentQuantity product { handle } }). Keep that file
 // outside the repository: it is personal data.
 //
@@ -93,6 +95,7 @@ const PLACES = {
   Essex: [0.5, 51.75, 'United Kingdom'],
   France: [2.35, 48.85, 'France'],
   Belgium: [4.35, 50.85, 'Belgium'],
+  Germany: [13.4, 52.5, 'Germany'],
   Lagos: [3.42, 6.45, 'Nigeria'],
 };
 
@@ -110,7 +113,7 @@ const UK_AREAS = {
   Hertfordshire: ['AL', 'SG', 'WD', 'HP'],
   Essex: ['CM', 'SS', 'CO'],
 };
-const COUNTRIES = { FR: 'France', BE: 'Belgium' };
+const COUNTRIES = { FR: 'France', BE: 'Belgium', DE: 'Germany' };
 
 export function placeFor(addr) {
   if (!addr) return null;
@@ -134,7 +137,9 @@ export function tally(orders, known) {
   const places = {};
   const unplaced = [];
   for (const o of orders) {
-    if (o.test || o.cancelledAt) continue;
+    // A refund of the money alone leaves currentQuantity untouched, so the
+    // order's own status has to be read too.
+    if (o.test || o.cancelledAt || o.displayFinancialStatus === 'REFUNDED') continue;
     let prints = 0;
     for (const li of o.lineItems?.nodes ?? []) {
       const handle = li.product?.handle;
@@ -236,7 +241,7 @@ function loadEnv() {
 async function fetchOrders(store, token) {
   const query = `query($after: String) { orders(first: 100, after: $after, sortKey: CREATED_AT) {
     pageInfo { hasNextPage endCursor }
-    nodes { test cancelledAt shippingAddress { zip provinceCode countryCodeV2 }
+    nodes { test cancelledAt displayFinancialStatus shippingAddress { zip provinceCode countryCodeV2 }
       lineItems(first: 50) { nodes { currentQuantity product { handle } } } } } }`;
   const out = [];
   let after = null;
