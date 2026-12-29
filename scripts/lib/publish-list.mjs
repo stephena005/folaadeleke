@@ -7,7 +7,7 @@
 // whatever this says.
 
 const PUBLISH_DIRS = new Set([
-  'artist', 'claim', 'concepts', 'contact', 'editions', 'enquiry', 'find', 'guess',
+  'artist', 'calendar', 'claim', 'concepts', 'contact', 'editions', 'enquiry', 'find', 'guess',
   'hundred', 'images', 'internship', 'interview', 'js', 'living-room', 'match', 'press', 'press-kit',
   'prints', 'privacy', 'products', 'rearrange', 'terms', 'trade', 'verify', 'world',
 ]);
@@ -17,10 +17,10 @@ const WITHHOLD_DIRS = new Set([
 ]);
 
 const PUBLISH_ROOT = [
-  /^(404|feedback|index|newsletter|scrapbook|studio|subscribe-embed|unsubscribe)\.html$/,
+  /^(404|feedback|index|newsletter|scrapbook|subscribe-embed|unsubscribe)\.html$/,
   /^(apple-touch-icon|home-page)\.png$/,
-  /^(favicon|studio-icon)\.svg$/,
-  /^(manifest\.json|sw\.js|robots\.txt|sitemap\.xml|portfolio\.pdf)$/,
+  /^favicon\.svg$/,
+  /^(sw\.js|robots\.txt|sitemap\.xml|portfolio\.pdf)$/,
 ];
 
 const WITHHOLD_ROOT = [
