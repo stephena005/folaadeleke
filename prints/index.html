@@ -250,6 +250,9 @@
     .grid-view { display: none; position: fixed; top: var(--nav-height); left: 0; right: 0; bottom: 0; overflow-y: auto; background: var(--white); }
     body.is-grid .grid-view { display: block; }
     body.is-grid .wall, body.is-grid .plan { display: none; }
+    /* The newsletter strip drops in under the nav: start the grid below it so its bar stays usable. */
+    body.is-grid:has(.fa-np-strip.fa-open) .grid-view { top: calc(var(--nav-height) + 41px); }
+    @media (max-width: 600px) { body.is-grid:has(.fa-np-strip.fa-open) .grid-view { top: calc(var(--nav-height) + 36px); } }
     .g-bar { position: sticky; top: 0; z-index: 5; height: 52px; background: var(--white); border-bottom: 1px solid var(--divider); display: flex; align-items: center; gap: 20px; padding: 0 32px; }
     .g-rooms { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
     .g-rooms::-webkit-scrollbar { display: none; }
@@ -358,7 +361,6 @@
       .detail-info { border-left: 0; border-top: 1px solid var(--divider); padding: 28px 24px 40px; }
       #music-node { right: 16px; }
       .plan .view-switch [data-view="wall"] { display: none; }   /* room for ← → beside it; the grid bar carries both */
-      .plan .view-switch [data-view="grid"] { border-left: 1px solid var(--black); }   /* its left edge was the hidden Wall chip's */
       .g-bar { gap: 12px; padding: 0 16px; }
       .g-tools { display: none; }
       .g-body { padding: 0 16px 96px; }
@@ -413,6 +415,8 @@
   </style>
 </head>
 <body>
+  <!-- The grid is the default view; set before first paint so the wall never flashes. -->
+  <script>if (new URLSearchParams(location.search).get('view') !== 'wall') document.body.classList.add('is-grid');</script>
 
   <div id="page-loader"><div class="propeller-icon"></div></div>
 
@@ -988,7 +992,7 @@
       <div class="search" role="search"><input type="search" id="wallSearch" data-search placeholder="Search" aria-label="Search prints by title, room, plate number or description" autocomplete="off" spellcheck="false" enterkeyhint="search" /><button class="search-clear" type="button" data-search-clear aria-label="Clear search">&#x2715;</button></div>
       <span class="plan-gap"></span>
       <div class="view-switch" role="group" aria-label="View">
-        <button class="chip" data-view="wall" aria-pressed="true">Wall</button><button class="chip" data-view="grid" aria-pressed="false">Grid</button>
+        <button class="chip" data-view="grid" aria-pressed="true">Grid</button><button class="chip" data-view="wall" aria-pressed="false">Wall</button>
       </div>
       <span class="plan-gap"></span>
       <button class="chip" id="trueBtn" aria-pressed="false">True scale</button>
@@ -1007,7 +1011,7 @@
   <div class="grid-view" id="gridView" aria-label="The prints as a grid">
     <div class="g-bar">
       <div class="view-switch" role="group" aria-label="View">
-        <button class="chip" data-view="wall" aria-pressed="true">Wall</button><button class="chip" data-view="grid" aria-pressed="false">Grid</button>
+        <button class="chip" data-view="grid" aria-pressed="true">Grid</button><button class="chip" data-view="wall" aria-pressed="false">Wall</button>
       </div>
       <div class="g-rooms" id="gridRooms" role="group" aria-label="Room"></div>
       <div class="search" role="search"><input type="search" id="gridSearch" data-search placeholder="Search" aria-label="Search prints by title, room, plate number or description" autocomplete="off" spellcheck="false" enterkeyhint="search" /><button class="search-clear" type="button" data-search-clear aria-label="Clear search">&#x2715;</button></div>
@@ -1384,7 +1388,7 @@
       // The same works as a catalogue: one section per room, every print on
       // a 4:5 mat from its 640px home-wall thumbnail. Built from the wall, so
       // a print hung with scripts/hang-print.mjs appears here too. A tile
-      // opens the same detail view; ?view=grid keeps the choice in the URL.
+      // opens the same detail view; ?view=wall keeps the wall in the URL.
       var gridBody = document.getElementById('gridBody'), gridRooms = document.getElementById('gridRooms');
       var isGrid = false, tiles = {};
       function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
@@ -1505,7 +1509,7 @@
         el.querySelector('.detail-back .short').textContent = grid ? 'Grid' : 'Wall';
         if (history.replaceState) {
           var url = new URL(location.href);
-          if (grid) url.searchParams.set('view', 'grid'); else url.searchParams.delete('view');
+          if (grid) url.searchParams.delete('view'); else url.searchParams.set('view', 'wall');
           history.replaceState(null, '', url);
         }
         if (grid) { if (here && tiles[here.slug].offsetParent) tiles[here.slug].scrollIntoView({ block: 'center' }); }
@@ -1519,13 +1523,17 @@
         var b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view === 'grid');
       });
 
-      // Deep links: /prints#anniversary opens that print; /prints?view=grid opens the grid
+      // Deep links: /prints#anniversary opens that print; /prints?view=wall opens the wall
       function boot() {
+        document.body.classList.remove('is-grid');   // the wall has to be laid out to be measured
         sizePlan(); update(); placeBuy();
         var slug = location.hash.replace('#', '');
         if (slug && byslug[slug]) { wall.scrollLeft = byslug[slug].el.offsetLeft + byslug[slug].el.offsetWidth / 2 - wall.clientWidth / 2; update(); }
         var q0 = new URLSearchParams(location.search).get('q'); if (q0) search(q0);
-        if (new URLSearchParams(location.search).get('view') === 'grid') setView(true);
+        if (new URLSearchParams(location.search).get('view') !== 'wall') {
+          setView(true);
+          if (!byslug[slug]) document.getElementById('gridView').scrollTop = 0;   // no work asked for: open at the top
+        }
         else if (q0 && !slug) jump(false);
         // ?room= opens In your room, ?wall= On the wall (from the home quick view), each
         // with A2, A2-black or A2-white; A2-framed is the old name for black (printed QR codes)
