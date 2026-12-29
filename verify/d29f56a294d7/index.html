@@ -179,6 +179,7 @@
       nav .nav-right { gap: 8px; }
       nav .nav-right a { letter-spacing: .02em; }
     }
+    .drawer a.drawer-child { padding-left: 16px; }
   </style>
 </head>
 <body>
@@ -201,7 +202,7 @@
     <button class="drawer-close" onclick="closeDrawer()" aria-label="Close menu">&#x2715;</button>
     <a href="/">Home</a>
     <a href="/prints">Prints</a>
-    <a href="/editions">Editions</a>
+    <a class="drawer-child" href="/editions">Editions</a>
     <a href="/artist">Artist</a>
     <a href="/press">Press</a>
     <a href="/contact">Contact</a>

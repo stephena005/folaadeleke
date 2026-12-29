@@ -239,7 +239,7 @@ Motion is subtle, fast, and functional — never decorative:
   Supporting body lines are lowercase/sentence-case and brief (one short
   sentence or two, e.g. "First access to every drop. Studio updates. Direct
   from Fola.").
-- Primary navigation is intentionally small: **Home, Products (Prints, Editions,
+- Primary navigation is intentionally small: **Home, Products (Prints with Editions beneath,
   Living Room), Artist, Press, Contact** — resist adding more top-level items;
   nest anything new under an existing group where possible.
 - Footer is minimal: social links (Instagram, TikTok) + a single copyright
