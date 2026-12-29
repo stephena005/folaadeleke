@@ -39,15 +39,16 @@
 //   works     — by hand. Editions not on the wall: { title, edition, after? }.
 //
 // PRIVACY. This repository and the page are public. Nothing about a buyer is
-// stored here: orders are reduced to a count per work and a count per place,
-// and places are coarse — a US state (the Washington area and the New York
-// tri-state are grouped), a Canadian province, a UK postcode region, or a
-// country. The map never says which work went where. A shipping address that
-// resolves to no place below is reported and left out, never guessed: add a
-// row to PLACES / a rule to placeFor() on purpose.
+// stored here: orders are reduced to a count per work, a count per region (a
+// US state, a Canadian province, a UK postcode region or a country) and the
+// list of cities prints have gone to, with no count. The page's map shows the
+// cities and never says which work went where, or how many. Only cities listed
+// in lib/cities.mjs are named; any other town shows as its region. A shipping
+// address that resolves to no region below is reported and left out, never
+// guessed: add a row to PLACES / a rule to placeFor() on purpose.
 //
 // --orders takes the JSON of an Admin GraphQL orders query (data.orders.nodes
-// with test, cancelledAt, displayFinancialStatus, shippingAddress { zip provinceCode countryCodeV2 }
+// with test, cancelledAt, displayFinancialStatus, shippingAddress { city zip provinceCode countryCodeV2 }
 // and lineItems { currentQuantity product { handle } }). Keep that file
 // outside the repository: it is personal data.
 //
@@ -67,6 +68,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseEdition } from './lib/edition.mjs';
+import { CITIES, listedCity } from './lib/cities.mjs';
 import { hasShopifyAccess, shopifyToken } from './lib/shopify-token.mjs';
 
 const API_VERSION = '2026-10';
@@ -75,6 +77,7 @@ const repoRoot = resolve(scriptDir, '..');
 const PRINTS = resolve(repoRoot, 'prints/index.html');
 const LEDGER = resolve(scriptDir, 'editions-ledger.json');
 const LAND = resolve(scriptDir, 'templates/editions-land.json');
+const OUTLINES = resolve(scriptDir, 'templates/editions-outlines.json');
 const TEMPLATE = resolve(scriptDir, 'templates/editions-page.html');
 const OUT = resolve(repoRoot, 'editions/index.html');
 
@@ -130,6 +133,14 @@ export function placeFor(addr) {
   return COUNTRIES[country] ?? null;
 }
 
+/**
+ * The city to name for an address, or null if it isn't listed. A London
+ * postcode is London whatever the buyer typed as the town.
+ */
+export function cityFor(addr) {
+  return placeFor(addr) === 'London' ? 'London' : listedCity(addr);
+}
+
 // One parser for every edition label: the wall, the ledger and the certificates.
 export { parseEdition };
 
@@ -137,7 +148,9 @@ export { parseEdition };
 export function tally(orders, known) {
   const sold = {};
   const places = {};
+  const cities = new Set();
   const unplaced = [];
+  const unlisted = [];
   for (const o of orders) {
     // A refund of the money alone leaves currentQuantity untouched, so the
     // order's own status has to be read too.
@@ -152,10 +165,14 @@ export function tally(orders, known) {
     }
     if (!prints) continue;
     const place = placeFor(o.shippingAddress);
+    const code = `${o.shippingAddress?.countryCodeV2 ?? '??'}/${o.shippingAddress?.provinceCode ?? '-'}`;
     if (place) places[place] = (places[place] ?? 0) + prints;
-    else unplaced.push(`${o.shippingAddress?.countryCodeV2 ?? '??'}/${o.shippingAddress?.provinceCode ?? '-'}`);
+    else unplaced.push(code);
+    const city = cityFor(o.shippingAddress);
+    if (city || place) cities.add(city ?? place);
+    if (!city && place) unlisted.push(code);
   }
-  return { sold: sortObj(sold), places: sortObj(places), unplaced };
+  return { sold: sortObj(sold), places: sortObj(places), cities: [...cities].sort((a, b) => a.localeCompare(b)), unplaced, unlisted };
 }
 
 function sortObj(o) {
@@ -243,7 +260,7 @@ function loadEnv() {
 async function fetchOrders(store, token) {
   const query = `query($after: String) { orders(first: 100, after: $after, sortKey: CREATED_AT) {
     pageInfo { hasNextPage endCursor }
-    nodes { test cancelledAt displayFinancialStatus shippingAddress { zip provinceCode countryCodeV2 }
+    nodes { test cancelledAt displayFinancialStatus shippingAddress { city zip provinceCode countryCodeV2 }
       lineItems(first: 50) { nodes { currentQuantity product { handle } } } } } }`;
   const out = [];
   let after = null;
@@ -323,8 +340,16 @@ export function editionSummary(ledger, works) {
     })
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const countries = new Set(places.map((p) => p.country));
+  // The page's map: cities, by name only. `places` stays regional, for the
+  // newsletter and the reel.
+  const names = new Set([...(ledger.shop?.cities ?? []), ...(ledger.offShop ?? []).map((s) => s.place)]);
+  const cities = [...names].map((name) => {
+    const at = CITIES[name] ?? PLACES[name];
+    if (!at) throw new Error(`no map position for "${name}" — add it to lib/cities.mjs`);
+    return { name, lon: at[0], lat: at[1], country: at[2] };
+  }).sort((a, b) => a.name.localeCompare(b.name));
   const collected = rows.filter((r) => r.sold + r.proofsPlaced).length;
-  return { asOf: ledger.asOf, asOfLabel: dateLabel(ledger.asOf), rows, places, countries, totalPlaced, collected };
+  return { asOf: ledger.asOf, asOfLabel: dateLabel(ledger.asOf), rows, places, cities, countries, totalPlaced, collected };
 }
 
 /** The summary as the repo stands now, read from the ledger and the wall. */
@@ -343,8 +368,258 @@ export function mapPoint(place) {
   return project([place.lon, place.lat], JSON.parse(readFileSync(LAND, 'utf8')));
 }
 
+// The page's map. Unlike renderMap (the image the newsletter and reel use) it
+// is drawn in outline so it holds up when zoomed. Without script it is a world
+// view with every city marked; MAP_SCRIPT adds zoom, pan and selection.
+function renderExplorer(cities, land, outlines) {
+  const at = cities.map((c) => ({ ...c, xy: project([c.lon, c.lat], land).map((v) => +v.toFixed(2)) }));
+  const markers = at.map((c, i) =>
+    `<circle class="mk" data-i="${i}" cx="${c.xy[0]}" cy="${c.xy[1]}" r="4"><title>${esc(c.name)}, ${esc(c.country)}</title></circle>`).join('\n          ');
+  const byCountry = {};
+  at.forEach((c, i) => (byCountry[c.country] ??= []).push({ ...c, i }));
+  const list = Object.entries(byCountry)
+    .sort(([a, x], [b, y]) => y.length - x.length || a.localeCompare(b))
+    .map(([country, items]) => `        <div class="country" data-country="${esc(country)}">
+          <h3><button type="button">${esc(country)}</button></h3>
+          <ul>
+            ${items.map((c) => `<li><button type="button" data-i="${c.i}" aria-pressed="false">${esc(c.name)}</button></li>`).join('\n            ')}
+          </ul>
+        </div>`).join('\n');
+  return `<div class="explorer">
+        <div class="views" role="group" aria-label="Map view" hidden></div>
+        <div class="stage">
+          <svg class="map" viewBox="0 0 ${land.width} ${land.height}" data-w="${land.width}" data-h="${land.height}" role="group" aria-label="Map of the cities where prints have been collected">
+          <path class="states" d="${outlines.states}" />
+          <path class="coast" d="${outlines.countries}" />
+          ${markers}
+          <g class="labels" aria-hidden="true"></g>
+          </svg>
+          <div class="zoom" hidden><button type="button" data-zoom="0.5" aria-label="Zoom in">+</button><button type="button" data-zoom="2" aria-label="Zoom out">&#8722;</button></div>
+        </div>
+        <p class="readout" aria-live="polite">Choose a city.</p>
+      </div>
+      <div class="cities">
+${list}
+      </div>`;
+}
+
+const MAP_CSS = `    .views { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .views[hidden], .zoom[hidden] { display: none; }
+    .views button, .zoom button { font-family: var(--font); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; background: var(--white); color: var(--black); border: 1px solid var(--black); padding: 7px 10px; cursor: pointer; }
+    .views button[aria-pressed="true"] { background: var(--black); color: var(--white); }
+    .stage { position: relative; border: 1px solid var(--grey-light); }
+    .map { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 483; user-select: none; -webkit-user-select: none; }
+    .map.zoomed { cursor: grab; touch-action: none; }
+    .map path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .map .coast { stroke: #8f8f8f; stroke-width: 0.8; }
+    .map .states { stroke: #d4d4d4; stroke-width: 0.8; }
+    .map .mk { fill: var(--black); stroke: var(--white); stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; }
+    .map .mk.group { fill: var(--white); stroke: var(--black); stroke-width: 2.5; }
+    .map .mk.on { fill: var(--black); stroke: var(--black); stroke-width: 2; paint-order: stroke; }
+    .map .labels text { font-family: var(--font); fill: var(--black); stroke: var(--white); paint-order: stroke; pointer-events: none; }
+    .zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; }
+    .zoom button { width: 32px; height: 32px; padding: 0; font-size: 16px; letter-spacing: 0; }
+    .zoom button + button { border-top: none; }
+    .readout { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 10px 0; min-height: 36px; }
+    .cities { columns: 3; column-gap: 32px; padding-top: 16px; border-top: 1px solid var(--grey-light); }
+    .country { margin-bottom: 18px; }
+    .country h3 { break-after: avoid; margin-bottom: 4px; }
+    .cities ul { list-style: none; }
+    .cities li { break-inside: avoid; }
+    .cities button { font-family: var(--font); font-size: 11px; letter-spacing: 0.06em; background: none; border: none; border-bottom: 1px solid transparent; color: var(--black); padding: 4px 0; cursor: pointer; text-align: left; }
+    .cities h3 button { font-size: 10px; font-weight: normal; letter-spacing: var(--spacing); text-transform: uppercase; color: var(--grey-mid); }
+    .cities button:hover { border-bottom-color: var(--black); }
+    .cities button[aria-pressed="true"] { font-weight: bold; border-bottom-color: var(--black); }
+    @media (max-width: 768px) { .cities { columns: 2; column-gap: 16px; } .map { aspect-ratio: 4 / 3; } }`;
+
+const MAP_SCRIPT = `    (function () {
+      var svg = document.querySelector('.explorer .map');
+      if (!svg) return;
+      var W = +svg.dataset.w, H = +svg.dataset.h;
+      var marks = Array.prototype.slice.call(svg.querySelectorAll('.mk'));
+      var pts = marks.map(function (m) {
+        var t = m.querySelector('title').textContent;
+        return { x: +m.getAttribute('cx'), y: +m.getAttribute('cy'), title: t, name: t.slice(0, t.lastIndexOf(', ')), country: t.slice(t.lastIndexOf(', ') + 2) };
+      });
+      var labels = svg.querySelector('.labels');
+      var readout = document.querySelector('.explorer .readout');
+      var listButtons = Array.prototype.slice.call(document.querySelectorAll('.cities button[data-i]'));
+      var views = document.querySelector('.explorer .views');
+      var box = { x: 0, y: 0, w: W }, selected = -1, groups = [], frame = 0;
+      var all = pts.map(function (p, i) { return i; });
+
+      function ratio() { return svg.clientHeight / svg.clientWidth || H / W; }
+      // The box that holds the given cities, never tighter than min units wide.
+      function fit(ids, min) {
+        var xs = ids.map(function (i) { return pts[i].x; }), ys = ids.map(function (i) { return pts[i].y; });
+        var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+        var w = Math.max((x1 - x0) * 1.35, (y1 - y0) * 1.35 / ratio(), min || 12);
+        return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * ratio() / 2, w: w };
+      }
+      function clamp(b) {
+        var w = Math.min(Math.max(b.w, 4), Math.max(W, H / ratio()));
+        var h = w * ratio();
+        var x = w >= W ? (W - w) / 2 : Math.min(Math.max(b.x, 0), W - w);
+        var y = h >= H ? (H - h) / 2 : Math.min(Math.max(b.y, 0), H - h);
+        return { x: x, y: y, w: w };
+      }
+      // Cities too close to tell apart at this zoom share one ringed marker.
+      function draw() {
+        var unit = box.w / (svg.clientWidth || W);   // map units per CSS pixel
+        svg.setAttribute('viewBox', [box.x, box.y, box.w, box.w * ratio()].join(' '));
+        svg.classList.toggle('zoomed', box.w < W * 0.99);
+        groups = [];
+        var order = selected < 0 ? all : [selected].concat(all.filter(function (i) { return i !== selected; }));
+        order.forEach(function (i) {
+          var p = pts[i];
+          var g = groups.filter(function (g) { return Math.hypot(g.x - p.x, g.y - p.y) < 11 * unit; })[0];
+          if (g) g.ids.push(i); else groups.push({ x: p.x, y: p.y, lead: i, ids: [i] });
+        });
+        marks.forEach(function (m) { m.style.display = 'none'; m.classList.remove('group', 'on'); });
+        labels.textContent = '';
+        var taken = [];
+        groups.forEach(function (g) {
+          var m = marks[g.lead], many = g.ids.length > 1, on = g.lead === selected;
+          m.style.display = '';
+          m.setAttribute('r', (on ? 7 : many ? 5 : 4.5) * unit);
+          m.classList.toggle('group', many && !on);
+          m.classList.toggle('on', on);
+          if (box.w > W * 0.3 && !on) return;
+          var text = pts[g.lead].name + (many ? ' +' + (g.ids.length - 1) : '');
+          var wide = text.length * 6.6 * unit;
+          var left = g.x + wide + 10 * unit > box.x + box.w;
+          var r = { x: left ? g.x - 9 * unit - wide : g.x + 9 * unit, y: g.y - 6 * unit, w: wide, h: 12 * unit };
+          if (!on && taken.some(function (t) { return r.x < t.x + t.w && t.x < r.x + r.w && r.y < t.y + t.h && t.y < r.y + r.h; })) return;
+          taken.push(r);
+          var el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          el.setAttribute('x', r.x); el.setAttribute('y', g.y + 3.6 * unit);
+          el.setAttribute('font-size', 11 * unit); el.setAttribute('stroke-width', 3 * unit);
+          el.textContent = text;
+          labels.appendChild(el);
+        });
+      }
+      function go(target) {
+        var from = box, to = clamp(target), start = null;
+        cancelAnimationFrame(frame);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { box = to; draw(); return; }
+        frame = requestAnimationFrame(function step(t) {
+          if (start === null) start = t;
+          var k = Math.min(1, (t - start) / 450), e = 1 - Math.pow(1 - k, 3);
+          box = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w * Math.pow(to.w / from.w, e) };
+          draw();
+          if (k < 1) frame = requestAnimationFrame(step);
+        });
+      }
+      function pressed(i) {
+        selected = i;
+        listButtons.forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.i === i ? 'true' : 'false'); });
+      }
+      function view(name) {
+        Array.prototype.forEach.call(views.children, function (b) { b.setAttribute('aria-pressed', b.textContent === name ? 'true' : 'false'); });
+      }
+      function choose(i) {
+        pressed(i); view('');
+        readout.textContent = pts[i].title;
+        var near = all.filter(function (j) { return Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y) < 8; });
+        var b = fit(near, 14);
+        go({ x: pts[i].x - b.w / 2, y: pts[i].y - b.w * ratio() / 2, w: b.w });
+      }
+
+      // Quick views, each fitted to the cities it holds.
+      [['World', function () { return true; }],
+       ['North America', function (p) { return p.country === 'United States' || p.country === 'Canada'; }],
+       ['US East', function (p) { return p.country === 'United States' && p.x > eastEdge(); }],
+       ['UK & Europe', function (p) { return ['United Kingdom', 'France', 'Belgium', 'Germany'].indexOf(p.country) >= 0; }],
+       ['Nigeria', function (p) { return p.country === 'Nigeria'; }]].forEach(function (v) {
+        var ids = all.filter(function (i) { return v[1](pts[i]); });
+        if (!ids.length) return;
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = v[0]; b.setAttribute('aria-pressed', v[0] === 'World' ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          pressed(-1); view(v[0]);
+          readout.textContent = v[0] === 'World' ? 'Choose a city.' : ids.length + (ids.length === 1 ? ' city' : ' cities');
+          go(v[0] === 'World' ? { x: 0, y: 0, w: W } : fit(ids, v[0] === 'Nigeria' ? 120 : 12));
+        });
+        views.appendChild(b);
+      });
+      // US East is the seaboard: within 45 map units west of New York.
+      function eastEdge() {
+        var ny = pts.filter(function (p) { return p.name === 'New York, NY'; })[0];
+        return ny ? ny.x - 45 : 0;
+      }
+
+      listButtons.forEach(function (b) { b.addEventListener('click', function () {
+        choose(+b.dataset.i);
+        var r = svg.getBoundingClientRect();
+        if (r.top < 60 || r.bottom > innerHeight) document.querySelector('.explorer').scrollIntoView({ block: 'start' });
+      }); });
+      document.querySelectorAll('.country h3 button').forEach(function (b) { b.addEventListener('click', function () {
+        var country = b.textContent, ids = all.filter(function (i) { return pts[i].country === country; });
+        pressed(-1); view('');
+        readout.textContent = country + ': ' + ids.length + (ids.length === 1 ? ' city' : ' cities');
+        go(fit(ids, 60));
+        document.querySelector('.explorer').scrollIntoView({ block: 'start' });
+      }); });
+
+      function zoom(factor, cx, cy) {
+        var w = clamp({ x: 0, y: 0, w: box.w * factor }).w, k = w / box.w;
+        return { x: cx - (cx - box.x) * k, y: cy - (cy - box.y) * k, w: w };
+      }
+      document.querySelectorAll('.zoom button').forEach(function (b) { b.addEventListener('click', function () {
+        var s = pts[selected];
+        view('');
+        go(zoom(+b.dataset.zoom, s ? s.x : box.x + box.w / 2, s ? s.y : box.y + box.w * ratio() / 2));
+      }); });
+
+      // Tap a marker; drag to pan and pinch to zoom. The wheel is left to the page.
+      var down = {}, moved = 0;
+      function mid() {
+        var ids = Object.keys(down), a = down[ids[0]], b = down[ids[1]] || a;
+        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) };
+      }
+      svg.addEventListener('pointerdown', function (e) {
+        if (!Object.keys(down).length) moved = 0;
+        down[e.pointerId] = { x: e.clientX, y: e.clientY };
+        cancelAnimationFrame(frame);
+      });
+      addEventListener('pointermove', function (e) {
+        if (!down[e.pointerId]) return;
+        var was = mid();
+        down[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var now = mid(), unit = box.w / svg.clientWidth, r = svg.getBoundingClientRect();
+        moved += Math.hypot(now.x - was.x, now.y - was.y) + Math.abs(now.d - was.d);
+        if (moved < 6) return;
+        var b = was.d && now.d ? zoom(was.d / now.d, box.x + (now.x - r.left) * unit, box.y + (now.y - r.top) * unit) : box;
+        box = clamp({ x: b.x - (now.x - was.x) * unit, y: b.y - (now.y - was.y) * unit, w: b.w });
+        view(''); draw();
+      });
+      function up(e) { delete down[e.pointerId]; }
+      addEventListener('pointerup', up);
+      addEventListener('pointercancel', up);
+      svg.addEventListener('click', function (e) {
+        if (moved >= 6) return;
+        var r = svg.getBoundingClientRect(), unit = box.w / r.width;
+        var x = box.x + (e.clientX - r.left) * unit, y = box.y + (e.clientY - r.top) * unit;
+        var best = null, d = 18 * unit;
+        groups.forEach(function (g) { var n = Math.hypot(g.x - x, g.y - y); if (n < d) { d = n; best = g; } });
+        if (!best) return;
+        if (best.ids.length === 1) return choose(best.ids[0]);
+        var next = clamp(fit(best.ids, 4));
+        // Already as close as it goes: name everything under the finger.
+        pressed(-1); view('');
+        readout.textContent = best.ids.map(function (i) { return pts[i].name; }).join(' · ');
+        if (next.w < box.w * 0.9) go(next);
+      });
+
+      views.hidden = false;
+      document.querySelector('.explorer .zoom').hidden = false;
+      addEventListener('resize', function () { box = clamp(box); draw(); });
+      box = clamp(box);
+      draw();
+    })();`;
+
 export function render(ledger, works, land) {
-  const { rows, places, countries, collected } = editionSummary(ledger, works);
+  const { rows, cities, countries, collected } = editionSummary(ledger, works);
 
   // The commonest edition is the house edition; others are called out per row.
   const freq = {};
@@ -373,9 +648,6 @@ export function render(ledger, works, land) {
         </tr>`;
   }).join('\n');
 
-  const placeList = [...places].sort((a, b) => a.name.localeCompare(b.name)).map((p) =>
-    `<li>${esc(p.name)}</li>`).join('\n          ');
-
   const lede = [
     uniform
       ? `Every work is an edition of ${houseEd.size}${houseEd.proofs ? `, plus ${houseEd.proofs} artist’s proof${houseEd.proofs === 1 ? '' : 's'}` : ''}, counted across all sizes.`
@@ -393,17 +665,14 @@ export function render(ledger, works, land) {
 
     <dl class="stats">
       <div><dt>Works collected</dt><dd>${collected} of ${rows.length}</dd></div>
-      <div><dt>Places</dt><dd>${places.length}</dd></div>
+      <div><dt>Cities</dt><dd>${cities.length}</dd></div>
       <div><dt>Countries</dt><dd>${countries.size}</dd></div>
     </dl>
 
     <section class="where" aria-labelledby="where-h">
       <h2 id="where-h">Where they live</h2>
-      ${renderMap(places, land)}
-      <ul class="places">
-          ${placeList}
-      </ul>
-      <p class="note">Shown by region, never by collector.</p>
+      ${renderExplorer(cities, land, JSON.parse(readFileSync(OUTLINES, 'utf8')))}
+      <p class="note">A ring marks cities close together: tap to zoom. Shown by city, never by collector.</p>
     </section>
 
     <section class="eds" aria-labelledby="eds-h">
@@ -425,6 +694,10 @@ ${tableRows}
       <a class="cta" href="/prints">See the wall</a>
     </section>
   </main>
+
+  <script>
+${MAP_SCRIPT}
+  </script>
 
   <script>
     (function () {
@@ -456,11 +729,7 @@ ${tableRows}
     .stats dd { font-size: 24px; letter-spacing: 0.06em; }
     .ed-wrap h2 { font-size: 11px; font-weight: normal; letter-spacing: var(--spacing); text-transform: uppercase; }
     .where h2 { margin-bottom: 20px; }
-    .map { display: block; width: 100%; height: auto; }
-    .map .land { stroke: #d4d4d4; stroke-width: 3.6; stroke-linecap: round; fill: none; }
-    .map .mk { fill: var(--black); fill-opacity: 0.85; stroke: var(--white); stroke-width: 1.5; }
-    .places { list-style: none; columns: 3; column-gap: 32px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--grey-light); }
-    .places li { font-size: 11px; letter-spacing: 0.06em; padding: 5px 0; break-inside: avoid; }
+${MAP_CSS}
     .note { font-size: 10px; letter-spacing: 0.08em; color: var(--grey-mid); margin-top: 14px; }
     .eds { margin-top: 72px; }
     .eds-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -492,7 +761,6 @@ ${tableRows}
       .ed-wrap h1 { font-size: 24px; letter-spacing: 0.25em; }
       .stats dd { font-size: 17px; white-space: nowrap; }
       .stats dt { font-size: 9px; letter-spacing: 0.12em; }
-      .places { columns: 2; }
       .me { display: none; }
       .num { width: 72px; }
       td { font-size: 11px; padding: 8px 4px; }
@@ -551,7 +819,7 @@ async function main() {
 
   if (orders) {
     const known = new Set([...works.map((w) => w.handle), ...Object.keys(ledger.works ?? {}), ...(ledger.offShop ?? []).map((s) => s.handle)]);
-    const { sold, places, unplaced } = tally(orders, known);
+    const { sold, places, cities, unplaced, unlisted } = tally(orders, known);
     if (args.includes('--no-decrease')) {
       const fell = Object.entries(ledger.shop?.sold ?? {}).filter(([h, n]) => (sold[h] ?? 0) < n).map(([h, n]) => `${h} ${n} → ${sold[h] ?? 0}`);
       if (fell.length) {
@@ -564,7 +832,10 @@ async function main() {
       console.error(`build-editions: ${unplaced.length} order(s) ship to no known place (${[...new Set(unplaced)].join(', ')}).`);
       console.error('  Their prints count against the edition but are left off the map. Add the place to PLACES and placeFor().');
     }
-    ledger.shop = { sold, places };
+    if (unlisted.length) {
+      console.error(`build-editions: ${unlisted.length} order(s) are in towns not listed (${[...new Set(unlisted)].join(', ')}), shown by region. Add them to lib/cities.mjs.`);
+    }
+    ledger.shop = { sold, places, cities };
     ledger.asOf = new Date().toISOString().slice(0, 10);
   }
 
