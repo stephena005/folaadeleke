@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cube — Fola Adeleke®</title>
+<meta name="claude:search" content="The Cube: a 3x3 picture cube puzzle with a different artwork on each face. Swipe a tile to turn a layer, drag the background to rotate the cube, shuffle and solve. A virtual twisty puzzle in monochrome.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Courier New',Courier,monospace;background:#fff;color:#000;text-align:center;min-height:100vh}
+nav{height:56px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:.2em}
+nav a{color:#000;text-decoration:none}
+main{max-width:520px;margin:0 auto;padding:24px 16px 48px}
+h1{margin-bottom:10px;font-size:22px;font-weight:normal;letter-spacing:.18em;text-transform:uppercase}
+p,.label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#6f6f6f;line-height:1.8}
+#stage{--s:min(19vw,92px);height:calc(var(--s)*5.4);display:flex;align-items:center;justify-content:center;perspective:calc(var(--s)*14);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#cube,.c{position:relative;width:0;height:0;transform-style:preserve-3d}
+.c{position:absolute}
+.f{position:absolute;width:var(--s);height:var(--s);left:calc(var(--s)/-2);top:calc(var(--s)/-2);background:#000;border:2px solid #000;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.f i{display:block;width:100%;height:100%;background-size:300% 300%;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
+button{font:inherit;font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:12px 16px;background:#fff;color:#000;border:1px solid #000;cursor:pointer}
+button.primary{background:#000;color:#fff}
+button:disabled{color:#8f8f8f;border-color:#8f8f8f;background:#fff;cursor:default}
+button:focus-visible{outline:1px solid #000;outline-offset:3px}
+#status{min-height:2em;margin-top:8px;color:#000}
+#works{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:24px}
+#works button{padding:0;border:0;color:#6f6f6f;letter-spacing:.08em;font-size:9px;text-transform:uppercase}
+#works img{width:100%;display:block;margin-bottom:6px}
+</style>
+</head>
+<body>
+<nav><a href="/">Fola Adeleke®</a></nav>
+<main>
+  <h1>The Cube</h1>
+  <p>Six works. Swipe a tile to turn. Drag around the cube to look.</p>
+  <div id="stage" aria-label="Picture cube. Keys U D L R F B turn a face; hold Shift to reverse; arrow keys rotate the view."><div id="cube"></div></div>
+  <p id="status" role="status"></p>
+  <div class="row">
+    <button id="easy" class="primary">Shuffle: 4 moves</button>
+    <button id="full">Full shuffle</button>
+  </div>
+  <div class="row">
+    <button id="undo">Undo</button>
+    <button id="reset">Reset</button>
+  </div>
+  <p style="margin-top:20px">Tap a work to face it</p>
+  <div id="works"></div>
+</main>
+<script>
+// Faces: normal (CSS axes: x right, y down, z to viewer), sticker's right and down, view that faces it.
+const FACES = [
+  {img:'centre-of-the-stage', title:'Centre of the Stage', n:[0,0,1],  u:[1,0,0],  v:[0,1,0],  t:'',               view:[0,0]},
+  {img:'drowned-taiwo',       title:'Drowned (Taiwo)',     n:[0,0,-1], u:[-1,0,0], v:[0,1,0],  t:'rotateY(180deg)', view:[0,-180]},
+  {img:'the-land-is-green',   title:'The Land Is Green',   n:[1,0,0],  u:[0,0,-1], v:[0,1,0],  t:'rotateY(90deg)',  view:[0,-90]},
+  {img:'mother-of-a-nation',  title:'Mother of a Nation',  n:[-1,0,0], u:[0,0,1],  v:[0,1,0],  t:'rotateY(-90deg)', view:[0,90]},
+  {img:'i-do',                title:'I Do',                n:[0,-1,0], u:[1,0,0],  v:[0,0,1],  t:'rotateX(90deg)',  view:[-90,0]},
+  {img:'never-easy',          title:'Never Easy',          n:[0,1,0],  u:[1,0,0],  v:[0,0,-1], t:'rotateX(-90deg)', view:[90,0]},
+];
+const KEY = 'fa_cube_v1';
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cubeEl = $('cube');
+const I = () => [[1,0,0],[0,1,0],[0,0,1]];
+const apply = (m,v) => m.map(r => r[0]*v[0] + r[1]*v[1] + r[2]*v[2]);
+const mul = (a,b) => a.map(r => [0,1,2].map(j => r[0]*b[0][j] + r[1]*b[1][j] + r[2]*b[2][j]));
+const dot = (a,b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const rot = (axis,deg) => {           // same matrices as CSS rotateX/Y/Z
+  const c = Math.cos(deg*Math.PI/180), s = Math.sin(deg*Math.PI/180);
+  return [[[1,0,0],[0,c,-s],[0,s,c]], [[c,0,s],[0,1,0],[-s,0,c]], [[c,-s,0],[s,c,0],[0,0,1]]][axis];
+};
+
+const cubies = [];
+for (let x=-1;x<=1;x++) for (let y=-1;y<=1;y++) for (let z=-1;z<=1;z++) {
+  const home = [x,y,z];
+  if (!x && !y && !z) continue;
+  const el = document.createElement('div');
+  el.className = 'c';
+  const c = {home, el, m:I(), centre: Math.abs(x)+Math.abs(y)+Math.abs(z) === 1};
+  FACES.forEach((f,fi) => {
+    const d = document.createElement('div');
+    d.className = 'f';
+    d.style.transform = `${f.t} translateZ(calc(var(--s)/2))`;
+    if (dot(home,f.n) === 1) {
+      d.innerHTML = `<i style="background-image:url(faces/${f.img}.jpg);background-position:${(dot(home,f.u)+1)*50}% ${(dot(home,f.v)+1)*50}%"></i>`;
+    }
+    d.cubie = c; d.face = fi;
+    el.appendChild(d);
+  });
+  cubeEl.appendChild(el);
+  cubies.push(c);
+}
+
+const pos = c => apply(c.m, c.home).map(Math.round);
+function css(c, extra='') {
+  const m = c.m;
+  c.el.style.transform = `${extra} matrix3d(${m[0][0]},${m[1][0]},${m[2][0]},0,${m[0][1]},${m[1][1]},${m[2][1]},0,${m[0][2]},${m[1][2]},${m[2][2]},0,0,0,0,1) `
+    + `translate3d(calc(var(--s)*${c.home[0]}),calc(var(--s)*${c.home[1]}),calc(var(--s)*${c.home[2]}))`;
+}
+
+// A move is [axis 0-2, layer -1|1, direction -1|1]. Only outer layers turn, so the
+// six centres never move or spin and every centre tile always reads the right way up.
+const layerOf = ([axis,layer]) => cubies.filter(c => !c.centre && pos(c)[axis] === layer);
+function commit(mv) {
+  const q = rot(mv[0], mv[2]*90);
+  layerOf(mv).forEach(c => { c.m = mul(q, c.m).map(r => r.map(Math.round)); css(c); });
+}
+
+let history = [], scramble = [], busy = false;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({scramble, history})); } catch (e) {} };
+const solved = () => cubies.every(c => c.centre || c.m.every((r,i) => r.every((v,j) => v === (i===j?1:0))));
+
+// moves: turns made together (two for a middle-slice swipe)
+function animate(moves, ms) {
+  return new Promise(done => {
+    const sets = moves.map(layerOf), t0 = performance.now();
+    (function frame(now) {
+      const k = ms ? Math.min(1, Math.max(0, (now-t0)/ms)) : 1, e = k*k*(3-2*k);
+      sets.forEach((set,i) => set.forEach(c => css(c, `rotate${'XYZ'[moves[i][0]]}(${moves[i][2]*90*e}deg)`)));
+      if (k < 1) return requestAnimationFrame(frame);
+      moves.forEach(commit); done();
+    })(t0);
+  });
+}
+const speed = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180;
+
+async function turn(moves) {
+  if (busy) return;
+  busy = true;
+  await animate(moves, speed());
+  history.push(moves); busy = false; save(); status();
+}
+
+function status() {
+  const n = history.length;
+  $('status').textContent = scramble.length && solved() ? `Solved in ${n} move${n===1?'':'s'}`
+    : scramble.length ? `${n} move${n===1?'':'s'}` : '';
+  $('undo').disabled = !n;
+}
+
+function clear() {
+  cubies.forEach(c => { c.m = I(); css(c); });
+  history = []; scramble = [];
+}
+
+async function shuffle(n) {
+  if (busy) return;
+  busy = true; clear(); $('status').textContent = 'Shuffling';
+  do {
+    scramble.forEach(commit);                     // no-op on the first pass
+    scramble = [];
+    let last = -1;
+    while (scramble.length < n) {
+      const face = Math.floor(Math.random()*6), axis = face>>1;
+      if (axis === last) continue;                // never cancel the move before
+      last = axis;
+      const mv = [axis, face%2 ? 1 : -1, Math.random()<.5 ? 1 : -1];
+      scramble.push(mv);
+      await animate([mv], speed()/3);
+    }
+  } while (solved());
+  busy = false; save(); status();
+}
+
+$('easy').onclick = () => shuffle(4);
+$('full').onclick = () => shuffle(25);
+$('reset').onclick = () => { if (busy) return; clear(); save(); status(); };
+$('undo').onclick = async () => {
+  if (busy || !history.length) return;
+  busy = true;
+  await animate(history.pop().map(([a,l,d]) => [a,l,-d]), speed());
+  busy = false; save(); status();
+};
+
+// ── view ──
+let vx = -28, vy = -36;
+const paint = () => cubeEl.style.transform = `rotateX(${vx}deg) rotateY(${vy}deg)`;
+const project = w => apply(mul(rot(0,vx), rot(1,vy)), w);
+function lookAt([x,y]) {
+  cubeEl.style.transition = 'transform .35s';
+  vx = x; vy = y + 360*Math.round((vy-y)/360); paint();
+  setTimeout(() => cubeEl.style.transition = '', 360);
+}
+FACES.forEach(f => {
+  const b = document.createElement('button');
+  b.innerHTML = `<img src="faces/${f.img}.jpg" alt="">${f.title}`;
+  b.onclick = () => { lookAt(f.view); stage.scrollIntoView({behavior:'smooth', block:'center'}); };
+  $('works').appendChild(b);
+});
+
+// ── pointer: swipe a tile to turn, drag elsewhere to orbit ──
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  if (drag) return;
+  const el = e.target.closest('.f');
+  drag = {id:e.pointerId, x:e.clientX, y:e.clientY, tile: el && el.querySelector('i') ? el : null, vx, vy};
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.tile) {
+    vy = drag.vy + dx*.5; vx = Math.max(-90, Math.min(90, drag.vx - dy*.5)); paint();
+    return;
+  }
+  if (Math.hypot(dx,dy) < 14) return;
+  const c = drag.tile.cubie, f = FACES[drag.tile.face];
+  const n = c.centre ? f.n : apply(c.m, f.n).map(Math.round);
+  let best = null;
+  [0,1,2].filter(i => !n[i]).forEach(i => [1,-1].forEach(s => {
+    const t = [0,0,0]; t[i] = s;
+    const p = project(t), score = (p[0]*dx + p[1]*dy) / (Math.hypot(p[0],p[1]) || 1);
+    if (!best || score > best.score) best = {t, score};
+  }));
+  const a = cross(n, best.t), axis = a.findIndex(v => v), dir = a[axis], layer = pos(c)[axis];
+  drag = null;
+  // Middle slice: turning both outer layers the other way is the same move.
+  turn(layer ? [[axis,layer,dir]] : [[axis,1,-dir], [axis,-1,-dir]]);
+});
+['pointerup','pointercancel'].forEach(t => stage.addEventListener(t, () => drag = null));
+
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const arrows = {ArrowLeft:[0,-15], ArrowRight:[0,15], ArrowUp:[15,0], ArrowDown:[-15,0]};
+  if (arrows[e.key]) { e.preventDefault(); vx = Math.max(-90,Math.min(90,vx+arrows[e.key][0])); vy += arrows[e.key][1]; return paint(); }
+  const k = {r:[0,1,1], l:[0,-1,-1], d:[1,1,-1], u:[1,-1,1], f:[2,1,1], b:[2,-1,-1]}[e.key.toLowerCase()];
+  if (k) turn([[k[0], k[1], e.shiftKey ? -k[2] : k[2]]]);
+});
+
+cubies.forEach(c => css(c)); paint();
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s) { s.scramble.forEach(commit); s.history.forEach(t => t.forEach(commit)); scramble = s.scramble; history = s.history; }
+} catch (e) { clear(); }
+status();
+</script>
+</body>
+</html>
