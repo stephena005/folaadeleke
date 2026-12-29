@@ -119,6 +119,13 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Note addresses outside the metro areas
+        if: always()
+        run: |
+          if grep -q 'outside the listed metro areas' refresh.log 2>/dev/null; then
+            echo "::warning::Some orders are outside every metro area, so the map shows their region. Widen the ranges in scripts/lib/cities.mjs."
+          fi
+
       - name: Flag orders with no place
         if: steps.refresh.outputs.unplaced == 'true'
         run: |

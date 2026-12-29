@@ -163,6 +163,28 @@
       "Texas": 7,
       "Washington": 1,
       "Washington, D.C. area": 8
-    }
+    },
+    "cities": [
+      "Atlanta, GA",
+      "Austin, TX",
+      "Berlin",
+      "Brussels",
+      "Chicago, IL",
+      "Dallas, TX",
+      "Houston, TX",
+      "Jacksonville, FL",
+      "London",
+      "Los Angeles, CA",
+      "Nashua, NH",
+      "New York, NY",
+      "Paris",
+      "Philadelphia, PA",
+      "Raleigh, NC",
+      "Sacramento, CA",
+      "San Francisco, CA",
+      "Seattle, WA",
+      "Toronto, ON",
+      "Washington, DC"
+    ]
   }
 }
