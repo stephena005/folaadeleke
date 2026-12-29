@@ -1,7 +1,7 @@
 # Fola Adeleke® — folaadeleke.com
 
 Static site for the artist Fola Adeleke: limited-edition prints, the Mama
-Comfort figure, the Living Room (playing cards, wallpapers), the newsletter,
+Comfort figure, the Living Room (playing cards), the newsletter,
 puzzle drops, and certificate-of-authenticity verify pages. The shop itself
 is Shopify (shop.folaadeleke.com); the newsletter is Beehiiv.
 
@@ -119,7 +119,7 @@ in nav/footer/brand contexts. Keep primary navigation small: Home, Products
 | `index.html` | Home page ("the Drift Wall") |
 | `prints/` | The gallery wall ("the Hang"), rooms and plate numbers |
 | `living-room/` | Living Room (formerly `/world`) |
-| `products/` | Product pages (Mama Comfort, wallpaper pack, greeting cards) |
+| `products/` | Product pages (Mama Comfort, greeting cards) |
 | `shopify-theme/` | Shopify prints theme |
 | `shopify-theme-figure/` | Shopify objects theme (Mama Comfort figure) |
 | `worker/` | Cloudflare Worker that mints single-use subscriber discount codes for `/claim` |
