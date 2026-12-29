@@ -411,16 +411,16 @@ A2 420×420 mm), and `sheetFor` draws them so, with no white borders;
 other works are fitted inside A-series paper. `js/room-view.js` and
 `ar-worker/` carry the same rule.
 
-**Grid view.** A Wall / Grid switch (in the floor-plan bar, and in the
+**Grid view.** A Grid / Wall switch (in the floor-plan bar, and in the
 grid's own bar) shows the same works as a catalogue: one section per
 room under its wall text, every print uncropped on a 4:5 mat from its
 `images/prints/thumbs/` thumbnail, tombstone and "From £" beneath, Buy
 on hover. Room filter chips and L / M / S density (3 / 4 / 6 across;
 2 across on phones). It is built by the script from the `.hang`
 blocks, so `hang-print.mjs` needs nothing extra. A tile opens the same
-detail view; `/prints?view=grid` opens the grid and combines with the
-deep link (`/prints?view=grid#anniversary`). Switching keeps your
-place in both directions. The wall stays the default.
+detail view. The grid is the default; `/prints?view=wall` opens the wall
+and combines with the deep link (`/prints?view=wall#anniversary`).
+Switching keeps your place in both directions.
 
 **Share this print.** Under the trust line in the detail view, and under
 "See it on the wall" in the home page quick view: a joined chip row
