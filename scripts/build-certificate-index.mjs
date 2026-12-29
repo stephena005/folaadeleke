@@ -120,7 +120,7 @@ if (!upload) {
   process.exit(0);
 }
 
-const wrangler = (args, options = {}) => execFileSync('npx', ['wrangler', 'kv', ...args, '--binding', 'CLAIMS', '--remote'],
+const wrangler = (args, options = {}) => execFileSync('npx', ['wrangler', 'kv', ...args, '--binding', 'CLAIMS', '--remote', '--config', 'wrangler.toml'],
   { cwd: resolve(repoRoot, 'worker'), encoding: 'utf8', stdio: ['inherit', 'inherit', 'inherit'], ...options });
 
 wrangler(['bulk', 'put', OUT]);

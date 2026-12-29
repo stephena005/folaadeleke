@@ -5,11 +5,11 @@
   "version": "1.0.0",
   "description": "Issues a 24-hour, single-use Shopify discount code to newsletter subscribers who claim it.",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --config wrangler.toml",
     "test": "node test/claim.test.mjs && node test/comeback.test.mjs && node test/reminder.test.mjs && node test/leads.test.mjs && node test/subscribe.test.mjs && node test/certificates.test.mjs",
     "configure": "node configure.mjs",
-    "deploy": "wrangler deploy",
-    "tail": "wrangler tail"
+    "deploy": "wrangler deploy --config wrangler.toml",
+    "tail": "wrangler tail --config wrangler.toml"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
