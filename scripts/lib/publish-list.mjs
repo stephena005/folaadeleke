@@ -7,7 +7,7 @@
 // whatever this says.
 
 const PUBLISH_DIRS = new Set([
-  'artist', 'claim', 'concepts', 'contact', 'editions', 'enquiry', 'find', 'guess',
+  'artist', 'calendar', 'claim', 'concepts', 'contact', 'editions', 'enquiry', 'find', 'guess',
   'hundred', 'images', 'internship', 'interview', 'js', 'living-room', 'match', 'press', 'press-kit',
   'prints', 'privacy', 'products', 'rearrange', 'terms', 'trade', 'verify', 'world',
 ]);
