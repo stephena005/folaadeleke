@@ -62,14 +62,6 @@
       href: 'https://shop.folaadeleke.com/products/playing-cards', cta: 'Buy in the shop',
       imgs: ['/images/world/cards/box-front.jpg', '/images/world/cards/kh.jpg', '/images/world/cards/qs.jpg', '/images/world/cards/card-back.jpg'],
       thumb: '/images/world/cards/box-front.jpg'
-    },
-    'phone': {
-      kicker: 'Digital Product', title: 'Propeller Wallpaper Collection', price: '£9.99',
-      priceNote: 'Instant download',
-      desc: '5 phone wallpapers, one per colorway — Indigo, Denim, Green, Gold and Sand.',
-      href: '/products/propeller-wallpaper-pack', cta: 'View full product',
-      imgs: ['/images/Propeller/propeller-wallpapers-1290x2796/propeller-indigo-1290x2796.jpg', '/images/Propeller/propeller-wallpapers-1290x2796/propeller-gold-1290x2796.jpg', '/images/Propeller/propeller-wallpapers-1290x2796/propeller-green-1290x2796.jpg', '/images/Propeller/propeller-wallpapers-1290x2796/propeller-sand-1290x2796.jpg'],
-      thumb: '/images/Propeller/propeller-wallpapers-1290x2796/propeller-indigo-1290x2796.jpg'
     }
   };
 
