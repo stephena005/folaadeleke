@@ -390,3 +390,26 @@ Consent** (beehiiv silently drops names it doesn't know).
   sign-up, add a "tag added: website" trigger to the welcome automation.
 
 Deploy the Worker **before** the page reaches `main`, or sign-ups fail.
+
+---
+
+# Find your certificate (`src/certificates.js`)
+
+`/verify/` posts an email address to `POST /certificates`. If certificates were
+issued to it, Resend emails the `/verify/<token>/` links there. The page gets the
+same answer either way. Limits: 8 requests per IP per hour; per address, one
+email per 15 minutes and four a day. Needs the `RESEND_API_KEY` secret set
+above; `CERT_FROM` and `CERT_REPLY_TO` override the sender.
+
+The lookup is `cert:<sha256 of address>` in the `CLAIMS` KV namespace. Build it
+from the repo root, on the machine that holds `back-office/`:
+
+```sh
+npm run cert-index -- --list <csv>            # check: shows certificates nobody can find
+npm run cert-index -- --list <csv> --upload
+```
+
+The CSV needs `email` plus `tokens` (space separated) or `email_html`; a send-coa
+list works as it is. Add `--prune` to remove addresses that are not in the lists
+given, so pass every list with it. To go live: `npm run deploy`, upload the
+index, then merge the page to `main`.

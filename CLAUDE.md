@@ -88,6 +88,9 @@ Local preview: `python3 -m http.server 8123` (configured as `site` in
 - **Certificate verify pages** → `scripts/generate-verify-pages.mjs`
   (`verify/<token>/`). The token comes from the already-printed QR; never mint
   a new one.
+- **Find your certificate** (`/verify/`) emails buyers their links, from a
+  lookup in the claim Worker's KV. After issuing certificates, run
+  `npm run cert-index -- --list <csv> --upload` with the send list.
 - **Editions** → `/editions` refreshes from Shopify daily
   (`.github/workflows/editions-refresh.yml`, 03:17 UTC, pushes to `main`
   only when a figure changed). It needs the `SHOPIFY_STORE`,
