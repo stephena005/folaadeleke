@@ -41,14 +41,14 @@
 // PRIVACY. This repository and the page are public. Nothing about a buyer is
 // stored here: orders are reduced to a count per work, a count per region (a
 // US state, a Canadian province, a UK postcode region or a country) and the
-// list of cities prints have gone to, with no count. The page's map shows the
-// cities and never says which work went where, or how many. Only cities listed
-// in lib/cities.mjs are named; any other town shows as its region. A shipping
+// list of metro areas prints have gone to, with no count. The page's map shows
+// them and never says which work went where, or how many. Metro areas are the
+// postcode ranges in lib/cities.mjs; an address outside them shows as its region. A shipping
 // address that resolves to no region below is reported and left out, never
 // guessed: add a row to PLACES / a rule to placeFor() on purpose.
 //
 // --orders takes the JSON of an Admin GraphQL orders query (data.orders.nodes
-// with test, cancelledAt, displayFinancialStatus, shippingAddress { city zip provinceCode countryCodeV2 }
+// with test, cancelledAt, displayFinancialStatus, shippingAddress { zip provinceCode countryCodeV2 }
 // and lineItems { currentQuantity product { handle } }). Keep that file
 // outside the repository: it is personal data.
 //
@@ -68,7 +68,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseEdition } from './lib/edition.mjs';
-import { CITIES, listedCity } from './lib/cities.mjs';
+import { CITIES, metroFor } from './lib/cities.mjs';
 import { hasShopifyAccess, shopifyToken } from './lib/shopify-token.mjs';
 
 const API_VERSION = '2026-10';
@@ -134,11 +134,12 @@ export function placeFor(addr) {
 }
 
 /**
- * The city to name for an address, or null if it isn't listed. A London
- * postcode is London whatever the buyer typed as the town.
+ * The metro area to name for an address, or null if it is outside them all.
+ * The home counties on the map count as London.
  */
 export function cityFor(addr) {
-  return placeFor(addr) === 'London' ? 'London' : listedCity(addr);
+  if (addr?.countryCodeV2 === 'GB') return placeFor(addr) ? 'London' : null;
+  return metroFor(addr);
 }
 
 // One parser for every edition label: the wall, the ledger and the certificates.
@@ -260,7 +261,7 @@ function loadEnv() {
 async function fetchOrders(store, token) {
   const query = `query($after: String) { orders(first: 100, after: $after, sortKey: CREATED_AT) {
     pageInfo { hasNextPage endCursor }
-    nodes { test cancelledAt displayFinancialStatus shippingAddress { city zip provinceCode countryCodeV2 }
+    nodes { test cancelledAt displayFinancialStatus shippingAddress { zip provinceCode countryCodeV2 }
       lineItems(first: 50) { nodes { currentQuantity product { handle } } } } } }`;
   const out = [];
   let after = null;
@@ -388,7 +389,7 @@ function renderExplorer(cities, land, outlines) {
   return `<div class="explorer">
         <div class="views" role="group" aria-label="Map view" hidden></div>
         <div class="stage">
-          <svg class="map" viewBox="0 0 ${land.width} ${land.height}" data-w="${land.width}" data-h="${land.height}" role="group" aria-label="Map of the cities where prints have been collected">
+          <svg class="map" viewBox="0 0 ${land.width} ${land.height}" data-w="${land.width}" data-h="${land.height}" role="group" aria-label="Map of the metro areas where prints have been collected">
           <path class="states" d="${outlines.states}" />
           <path class="coast" d="${outlines.countries}" />
           ${markers}
@@ -396,7 +397,7 @@ function renderExplorer(cities, land, outlines) {
           </svg>
           <div class="zoom" hidden><button type="button" data-zoom="0.5" aria-label="Zoom in">+</button><button type="button" data-zoom="2" aria-label="Zoom out">&#8722;</button></div>
         </div>
-        <p class="readout" aria-live="polite">Choose a city.</p>
+        <p class="readout" aria-live="polite">Choose an area.</p>
       </div>
       <div class="cities">
 ${list}
@@ -537,7 +538,7 @@ const MAP_SCRIPT = `    (function () {
         b.type = 'button'; b.textContent = v[0]; b.setAttribute('aria-pressed', v[0] === 'World' ? 'true' : 'false');
         b.addEventListener('click', function () {
           pressed(-1); view(v[0]);
-          readout.textContent = v[0] === 'World' ? 'Choose a city.' : ids.length + (ids.length === 1 ? ' city' : ' cities');
+          readout.textContent = v[0] === 'World' ? 'Choose an area.' : ids.length + (ids.length === 1 ? ' area' : ' areas');
           go(v[0] === 'World' ? { x: 0, y: 0, w: W } : fit(ids, v[0] === 'Nigeria' ? 120 : 12));
         });
         views.appendChild(b);
@@ -556,7 +557,7 @@ const MAP_SCRIPT = `    (function () {
       document.querySelectorAll('.country h3 button').forEach(function (b) { b.addEventListener('click', function () {
         var country = b.textContent, ids = all.filter(function (i) { return pts[i].country === country; });
         pressed(-1); view('');
-        readout.textContent = country + ': ' + ids.length + (ids.length === 1 ? ' city' : ' cities');
+        readout.textContent = country + ': ' + ids.length + (ids.length === 1 ? ' area' : ' areas');
         go(fit(ids, 60));
         document.querySelector('.explorer').scrollIntoView({ block: 'start' });
       }); });
@@ -665,14 +666,14 @@ export function render(ledger, works, land) {
 
     <dl class="stats">
       <div><dt>Works collected</dt><dd>${collected} of ${rows.length}</dd></div>
-      <div><dt>Cities</dt><dd>${cities.length}</dd></div>
+      <div><dt>Metro areas</dt><dd>${cities.length}</dd></div>
       <div><dt>Countries</dt><dd>${countries.size}</dd></div>
     </dl>
 
     <section class="where" aria-labelledby="where-h">
       <h2 id="where-h">Where they live</h2>
       ${renderExplorer(cities, land, JSON.parse(readFileSync(OUTLINES, 'utf8')))}
-      <p class="note">A ring marks cities close together: tap to zoom. Shown by city, never by collector.</p>
+      <p class="note">A ring marks areas close together: tap to zoom. Shown by metro area, never by collector.</p>
     </section>
 
     <section class="eds" aria-labelledby="eds-h">
@@ -833,7 +834,7 @@ async function main() {
       console.error('  Their prints count against the edition but are left off the map. Add the place to PLACES and placeFor().');
     }
     if (unlisted.length) {
-      console.error(`build-editions: ${unlisted.length} order(s) are in towns not listed (${[...new Set(unlisted)].join(', ')}), shown by region. Add them to lib/cities.mjs.`);
+      console.error(`build-editions: ${unlisted.length} order(s) are outside the listed metro areas (${[...new Set(unlisted)].join(', ')}), shown by region. Widen the ranges in lib/cities.mjs.`);
     }
     ledger.shop = { sold, places, cities };
     ledger.asOf = new Date().toISOString().slice(0, 10);

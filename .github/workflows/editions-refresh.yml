@@ -119,11 +119,11 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Note towns the map does not name
+      - name: Note addresses outside the metro areas
         if: always()
         run: |
-          if grep -q 'in towns not listed' refresh.log 2>/dev/null; then
-            echo "::warning::Some orders are in towns not listed, so the map shows their region. Add them to scripts/lib/cities.mjs."
+          if grep -q 'outside the listed metro areas' refresh.log 2>/dev/null; then
+            echo "::warning::Some orders are outside every metro area, so the map shows their region. Widen the ranges in scripts/lib/cities.mjs."
           fi
 
       - name: Flag orders with no place
