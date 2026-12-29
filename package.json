@@ -16,6 +16,7 @@
     "live": "node scripts/check-live.mjs",
     "newsletter": "node scripts/new-newsletter.mjs",
     "send-coa": "node scripts/send-coa-emails.mjs",
+    "cert-index": "node scripts/build-certificate-index.mjs",
     "editions": "node scripts/build-editions.mjs",
     "reel": "node scripts/reel/render.mjs"
   },

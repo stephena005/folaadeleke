@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <!-- Google tag (gtag.js) — consent mode: analytics denied until accepted -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
+    try {
+      if (localStorage.getItem('fa_consent') === 'granted') {
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+      }
+    } catch (e) {}
+    gtag('js', new Date());
+    gtag('config', 'G-K7ZCQ4YEN6');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K7ZCQ4YEN6"></script>
+  <script defer src="/js/consent.js"></script>
+  <script defer src="/js/analytics.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Find your certificate — Fola Adeleke®</title>
+  <meta name="description" content="Get the verification links for your Fola Adeleke certificates of authenticity by email." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--grey-light:#eee;--grey-mid:#6f6f6f;--s:.2em}
+body{font-family:'Courier New',Courier,monospace;background:#fff;color:#000;min-height:100vh;display:flex;flex-direction:column}
+nav{height:56px;border-bottom:1px solid var(--grey-light);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 20px;font-size:13px;letter-spacing:var(--s)}
+nav a{color:#000;text-decoration:none}nav a:first-child,nav a:last-child{font-size:11px;text-transform:uppercase}nav a:last-child{justify-self:end;font-size:11px;text-transform:uppercase}
+main{width:100%;max-width:480px;margin:0 auto;padding:64px 20px 80px;flex:1}
+.eyebrow{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--grey-mid);text-align:center;margin-bottom:14px}
+h1{font-weight:400;font-size:24px;letter-spacing:var(--s);text-transform:uppercase;text-align:center;line-height:1.4;margin-bottom:18px}
+p{font-size:13px;line-height:1.85;letter-spacing:.03em;color:var(--grey-mid);text-align:center}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:1px solid #000;outline-offset:2px}
+form{margin-top:36px}
+label{display:block;font-size:10px;letter-spacing:.3em;text-transform:uppercase;margin-bottom:8px}
+label span{color:var(--grey-mid)}
+input{width:100%;font:16px 'Courier New',Courier,monospace;padding:14px;border:1px solid #000;border-radius:0;margin-bottom:22px}
+input::placeholder{color:var(--grey-mid)}
+button:disabled{opacity:.5;cursor:default}
+.err{font-size:12px;color:#000;margin-bottom:18px}.err:empty{display:none}
+.hp{position:absolute;left:-9999px}[hidden]{display:none!important}
+button,.btn{display:block;width:100%;font:12px 'Courier New',Courier,monospace;letter-spacing:var(--s);text-transform:uppercase;background:#000;color:#fff;border:1px solid #000;padding:17px;cursor:pointer;text-align:center}
+.ghost{background:#fff;color:#000}
+.note{font-size:11px;margin-top:14px}
+.alt{border-top:1px solid var(--grey-light);margin-top:48px}
+details{border-bottom:1px solid var(--grey-light)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;padding:18px 0;font-size:11px;letter-spacing:var(--s);text-transform:uppercase}
+summary::after{content:'+'}details[open] summary::after{content:'−'}
+details p{text-align:left;padding-bottom:18px;font-size:12px}
+a{color:#000}
+.sent{border:1px solid #000;padding:36px 24px;margin-top:36px;text-align:center}
+.sent h2{font-weight:400;font-size:14px;letter-spacing:var(--s);text-transform:uppercase;margin-bottom:14px}
+.sent .btn{margin-top:26px}
+footer a{color:var(--grey-mid);margin:0 10px}
+footer{border-top:1px solid var(--grey-light);padding:20px;text-align:center;font-size:10px;letter-spacing:.08em;color:var(--grey-mid)}
+</style>
+</head>
+<body>
+
+<nav><a href="/">&larr; Back</a><a href="/">Fola Adeleke&#174;</a><a href="/contact">Contact</a></nav>
+
+<main>
+  <div class="eyebrow">Certificates of Authenticity</div>
+  <h1>Find your<br>certificate</h1>
+  <p>Enter the email you ordered with. We&rsquo;ll send you a link to every certificate issued to it.</p>
+
+  <form id="find" novalidate>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="err">
+    <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="err" id="err" role="alert"></div>
+    <button type="submit">Email my certificates</button>
+    <p class="note">We only use your email to find your certificates. <a href="/privacy">Privacy</a></p>
+    <noscript><p class="note">This form needs JavaScript. Email hello@folaadeleke.com instead.</p></noscript>
+  </form>
+
+  <div class="sent" id="sent" hidden>
+    <h2 id="sent-title" tabindex="-1">Check your inbox</h2>
+    <p>If we hold a certificate for <span id="to"></span>, it&rsquo;s on its way. Give it a few minutes and check spam.</p>
+    <button type="button" class="btn ghost" id="again">Try another email</button>
+  </div>
+
+  <div class="alt">
+    <details><summary>I have the certificate</summary><p>Scan the QR code on it. It opens the verification page for that exact edition.</p></details>
+    <details><summary>It was a gift, or I bought it second-hand</summary><p>Certificates are issued to the original order. <a href="/contact">Contact the studio</a> with the title and edition number.</p></details>
+    <details><summary>No email arrived</summary><p>You may have ordered with a different address, or your print may not have a certificate yet. We send at most one email every 15 minutes. <a href="/contact">Contact the studio</a> if it still hasn&rsquo;t come.</p></details>
+  </div>
+</main>
+
+<footer><a href="/privacy">Privacy</a><a href="/terms">Terms</a><br><br>&#169; 2026 Fola Adeleke&#174;. All rights reserved.</footer>
+
+<script>
+  (function () {
+    var ENDPOINT = 'https://claim.folaadeleke.com/certificates';
+    var form = document.getElementById('find'), sent = document.getElementById('sent');
+    var button = form.querySelector('button'), err = document.getElementById('err');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = form.email.value.trim();
+      var ok = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(email);
+      form.email.setAttribute('aria-invalid', String(!ok));
+      err.textContent = ok ? '' : 'Enter a valid email address.';
+      if (!ok) return form.email.focus();
+
+      button.disabled = true;
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, website: form.website.value })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data.status !== 'ok') throw new Error(data.message || '');
+          document.getElementById('to').textContent = email;
+          form.hidden = true;
+          sent.hidden = false;
+          document.getElementById('sent-title').focus();
+        })
+        .catch(function (e) {
+          // A network failure has a browser-worded message; don't show that.
+          err.textContent = e instanceof TypeError || e instanceof SyntaxError || !e.message ? 'Something went wrong. Try again shortly.' : e.message;
+        })
+        .then(function () { button.disabled = false; });
+    });
+
+    document.getElementById('again').addEventListener('click', function () {
+      sent.hidden = true;
+      form.hidden = false;
+      form.reset();
+      form.email.focus();
+    });
+  })();
+</script>
+</body>
+</html>
