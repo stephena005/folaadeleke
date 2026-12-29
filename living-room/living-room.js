@@ -56,7 +56,7 @@
       thumb: '/images/cards/i-do.jpg'
     },
     'mama-comfort': {
-      kicker: 'Collectible Figure', flag: 'Pre-order', title: 'Mama Comfort', price: '£150',
+      kicker: 'Collectible Figure', flag: 'Pre-order', title: 'Mama Comfort', price: '£225',
       priceNote: 'Paid in full at checkout · Est. dispatch end of February 2027',
       desc: 'A 280 mm soft vinyl figure in matte black with gold jewellery. Numbered edition of 20.',
       href: '/products/mama-comfort', cta: 'View full product',
