@@ -107,7 +107,7 @@ site (emails use Helvetica/Arial for body), sharp corners, hairline borders,
 uppercase tracked labels, terse copy, WCAG AA contrast (`#6f6f6f` for muted
 text, never `#999`/`#ccc` as text colour). Brand is written **Fola Adeleke®**
 in nav/footer/brand contexts. Keep primary navigation small: Home, Products
-(Prints, Living Room), Artist, Press, Contact.
+(Prints, Editions, Living Room), Artist, Press, Contact.
 
 ## Where things live
 
