@@ -17,10 +17,10 @@ const WITHHOLD_DIRS = new Set([
 ]);
 
 const PUBLISH_ROOT = [
-  /^(404|feedback|index|newsletter|scrapbook|studio|subscribe-embed|unsubscribe)\.html$/,
+  /^(404|feedback|index|newsletter|scrapbook|subscribe-embed|unsubscribe)\.html$/,
   /^(apple-touch-icon|home-page)\.png$/,
-  /^(favicon|studio-icon)\.svg$/,
-  /^(manifest\.json|sw\.js|robots\.txt|sitemap\.xml|portfolio\.pdf)$/,
+  /^favicon\.svg$/,
+  /^(sw\.js|robots\.txt|sitemap\.xml|portfolio\.pdf)$/,
 ];
 
 const WITHHOLD_ROOT = [
