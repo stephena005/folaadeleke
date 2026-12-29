@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Cube — Fola Adeleke®</title>
-<meta name="claude:search" content="The Cube: a 3x3 picture cube puzzle with a different artwork on each face. Swipe a tile to turn a layer, drag the background to rotate the cube, shuffle and solve. A virtual twisty puzzle in monochrome.">
+<meta name="claude:search" content="The Cube: a 2x2 picture cube puzzle with a different artwork on each face. Swipe a tile to turn a layer, drag the background to rotate the cube, shuffle and solve. A virtual twisty puzzle in monochrome.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
@@ -15,11 +15,11 @@ nav a{color:#000;text-decoration:none}
 main{max-width:520px;margin:0 auto;padding:24px 16px 48px}
 h1{margin-bottom:10px;font-size:22px;font-weight:normal;letter-spacing:.18em;text-transform:uppercase}
 p,.label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#6f6f6f;line-height:1.8}
-#stage{--s:min(19vw,92px);height:calc(var(--s)*5.4);display:flex;align-items:center;justify-content:center;perspective:calc(var(--s)*14);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage{--s:min(28vw,138px);height:calc(var(--s)*3.6);display:flex;align-items:center;justify-content:center;perspective:calc(var(--s)*9.4);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #cube,.c{position:relative;width:0;height:0;transform-style:preserve-3d}
 .c{position:absolute}
 .f{position:absolute;width:var(--s);height:var(--s);left:calc(var(--s)/-2);top:calc(var(--s)/-2);background:#000;border:2px solid #000;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.f i{display:block;width:100%;height:100%;background-size:300% 300%;pointer-events:none}
+.f i{display:block;width:100%;height:100%;background-size:200% 200%;pointer-events:none}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
 button{font:inherit;font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:12px 16px;background:#fff;color:#000;border:1px solid #000;cursor:pointer}
 button.primary{background:#000;color:#fff}
@@ -59,7 +59,7 @@ const FACES = [
   {img:'i-do',                title:'I Do',                n:[0,-1,0], u:[1,0,0],  v:[0,0,1],  t:'rotateX(90deg)',  view:[-90,0]},
   {img:'never-easy',          title:'Never Easy',          n:[0,1,0],  u:[1,0,0],  v:[0,0,-1], t:'rotateX(-90deg)', view:[90,0]},
 ];
-const KEY = 'fa_cube_v1';
+const KEY = 'fa_cube_v2';
 const $ = id => document.getElementById(id);
 const stage = $('stage'), cubeEl = $('cube');
 const I = () => [[1,0,0],[0,1,0],[0,0,1]];
@@ -73,12 +73,11 @@ const rot = (axis,deg) => {           // same matrices as CSS rotateX/Y/Z
 };
 
 const cubies = [];
-for (let x=-1;x<=1;x++) for (let y=-1;y<=1;y++) for (let z=-1;z<=1;z++) {
+for (const x of [-1,1]) for (const y of [-1,1]) for (const z of [-1,1]) {
   const home = [x,y,z];
-  if (!x && !y && !z) continue;
   const el = document.createElement('div');
   el.className = 'c';
-  const c = {home, el, m:I(), centre: Math.abs(x)+Math.abs(y)+Math.abs(z) === 1};
+  const c = {home, el, m:I()};
   FACES.forEach((f,fi) => {
     const d = document.createElement('div');
     d.className = 'f';
@@ -97,12 +96,11 @@ const pos = c => apply(c.m, c.home).map(Math.round);
 function css(c, extra='') {
   const m = c.m;
   c.el.style.transform = `${extra} matrix3d(${m[0][0]},${m[1][0]},${m[2][0]},0,${m[0][1]},${m[1][1]},${m[2][1]},0,${m[0][2]},${m[1][2]},${m[2][2]},0,0,0,0,1) `
-    + `translate3d(calc(var(--s)*${c.home[0]}),calc(var(--s)*${c.home[1]}),calc(var(--s)*${c.home[2]}))`;
+    + `translate3d(calc(var(--s)*${c.home[0]/2}),calc(var(--s)*${c.home[1]/2}),calc(var(--s)*${c.home[2]/2}))`;
 }
 
-// A move is [axis 0-2, layer -1|1, direction -1|1]. Only outer layers turn, so the
-// six centres never move or spin and every centre tile always reads the right way up.
-const layerOf = ([axis,layer]) => cubies.filter(c => !c.centre && pos(c)[axis] === layer);
+// A move is [axis 0-2, layer -1|1, direction -1|1].
+const layerOf = ([axis,layer]) => cubies.filter(c => pos(c)[axis] === layer);
 function commit(mv) {
   const q = rot(mv[0], mv[2]*90);
   layerOf(mv).forEach(c => { c.m = mul(q, c.m).map(r => r.map(Math.round)); css(c); });
@@ -110,27 +108,26 @@ function commit(mv) {
 
 let history = [], scramble = [], busy = false;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({scramble, history})); } catch (e) {} };
-const solved = () => cubies.every(c => c.centre || c.m.every((r,i) => r.every((v,j) => v === (i===j?1:0))));
+const solved = () => cubies.every(c => String(c.m) === String(cubies[0].m));
 
-// moves: turns made together (two for a middle-slice swipe)
-function animate(moves, ms) {
+function animate(mv, ms) {
   return new Promise(done => {
-    const sets = moves.map(layerOf), t0 = performance.now();
+    const set = layerOf(mv), t0 = performance.now();
     (function frame(now) {
       const k = ms ? Math.min(1, Math.max(0, (now-t0)/ms)) : 1, e = k*k*(3-2*k);
-      sets.forEach((set,i) => set.forEach(c => css(c, `rotate${'XYZ'[moves[i][0]]}(${moves[i][2]*90*e}deg)`)));
+      set.forEach(c => css(c, `rotate${'XYZ'[mv[0]]}(${mv[2]*90*e}deg)`));
       if (k < 1) return requestAnimationFrame(frame);
-      moves.forEach(commit); done();
+      commit(mv); done();
     })(t0);
   });
 }
 const speed = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180;
 
-async function turn(moves) {
+async function turn(mv) {
   if (busy) return;
   busy = true;
-  await animate(moves, speed());
-  history.push(moves); busy = false; save(); status();
+  await animate(mv, speed());
+  history.push(mv); busy = false; save(); status();
 }
 
 function status() {
@@ -151,14 +148,13 @@ async function shuffle(n) {
   do {
     scramble.forEach(commit);                     // no-op on the first pass
     scramble = [];
-    let last = -1;
+    let axis = -1;
     while (scramble.length < n) {
-      const face = Math.floor(Math.random()*6), axis = face>>1;
-      if (axis === last) continue;                // never cancel the move before
-      last = axis;
-      const mv = [axis, face%2 ? 1 : -1, Math.random()<.5 ? 1 : -1];
+      // Only layers that leave one corner still, never the same axis twice running.
+      axis = axis < 0 ? Math.floor(Math.random()*3) : (axis + 1 + Math.floor(Math.random()*2)) % 3;
+      const mv = [axis, 1, Math.random()<.5 ? 1 : -1];
       scramble.push(mv);
-      await animate([mv], speed()/3);
+      await animate(mv, speed()/3);
     }
   } while (solved());
   busy = false; save(); status();
@@ -170,7 +166,8 @@ $('reset').onclick = () => { if (busy) return; clear(); save(); status(); };
 $('undo').onclick = async () => {
   if (busy || !history.length) return;
   busy = true;
-  await animate(history.pop().map(([a,l,d]) => [a,l,-d]), speed());
+  const [a,l,d] = history.pop();
+  await animate([a,l,-d], speed());
   busy = false; save(); status();
 };
 
@@ -186,7 +183,10 @@ function lookAt([x,y]) {
 FACES.forEach(f => {
   const b = document.createElement('button');
   b.innerHTML = `<img src="faces/${f.img}.jpg" alt="">${f.title}`;
-  b.onclick = () => { lookAt(f.view); stage.scrollIntoView({behavior:'smooth', block:'center'}); };
+  b.onclick = () => {
+    // Follow the work if the cube has ended up rotated: track the fixed corner.
+    const n = apply(cubies[0].m, f.n).map(Math.round);
+    lookAt(FACES.find(g => String(g.n) === String(n)).view); stage.scrollIntoView({behavior:'smooth', block:'center'}); };
   $('works').appendChild(b);
 });
 
@@ -207,7 +207,7 @@ stage.addEventListener('pointermove', e => {
   }
   if (Math.hypot(dx,dy) < 14) return;
   const c = drag.tile.cubie, f = FACES[drag.tile.face];
-  const n = c.centre ? f.n : apply(c.m, f.n).map(Math.round);
+  const n = apply(c.m, f.n).map(Math.round);
   let best = null;
   [0,1,2].filter(i => !n[i]).forEach(i => [1,-1].forEach(s => {
     const t = [0,0,0]; t[i] = s;
@@ -216,8 +216,7 @@ stage.addEventListener('pointermove', e => {
   }));
   const a = cross(n, best.t), axis = a.findIndex(v => v), dir = a[axis], layer = pos(c)[axis];
   drag = null;
-  // Middle slice: turning both outer layers the other way is the same move.
-  turn(layer ? [[axis,layer,dir]] : [[axis,1,-dir], [axis,-1,-dir]]);
+  turn([axis,layer,dir]);
 });
 ['pointerup','pointercancel'].forEach(t => stage.addEventListener(t, () => drag = null));
 
@@ -226,13 +225,13 @@ addEventListener('keydown', e => {
   const arrows = {ArrowLeft:[0,-15], ArrowRight:[0,15], ArrowUp:[15,0], ArrowDown:[-15,0]};
   if (arrows[e.key]) { e.preventDefault(); vx = Math.max(-90,Math.min(90,vx+arrows[e.key][0])); vy += arrows[e.key][1]; return paint(); }
   const k = {r:[0,1,1], l:[0,-1,-1], d:[1,1,-1], u:[1,-1,1], f:[2,1,1], b:[2,-1,-1]}[e.key.toLowerCase()];
-  if (k) turn([[k[0], k[1], e.shiftKey ? -k[2] : k[2]]]);
+  if (k) turn([k[0], k[1], e.shiftKey ? -k[2] : k[2]]);
 });
 
 cubies.forEach(c => css(c)); paint();
 try {
   const s = JSON.parse(localStorage.getItem(KEY));
-  if (s) { s.scramble.forEach(commit); s.history.forEach(t => t.forEach(commit)); scramble = s.scramble; history = s.history; }
+  if (s) { s.scramble.forEach(commit); s.history.forEach(commit); scramble = s.scramble; history = s.history; }
 } catch (e) { clear(); }
 status();
 </script>
