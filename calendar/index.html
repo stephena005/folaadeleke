@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Built by scripts/build-calendar.mjs. Edit scripts/calendar-events.mjs, not this file. -->
+  <!-- Google tag (gtag.js) — consent mode: analytics denied until accepted -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
+    try {
+      if (localStorage.getItem('fa_consent') === 'granted') {
+        gtag('consent', 'update', { analytics_storage: 'granted' });
+      }
+    } catch (e) {}
+    gtag('js', new Date());
+    gtag('config', 'G-K7ZCQ4YEN6');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K7ZCQ4YEN6"></script>
+  <script defer src="/js/consent.js"></script>
+  <script defer src="/js/analytics.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <title>The Black Calendar — Fola Adeleke®</title>
+  <meta name="description" content="Birthdays, independence days and moments in Black history, January to December." />
+  <link rel="canonical" href="https://folaadeleke.com/calendar" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Fola Adeleke®" />
+  <meta property="og:title" content="The Black Calendar — Fola Adeleke®" />
+  <meta property="og:description" content="Birthdays, independence days and moments in Black history, January to December." />
+  <meta property="og:url" content="https://folaadeleke.com/calendar" />
+  <meta property="og:image" content="https://folaadeleke.com/images/social/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --grey-light: #eee; --grey-mid: #6f6f6f; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Courier New', Courier, monospace; background: #fff; color: #000; }
+    a { color: #000; }
+    nav { position: sticky; top: 0; height: 56px; background: #fff; border-bottom: 1px solid var(--grey-light); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 20px; z-index: 10; }
+    nav a { text-decoration: none; text-transform: uppercase; font-size: 11px; letter-spacing: 0.2em; }
+    nav .brand { font-size: 13px; text-transform: none; }
+    nav .right { text-align: right; }
+    main { max-width: 760px; margin: 0 auto; padding: 64px 20px; }
+    h1 { font-weight: normal; font-size: clamp(24px, 5vw, 36px); letter-spacing: 0.2em; text-transform: uppercase; }
+    .intro { margin-top: 16px; font-size: 13px; line-height: 1.9; }
+    .actions, .filters, .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .actions a, .filters button { font: inherit; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none; border: 1px solid #000; background: #fff; color: #000; padding: 10px 14px; cursor: pointer; }
+    .filters button[aria-pressed="true"] { background: #000; color: #fff; }
+    .jump a { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none; color: var(--grey-mid); padding: 4px 2px; }
+    .month { margin-top: 64px; scroll-margin-top: 72px; }
+    h2 { font-weight: normal; font-size: 16px; letter-spacing: 0.35em; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 12px; }
+    .month-note { font-size: 11px; line-height: 1.8; color: var(--grey-mid); margin-top: 12px; }
+    ol { list-style: none; }
+    .entry { display: grid; grid-template-columns: 44px 1fr auto; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--grey-light); }
+    .entry[hidden] { display: none; }
+    .day { font-size: 20px; }
+    h3 { font-weight: normal; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .entry p { font-size: 12px; line-height: 1.8; color: var(--grey-mid); margin-top: 4px; }
+    .kind { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--grey-mid); }
+    .entry.today { background: #000; color: #fff; padding-left: 12px; padding-right: 12px; }
+    .entry.today p, .entry.today .kind { color: #c9c9c9; }
+    footer { border-top: 1px solid var(--grey-light); padding: 24px 20px; text-align: center; font-size: 10px; letter-spacing: 0.1em; color: var(--grey-mid); }
+    footer a { color: var(--grey-mid); margin: 0 8px; text-transform: uppercase; }
+    @media (max-width: 520px) { .entry { grid-template-columns: 36px 1fr; } .kind { grid-column: 2; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">Home</a>
+    <a class="brand" href="/">Fola Adeleke&#174;</a>
+    <a class="right" href="/#contact">Contact</a>
+  </nav>
+
+  <main>
+    <h1>The Black Calendar</h1>
+    <p class="intro">Birthdays, independence days and moments in Black history, January to December.</p>
+    <div class="actions">
+      <a href="/calendar/black-calendar.ics" download>Add to your calendar</a>
+    </div>
+    <div class="filters" role="group" aria-label="Show">
+      <button type="button" data-filter="" aria-pressed="true">All</button>
+      <button type="button" data-filter="I" aria-pressed="false">Independence</button>
+      <button type="button" data-filter="B" aria-pressed="false">Birthday</button>
+      <button type="button" data-filter="H" aria-pressed="false">History</button>
+      <button type="button" data-filter="O" aria-pressed="false">Observance</button>
+    </div>
+    <div class="jump">
+      <a href="#january">Jan</a>
+      <a href="#february">Feb</a>
+      <a href="#march">Mar</a>
+      <a href="#april">Apr</a>
+      <a href="#may">May</a>
+      <a href="#june">Jun</a>
+      <a href="#july">Jul</a>
+      <a href="#august">Aug</a>
+      <a href="#september">Sep</a>
+      <a href="#october">Oct</a>
+      <a href="#november">Nov</a>
+      <a href="#december">Dec</a>
+    </div>
+
+    <section class="month" id="january">
+      <h2>January</h2>
+      <p class="month-note">Martin Luther King Jr. Day: US public holiday, third Monday of January.</p>
+      <ol>
+        <li class="entry" data-kind="I" data-date="01-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Haiti</h3>
+            <p>Independence, 1804. The first Black republic.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="01-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Sudan</h3>
+            <p>Independence, 1956.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="01-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Cameroon</h3>
+            <p>French Cameroon becomes independent, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="01-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Emancipation Proclamation</h3>
+            <p>Takes effect in the United States, 1863.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="01-07">
+          <span class="day">7</span>
+          <div>
+            <h3>Zora Neale Hurston</h3>
+            <p>Writer and anthropologist, born 1891.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="01-12">
+          <span class="day">12</span>
+          <div>
+            <h3>Haiti earthquake</h3>
+            <p>More than 100,000 people killed, 2010.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="01-15">
+          <span class="day">15</span>
+          <div>
+            <h3>Martin Luther King Jr.</h3>
+            <p>Minister and civil rights leader, born 1929.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="01-17">
+          <span class="day">17</span>
+          <div>
+            <h3>Muhammad Ali</h3>
+            <p>Boxer, born 1942.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="01-17">
+          <span class="day">17</span>
+          <div>
+            <h3>Patrice Lumumba</h3>
+            <p>The first Prime Minister of independent Congo is executed, 1961.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="01-18">
+          <span class="day">18</span>
+          <div>
+            <h3>New Cross Fire</h3>
+            <p>Thirteen young Black people die after a house fire in south London, 1981.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="01-20">
+          <span class="day">20</span>
+          <div>
+            <h3>Amílcar Cabral</h3>
+            <p>The Guinea-Bissau independence leader is assassinated, 1973.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="01-29">
+          <span class="day">29</span>
+          <div>
+            <h3>Oprah Winfrey</h3>
+            <p>Broadcaster and producer, born 1954.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="february">
+      <h2>February</h2>
+      <p class="month-note">Black History Month in the United States and Canada.</p>
+      <ol>
+        <li class="entry" data-kind="H" data-date="02-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Greensboro sit-ins</h3>
+            <p>Four students sit down at a whites-only lunch counter, 1960.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="02-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Rosa Parks</h3>
+            <p>Civil rights activist, born 1913.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="02-06">
+          <span class="day">6</span>
+          <div>
+            <h3>Bob Marley</h3>
+            <p>Musician, born 1945.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="02-07">
+          <span class="day">7</span>
+          <div>
+            <h3>Grenada</h3>
+            <p>Independence, 1974.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="02-11">
+          <span class="day">11</span>
+          <div>
+            <h3>Nelson Mandela walks free</h3>
+            <p>Released after 27 years in prison, 1990.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="02-14">
+          <span class="day">14</span>
+          <div>
+            <h3>Frederick Douglass</h3>
+            <p>Abolitionist. He chose this as his birthday; born 1818.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="02-18">
+          <span class="day">18</span>
+          <div>
+            <h3>The Gambia</h3>
+            <p>Independence, 1965.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="02-18">
+          <span class="day">18</span>
+          <div>
+            <h3>Toni Morrison</h3>
+            <p>Novelist and Nobel laureate, born 1931.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="02-18">
+          <span class="day">18</span>
+          <div>
+            <h3>Audre Lorde</h3>
+            <p>Poet, born 1934.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="02-21">
+          <span class="day">21</span>
+          <div>
+            <h3>Claudia Jones</h3>
+            <p>Activist and publisher, born 1915. Her indoor carnivals helped inspire Notting Hill Carnival.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="02-21">
+          <span class="day">21</span>
+          <div>
+            <h3>Malcolm X</h3>
+            <p>Assassinated in New York, 1965.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="02-22">
+          <span class="day">22</span>
+          <div>
+            <h3>Saint Lucia</h3>
+            <p>Independence, 1979.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="02-23">
+          <span class="day">23</span>
+          <div>
+            <h3>W. E. B. Du Bois</h3>
+            <p>Scholar and activist, born 1868.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="02-26">
+          <span class="day">26</span>
+          <div>
+            <h3>Trayvon Martin</h3>
+            <p>Shot dead at 17 in Florida, 2012.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="02-27">
+          <span class="day">27</span>
+          <div>
+            <h3>Dominican Republic</h3>
+            <p>Independence from Haiti, 1844.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="02-28">
+          <span class="day">28</span>
+          <div>
+            <h3>Egypt</h3>
+            <p>Independence, 1922.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="march">
+      <h2>March</h2>
+      <ol>
+        <li class="entry" data-kind="H" data-date="03-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Adwa Victory Day</h3>
+            <p>Ethiopia defeats an invading Italian army, 1896.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="03-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Miriam Makeba</h3>
+            <p>Singer and activist, born 1932.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="03-06">
+          <span class="day">6</span>
+          <div>
+            <h3>Ghana</h3>
+            <p>Independence, 1957.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="03-07">
+          <span class="day">7</span>
+          <div>
+            <h3>Bloody Sunday, Selma</h3>
+            <p>Marchers are attacked on the Edmund Pettus Bridge, 1965.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="03-10">
+          <span class="day">10</span>
+          <div>
+            <h3>Harriet Tubman Day</h3>
+            <p>The anniversary of her death, 1913.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="03-12">
+          <span class="day">12</span>
+          <div>
+            <h3>Mauritius</h3>
+            <p>Independence, 1968.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="03-20">
+          <span class="day">20</span>
+          <div>
+            <h3>Tunisia</h3>
+            <p>Independence, 1956.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="03-21">
+          <span class="day">21</span>
+          <div>
+            <h3>Namibia</h3>
+            <p>Independence, 1990.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="03-21">
+          <span class="day">21</span>
+          <div>
+            <h3>Sharpeville massacre</h3>
+            <p>South African police kill at least 69 people protesting against pass laws, 1960.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="O" data-date="03-25">
+          <span class="day">25</span>
+          <div>
+            <h3>Remembrance of victims of slavery</h3>
+            <p>United Nations day for victims of slavery and the transatlantic slave trade.</p>
+          </div>
+          <span class="kind">Observance</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="03-25">
+          <span class="day">25</span>
+          <div>
+            <h3>Slave Trade Act</h3>
+            <p>Britain outlaws the trade in enslaved people, not yet slavery itself, 1807.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="april">
+      <h2>April</h2>
+      <ol>
+        <li class="entry" data-kind="I" data-date="04-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Senegal</h3>
+            <p>National day. Independence from France is agreed, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="04-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Maya Angelou</h3>
+            <p>Writer, born 1928.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="04-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Martin Luther King Jr.</h3>
+            <p>Assassinated in Memphis, 1968.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="04-07">
+          <span class="day">7</span>
+          <div>
+            <h3>Billie Holiday</h3>
+            <p>Singer, born 1915.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="04-07">
+          <span class="day">7</span>
+          <div>
+            <h3>Genocide against the Tutsi</h3>
+            <p>The killing begins in Rwanda, 1994.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="04-10">
+          <span class="day">10</span>
+          <div>
+            <h3>Brixton uprising</h3>
+            <p>Three days of unrest begin over policing in south London, 1981.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="04-14">
+          <span class="day">14</span>
+          <div>
+            <h3>Chibok abduction</h3>
+            <p>Boko Haram takes 276 schoolgirls in Nigeria, 2014.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="04-15">
+          <span class="day">15</span>
+          <div>
+            <h3>Jackie Robinson</h3>
+            <p>Breaks Major League Baseball’s colour line, 1947.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="04-18">
+          <span class="day">18</span>
+          <div>
+            <h3>Zimbabwe</h3>
+            <p>Independence, 1980.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="04-22">
+          <span class="day">22</span>
+          <div>
+            <h3>Stephen Lawrence</h3>
+            <p>Murdered in a racist attack in London, aged 18, 1993.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="04-27">
+          <span class="day">27</span>
+          <div>
+            <h3>Togo</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="04-27">
+          <span class="day">27</span>
+          <div>
+            <h3>Sierra Leone</h3>
+            <p>Independence, 1961.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="04-27">
+          <span class="day">27</span>
+          <div>
+            <h3>South Africa</h3>
+            <p>Freedom Day. The first election open to all, 1994.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="04-29">
+          <span class="day">29</span>
+          <div>
+            <h3>Duke Ellington</h3>
+            <p>Composer and bandleader, born 1899.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="04-29">
+          <span class="day">29</span>
+          <div>
+            <h3>Los Angeles uprising</h3>
+            <p>Begins after the officers who beat Rodney King are acquitted, 1992.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="may">
+      <h2>May</h2>
+      <ol>
+        <li class="entry" data-kind="H" data-date="05-10">
+          <span class="day">10</span>
+          <div>
+            <h3>Mandela becomes President</h3>
+            <p>South Africa’s first Black head of state, 1994.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="05-17">
+          <span class="day">17</span>
+          <div>
+            <h3>Brown v. Board of Education</h3>
+            <p>The US Supreme Court rules school segregation unconstitutional, 1954.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="05-19">
+          <span class="day">19</span>
+          <div>
+            <h3>Malcolm X</h3>
+            <p>Minister and activist, born 1925.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="05-19">
+          <span class="day">19</span>
+          <div>
+            <h3>Lorraine Hansberry</h3>
+            <p>Playwright, born 1930.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="05-20">
+          <span class="day">20</span>
+          <div>
+            <h3>Cuba</h3>
+            <p>The Republic of Cuba is founded, 1902.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="05-24">
+          <span class="day">24</span>
+          <div>
+            <h3>Eritrea</h3>
+            <p>Independence, 1993.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="O" data-date="05-25">
+          <span class="day">25</span>
+          <div>
+            <h3>Africa Day</h3>
+            <p>Marks the founding of the Organisation of African Unity, 1963.</p>
+          </div>
+          <span class="kind">Observance</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="05-25">
+          <span class="day">25</span>
+          <div>
+            <h3>George Floyd</h3>
+            <p>Killed by a police officer in Minneapolis, 2020.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="05-26">
+          <span class="day">26</span>
+          <div>
+            <h3>Guyana</h3>
+            <p>Independence, 1966.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="05-31">
+          <span class="day">31</span>
+          <div>
+            <h3>Tulsa race massacre</h3>
+            <p>A white mob destroys the Black district of Greenwood, 1921.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="june">
+      <h2>June</h2>
+      <ol>
+        <li class="entry" data-kind="B" data-date="06-07">
+          <span class="day">7</span>
+          <div>
+            <h3>Prince</h3>
+            <p>Musician, born 1958.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="06-12">
+          <span class="day">12</span>
+          <div>
+            <h3>Medgar Evers</h3>
+            <p>The civil rights organiser is assassinated in Mississippi, 1963.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="06-13">
+          <span class="day">13</span>
+          <div>
+            <h3>Walter Rodney</h3>
+            <p>The Guyanese historian is assassinated, 1980.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="06-14">
+          <span class="day">14</span>
+          <div>
+            <h3>Grenfell Tower fire</h3>
+            <p>Seventy-two people die in west London, 2017.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="06-16">
+          <span class="day">16</span>
+          <div>
+            <h3>Soweto uprising</h3>
+            <p>Police fire on schoolchildren protesting in South Africa, 1976.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="06-19">
+          <span class="day">19</span>
+          <div>
+            <h3>Juneteenth</h3>
+            <p>Union troops announce in Galveston that enslaved people in Texas are free, 1865.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="O" data-date="06-22">
+          <span class="day">22</span>
+          <div>
+            <h3>Windrush Day</h3>
+            <p>The Empire Windrush brings Caribbean passengers to Britain, 1948.</p>
+          </div>
+          <span class="kind">Observance</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="06-25">
+          <span class="day">25</span>
+          <div>
+            <h3>Mozambique</h3>
+            <p>Independence, 1975.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="06-26">
+          <span class="day">26</span>
+          <div>
+            <h3>Madagascar</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="06-27">
+          <span class="day">27</span>
+          <div>
+            <h3>Djibouti</h3>
+            <p>Independence, 1977.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="06-29">
+          <span class="day">29</span>
+          <div>
+            <h3>Seychelles</h3>
+            <p>Independence, 1976.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="06-30">
+          <span class="day">30</span>
+          <div>
+            <h3>DR Congo</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="july">
+      <h2>July</h2>
+      <ol>
+        <li class="entry" data-kind="I" data-date="07-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Burundi</h3>
+            <p>Independence, 1962.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="07-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Rwanda</h3>
+            <p>Independence, 1962.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="07-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Somalia</h3>
+            <p>Independence and union, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="07-02">
+          <span class="day">2</span>
+          <div>
+            <h3>Patrice Lumumba</h3>
+            <p>Congolese independence leader, born 1925.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="07-02">
+          <span class="day">2</span>
+          <div>
+            <h3>Civil Rights Act</h3>
+            <p>Signed into law in the United States, 1964.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="07-05">
+          <span class="day">5</span>
+          <div>
+            <h3>Algeria</h3>
+            <p>Independence, 1962.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="07-05">
+          <span class="day">5</span>
+          <div>
+            <h3>Cabo Verde</h3>
+            <p>Independence, 1975.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="07-06">
+          <span class="day">6</span>
+          <div>
+            <h3>Comoros</h3>
+            <p>Independence, 1975.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="07-06">
+          <span class="day">6</span>
+          <div>
+            <h3>Malawi</h3>
+            <p>Independence, 1964.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="07-09">
+          <span class="day">9</span>
+          <div>
+            <h3>South Sudan</h3>
+            <p>Independence, 2011.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="07-10">
+          <span class="day">10</span>
+          <div>
+            <h3>Bahamas</h3>
+            <p>Independence, 1973.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="07-12">
+          <span class="day">12</span>
+          <div>
+            <h3>São Tomé and Príncipe</h3>
+            <p>Independence, 1975.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="07-13">
+          <span class="day">13</span>
+          <div>
+            <h3>Wole Soyinka</h3>
+            <p>Writer and Nobel laureate, born 1934.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="07-18">
+          <span class="day">18</span>
+          <div>
+            <h3>Nelson Mandela</h3>
+            <p>Born 1918. Also Mandela Day.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="07-21">
+          <span class="day">21</span>
+          <div>
+            <h3>Albert Luthuli</h3>
+            <p>The ANC President and Nobel Peace laureate dies, 1967.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="07-23">
+          <span class="day">23</span>
+          <div>
+            <h3>Haile Selassie born</h3>
+            <p>Emperor of Ethiopia, born 1892.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="O" data-date="07-25">
+          <span class="day">25</span>
+          <div>
+            <h3>Afro-Latin American, Afro-Caribbean and Diaspora Women’s Day</h3>
+            <p>Marked since 1992.</p>
+          </div>
+          <span class="kind">Observance</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="07-26">
+          <span class="day">26</span>
+          <div>
+            <h3>Liberia</h3>
+            <p>Independence, 1847.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="august">
+      <h2>August</h2>
+      <p class="month-note">Notting Hill Carnival: London, August bank holiday weekend.</p>
+      <ol>
+        <li class="entry" data-kind="I" data-date="08-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Benin</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="O" data-date="08-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Emancipation Day</h3>
+            <p>The Slavery Abolition Act takes effect in much of the British Empire, 1834. Full freedom for most came in 1838.</p>
+          </div>
+          <span class="kind">Observance</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="08-02">
+          <span class="day">2</span>
+          <div>
+            <h3>James Baldwin</h3>
+            <p>Writer, born 1924.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="08-03">
+          <span class="day">3</span>
+          <div>
+            <h3>Niger</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="08-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Louis Armstrong</h3>
+            <p>Musician, born 1901.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="08-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Barack Obama</h3>
+            <p>44th President of the United States, born 1961.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="08-05">
+          <span class="day">5</span>
+          <div>
+            <h3>Burkina Faso</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="08-06">
+          <span class="day">6</span>
+          <div>
+            <h3>Jamaica</h3>
+            <p>Independence, 1962.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="08-06">
+          <span class="day">6</span>
+          <div>
+            <h3>Voting Rights Act</h3>
+            <p>Signed into law in the United States, 1965.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="08-07">
+          <span class="day">7</span>
+          <div>
+            <h3>Côte d’Ivoire</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="08-09">
+          <span class="day">9</span>
+          <div>
+            <h3>Mangrove march</h3>
+            <p>Black Britons march against police raids in Notting Hill, 1970.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="08-11">
+          <span class="day">11</span>
+          <div>
+            <h3>Chad</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="08-11">
+          <span class="day">11</span>
+          <div>
+            <h3>Hip-hop is born</h3>
+            <p>DJ Kool Herc’s party in the Bronx, 1973.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="08-13">
+          <span class="day">13</span>
+          <div>
+            <h3>Central African Republic</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="08-15">
+          <span class="day">15</span>
+          <div>
+            <h3>Republic of the Congo</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="08-17">
+          <span class="day">17</span>
+          <div>
+            <h3>Gabon</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="08-17">
+          <span class="day">17</span>
+          <div>
+            <h3>Marcus Garvey</h3>
+            <p>Pan-African leader, born 1887.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="O" data-date="08-23">
+          <span class="day">23</span>
+          <div>
+            <h3>Remembrance of the slave trade and its abolition</h3>
+            <p>UNESCO day marking the 1791 uprising in Saint-Domingue.</p>
+          </div>
+          <span class="kind">Observance</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="08-28">
+          <span class="day">28</span>
+          <div>
+            <h3>March on Washington</h3>
+            <p>“I Have a Dream”, 1963.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="08-28">
+          <span class="day">28</span>
+          <div>
+            <h3>Emmett Till</h3>
+            <p>Lynched in Mississippi, aged 14, 1955.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="08-29">
+          <span class="day">29</span>
+          <div>
+            <h3>Michael Jackson</h3>
+            <p>Musician, born 1958.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="08-29">
+          <span class="day">29</span>
+          <div>
+            <h3>Hurricane Katrina</h3>
+            <p>Makes landfall; New Orleans floods, 2005.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="08-31">
+          <span class="day">31</span>
+          <div>
+            <h3>Trinidad and Tobago</h3>
+            <p>Independence, 1962.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="september">
+      <h2>September</h2>
+      <ol>
+        <li class="entry" data-kind="B" data-date="09-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Beyoncé</h3>
+            <p>Musician, born 1981.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="09-06">
+          <span class="day">6</span>
+          <div>
+            <h3>Eswatini</h3>
+            <p>Independence, 1968.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="09-12">
+          <span class="day">12</span>
+          <div>
+            <h3>Steve Biko</h3>
+            <p>Dies after beatings in police custody, 1977.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="09-15">
+          <span class="day">15</span>
+          <div>
+            <h3>Birmingham church bombing</h3>
+            <p>Four girls are killed in Alabama, 1963.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="09-19">
+          <span class="day">19</span>
+          <div>
+            <h3>Saint Kitts and Nevis</h3>
+            <p>Independence, 1983.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="09-21">
+          <span class="day">21</span>
+          <div>
+            <h3>Belize</h3>
+            <p>Independence, 1981.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="09-21">
+          <span class="day">21</span>
+          <div>
+            <h3>Kwame Nkrumah</h3>
+            <p>Ghana’s first Prime Minister and President, born 1909.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="09-22">
+          <span class="day">22</span>
+          <div>
+            <h3>Mali</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="09-23">
+          <span class="day">23</span>
+          <div>
+            <h3>Ray Charles</h3>
+            <p>Musician, born 1930.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="09-24">
+          <span class="day">24</span>
+          <div>
+            <h3>Guinea-Bissau</h3>
+            <p>Independence declared, 1973.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="09-30">
+          <span class="day">30</span>
+          <div>
+            <h3>Botswana</h3>
+            <p>Independence, 1966.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="october">
+      <h2>October</h2>
+      <p class="month-note">Black History Month in the United Kingdom.</p>
+      <ol>
+        <li class="entry" data-kind="I" data-date="10-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Nigeria</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="10-02">
+          <span class="day">2</span>
+          <div>
+            <h3>Guinea</h3>
+            <p>Independence, 1958.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="10-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Lesotho</h3>
+            <p>Independence, 1966.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="10-08">
+          <span class="day">8</span>
+          <div>
+            <h3>Wangari Maathai</h3>
+            <p>Named the first African woman to win the Nobel Peace Prize, 2004.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="10-09">
+          <span class="day">9</span>
+          <div>
+            <h3>Uganda</h3>
+            <p>Independence, 1962.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="10-12">
+          <span class="day">12</span>
+          <div>
+            <h3>Equatorial Guinea</h3>
+            <p>Independence, 1968.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="10-15">
+          <span class="day">15</span>
+          <div>
+            <h3>Fela Kuti</h3>
+            <p>Musician and activist, born 1938.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="10-15">
+          <span class="day">15</span>
+          <div>
+            <h3>Thomas Sankara</h3>
+            <p>The President of Burkina Faso is assassinated, 1987.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="10-16">
+          <span class="day">16</span>
+          <div>
+            <h3>Black Power salute</h3>
+            <p>Tommie Smith and John Carlos raise their fists in Mexico City, 1968.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="10-20">
+          <span class="day">20</span>
+          <div>
+            <h3>Lekki Toll Gate</h3>
+            <p>Soldiers open fire on #EndSARS protesters in Lagos, 2020.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="10-24">
+          <span class="day">24</span>
+          <div>
+            <h3>Zambia</h3>
+            <p>Independence, 1964.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="10-27">
+          <span class="day">27</span>
+          <div>
+            <h3>Saint Vincent and the Grenadines</h3>
+            <p>Independence, 1979.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="november">
+      <h2>November</h2>
+      <ol>
+        <li class="entry" data-kind="I" data-date="11-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Antigua and Barbuda</h3>
+            <p>Independence, 1981.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="11-03">
+          <span class="day">3</span>
+          <div>
+            <h3>Dominica</h3>
+            <p>Independence, 1978.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="11-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Obama is elected</h3>
+            <p>The first Black President of the United States, 2008.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="11-11">
+          <span class="day">11</span>
+          <div>
+            <h3>Angola</h3>
+            <p>Independence, 1975.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="11-14">
+          <span class="day">14</span>
+          <div>
+            <h3>Ruby Bridges</h3>
+            <p>Aged six, she desegregates a New Orleans school, 1960.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="11-15">
+          <span class="day">15</span>
+          <div>
+            <h3>Berlin Conference</h3>
+            <p>European powers meet to set the rules for claiming African territory, 1884.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="11-16">
+          <span class="day">16</span>
+          <div>
+            <h3>Chinua Achebe</h3>
+            <p>Novelist, born 1930.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="11-18">
+          <span class="day">18</span>
+          <div>
+            <h3>Morocco</h3>
+            <p>Independence Day, marking the end of French rule in 1956.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="11-25">
+          <span class="day">25</span>
+          <div>
+            <h3>Suriname</h3>
+            <p>Independence, 1975.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="B" data-date="11-27">
+          <span class="day">27</span>
+          <div>
+            <h3>Jimi Hendrix</h3>
+            <p>Musician, born 1942.</p>
+          </div>
+          <span class="kind">Birthday</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="11-28">
+          <span class="day">28</span>
+          <div>
+            <h3>Mauritania</h3>
+            <p>Independence, 1960.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="11-29">
+          <span class="day">29</span>
+          <div>
+            <h3>Zong massacre</h3>
+            <p>A slave ship crew begins throwing captive Africans overboard, 1781.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="11-30">
+          <span class="day">30</span>
+          <div>
+            <h3>Barbados</h3>
+            <p>Independence, 1966. A republic since 2021.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="month" id="december">
+      <h2>December</h2>
+      <ol>
+        <li class="entry" data-kind="H" data-date="12-01">
+          <span class="day">1</span>
+          <div>
+            <h3>Rosa Parks refuses to give up her seat</h3>
+            <p>The Montgomery bus boycott follows, 1955.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="12-04">
+          <span class="day">4</span>
+          <div>
+            <h3>Fred Hampton</h3>
+            <p>The Black Panther leader is killed in a police raid, 1969.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="12-05">
+          <span class="day">5</span>
+          <div>
+            <h3>Nelson Mandela dies</h3>
+            <p>Johannesburg, 2013.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="12-09">
+          <span class="day">9</span>
+          <div>
+            <h3>Tanzania</h3>
+            <p>Independence of Tanganyika, 1961.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="12-10">
+          <span class="day">10</span>
+          <div>
+            <h3>Toni Morrison’s Nobel</h3>
+            <p>The first Black woman to receive the Nobel Prize in Literature, 1993.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="12-12">
+          <span class="day">12</span>
+          <div>
+            <h3>Kenya</h3>
+            <p>Independence, 1963.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="I" data-date="12-24">
+          <span class="day">24</span>
+          <div>
+            <h3>Libya</h3>
+            <p>Independence, 1951.</p>
+          </div>
+          <span class="kind">Independence</span>
+        </li>
+        <li class="entry" data-kind="H" data-date="12-25">
+          <span class="day">25</span>
+          <div>
+            <h3>Jamaica’s Christmas Rebellion</h3>
+            <p>Samuel Sharpe’s uprising begins around this day, 1831.</p>
+          </div>
+          <span class="kind">History</span>
+        </li>
+        <li class="entry" data-kind="O" data-date="12-26">
+          <span class="day">26</span>
+          <div>
+            <h3>Kwanzaa</h3>
+            <p>Begins; runs to 1 January.</p>
+          </div>
+          <span class="kind">Observance</span>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="/privacy">Privacy</a><a href="/terms">Terms</a></p>
+    <p>&#169; 2026 Fola Adeleke&#174;. All rights reserved.</p>
+  </footer>
+
+  <script>
+    (function () {
+      var entries = document.querySelectorAll('.entry');
+      var buttons = document.querySelectorAll('.filters button');
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          var kind = button.dataset.filter;
+          buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === button); });
+          entries.forEach(function (e) { e.hidden = !!kind && e.dataset.kind !== kind; });
+        });
+      });
+      var now = new Date();
+      var today = ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+      entries.forEach(function (e) { if (e.dataset.date === today) e.classList.add('today'); });
+    })();
+  </script>
+</body>
+</html>
