@@ -1122,13 +1122,15 @@
     // ── ON THE WALL — everything in millimetres; the SVG viewBox is 1 unit = 1 mm ──
     var WALL = (function () {
       var SHEETS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420] };
+      // Sides of a square print (mm): 30, 24 and 20 inch squares; A3 is no longer sold
+      var SQUARE_SIDES = { A0: 762, A1: 610, A2: 508, A3: 297 };
       var HANG_CENTRE = 1450, MAT = 40, MOULDING = 20;
       function parseSizes(p) {
         return p.sizes.split('/').map(function (s) {
           var m = /(A\d)\s*(?:—\s*(£\d+))?/.exec(s); return m ? { id: m[1], price: m[2] || '' } : null;
         }).filter(Boolean);
       }
-      // A square work is printed square: the short side of the A size, squared (A0 841 × 841 mm)
+      // A square work is printed square, at SQUARE_SIDES
       function isSquare(aspect) { return Math.abs(aspect - 1) < 0.005; }
       // data-square marks a near-square work that is printed square: the image fills the sheet and the
       // value is the share of the spare height trimmed off the top (width is trimmed evenly)
@@ -1137,7 +1139,8 @@
       }
       function sheetFor(p, size) {
         var s = SHEETS[size] || SHEETS.A1, portrait = p.aspect < 1;
-        if (p.square != null || isSquare(p.aspect)) return { w: s[0], h: s[0], iw: s[0], ih: s[0], crop: p.square != null ? squareCrop(p.aspect, p.square) : null, label: size + ' square · ' + s[0] + ' × ' + s[0] + ' mm' };
+        var q = SQUARE_SIDES[size] || SQUARE_SIDES.A1;
+        if (p.square != null || isSquare(p.aspect)) return { w: q, h: q, iw: q, ih: q, crop: p.square != null ? squareCrop(p.aspect, p.square) : null, label: size + ' square · ' + q + ' × ' + q + ' mm' };
         var w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0], iw, ih;
         if (p.aspect < w / h) { ih = h; iw = h * p.aspect; } else { iw = w; ih = w / p.aspect; }
         return { w: w, h: h, iw: iw, ih: ih, label: size + ' · ' + w + ' × ' + h + ' mm' };
