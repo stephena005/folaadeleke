@@ -20,7 +20,7 @@
           <span class="cart-col-remove"></span>
         </div>
 
-        {%- assign square_handles = 'loud-celebration,drowned-in-cloth,drowned-in-cloth-kehinde,drowned-in-native,if-you-know-you-know-sha,spotlight,kingdom-we-carry,family-council,my-sons-father,husband-and-wife,on-point,throne,bound,right-of-way,funke-plays-the-harp,beyond-the-ocean,never-easy,to-serve-is-to-honour,self-made,spray-life,sisterhood-act-ii' | split: ',' -%}
+        {%- assign square_handles = 'loud-celebration,drowned-in-cloth,drowned-in-cloth-kehinde,drowned-in-native,if-you-know-you-know-sha,spotlight,kingdom-we-carry,family-council,my-sons-father,husband-and-wife,on-point,throne,bound,right-of-way,funke-plays-the-harp,beyond-the-ocean,never-easy,to-serve-is-to-honour,self-made,spray-life,sisterhood-act-ii,in-the-arms-of-yemaya,native-covenant,good-company' | split: ',' -%}
         {%- for item in cart.items -%}
           <div class="cart-item" data-key="{{ item.key }}">
 
@@ -50,13 +50,13 @@
                   <span class="cart-item-spec">{{ size_val }}</span>
                 {%- endunless -%}
               {%- elsif square_handles contains item.product.handle and size_val == 'A0' -%}
-                <span class="cart-item-spec">A0 — 841 × 841 mm</span>
+                <span class="cart-item-spec">A0 — 30 × 30 in</span>
               {%- elsif square_handles contains item.product.handle and size_val == 'A2' -%}
-                <span class="cart-item-spec">A2 — 420 × 420 mm</span>
+                <span class="cart-item-spec">A2 — 20 × 20 in</span>
               {%- elsif square_handles contains item.product.handle and size_val == 'A3' -%}
                 <span class="cart-item-spec">A3 — 297 × 297 mm</span>
               {%- elsif square_handles contains item.product.handle -%}
-                <span class="cart-item-spec">A1 — 594 × 594 mm</span>
+                <span class="cart-item-spec">A1 — 24 × 24 in</span>
               {%- elsif size_val == 'A0' -%}
                 <span class="cart-item-spec">A0 — 841 × 1189 mm</span>
               {%- elsif size_val == 'A1' -%}

@@ -58,13 +58,16 @@
   var TOUCH = window.matchMedia('(pointer: coarse)').matches;
 
   var SHEETS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420] };
+  // Sides of a square print (mm): 30, 24 and 20 inch squares; A3 is no longer sold
+  var SQUARE_SIDES = { A0: 762, A1: 610, A2: 508, A3: 297 };
   // square: null, or for a near-square work printed square the share of spare height trimmed off the top
   function sheetFor(aspect, size, square) {
     var s = SHEETS[size] || SHEETS.A1, portrait = aspect < 1;
-    // A square work is printed square: the short side of the A size, squared
+    // A square work is printed square, at SQUARE_SIDES
     if (square != null || Math.abs(aspect - 1) < 0.005) {
       var crop = square == null ? null : aspect < 1 ? { x: 0, y: (1 - aspect) * square, w: 1, h: aspect } : { x: (1 - 1 / aspect) / 2, y: 0, w: 1 / aspect, h: 1 };
-      return { w: s[0], h: s[0], iw: s[0], ih: s[0], crop: crop, label: size + ' square · ' + s[0] + ' × ' + s[0] + ' mm' };
+      var q = SQUARE_SIDES[size] || SQUARE_SIDES.A1;
+      return { w: q, h: q, iw: q, ih: q, crop: crop, label: size + ' square · ' + q + ' × ' + q + ' mm' };
     }
     var w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0], iw, ih;
     if (aspect < w / h) { ih = h; iw = h * aspect; } else { iw = w; ih = w / aspect; }

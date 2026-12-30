@@ -71,7 +71,9 @@ Local preview: `python3 -m http.server 8123` (configured as `site` in
     0.5 kg / 0.5 kg. Tracked stock of 15 per size. Deny overselling.
   - Image: the web export, alt `<Title> — fine art print by Fola Adeleke`.
   - Description: the caption as italic `<h2>`s, then the stock paper/size
-    block. Square works list "A0 square (841 x 841 mm)" and so on. Every
+    block. Square works list "A0 square (30 x 30 in, approx. 76 x 76 cm)", "A1
+    square (24 x 24 in, approx. 61 x 61 cm)" and "A2 square (20 x 20 in,
+    approx. 51 x 51 cm)", and go in `square_handles` in both theme sections. Every
     other work lists the A-size dimensions.
   - Then put the "Shop" collection in wall order: the Entrance work first,
     and the outgoing work at its new room position.

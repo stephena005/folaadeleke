@@ -20,6 +20,8 @@
 // texture, because a Worker has no canvas; the JPEG goes in untouched.
 
 const SHEETS = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420] };
+// Sides of a square print (mm): 30, 24 and 20 inch squares; A3 is no longer sold
+const SQUARE_SIDES = { A0: 762, A1: 610, A2: 508, A3: 297 };
 const MAT = 40, MOULDING = 20, DEPTH_FRAMED = 30, DEPTH_BARE = 2, LIP = 6, LAYER = 0.5; // mm
 // Near-square works printed square (data-square on prints/index.html): slug → share of the spare
 // height trimmed off the top
@@ -89,16 +91,16 @@ export function jpegSize(b) {
 
 // Same fit as WALL.sheetFor in prints/index.html
 export function sheetFor(aspect, size, square) {
-  const s = SHEETS[size] || SHEETS.A1, portrait = aspect < 1;
-  // A square work is printed square: the short side of the A size, squared
+  const s = SHEETS[size] || SHEETS.A1, portrait = aspect < 1, q = SQUARE_SIDES[size] || SQUARE_SIDES.A1;
+  // A square work is printed square, at SQUARE_SIDES
   if (square != null) {
     // texture coordinates of the part that shows; v = 0 is the bottom of the image
     const uv = aspect < 1
       ? { u0: 0, u1: 1, v0: 1 - (1 - aspect) * square - aspect, v1: 1 - (1 - aspect) * square }
       : { u0: (1 - 1 / aspect) / 2, u1: (1 + 1 / aspect) / 2, v0: 0, v1: 1 };
-    return { w: s[0], h: s[0], iw: s[0], ih: s[0], uv };
+    return { w: q, h: q, iw: q, ih: q, uv };
   }
-  if (Math.abs(aspect - 1) < 0.005) return { w: s[0], h: s[0], iw: s[0], ih: s[0] };
+  if (Math.abs(aspect - 1) < 0.005) return { w: q, h: q, iw: q, ih: q };
   const w = portrait ? s[0] : s[1], h = portrait ? s[1] : s[0];
   let iw, ih;
   if (aspect < w / h) { ih = h; iw = h * aspect; } else { iw = w; ih = w / aspect; }

@@ -28,7 +28,7 @@ assert.equal(sq.w, 297); assert.equal(sq.h, 297, 'a square work is printed on a 
 
 // A near-square work printed square: square sheet, filled, trimmed rather than banded
 const near = sheetFor(0.9, 'A0', 0.5);
-assert.equal(near.w, 841); assert.equal(near.h, 841); assert.equal(near.ih, 841);
+assert.equal(near.w, 762); assert.equal(near.h, 762); assert.equal(near.ih, 762);
 assert.ok(Math.abs(near.uv.v1 - near.uv.v0 - 0.9) < 1e-9 && Math.abs(near.uv.v0 - 0.05) < 1e-9);
 // The worker's list matches the cards marked on the prints page
 const page = readFileSync(new URL('../../prints/index.html', import.meta.url), 'utf8');
