@@ -1,15 +1,15 @@
 {
   "number": 15,
-  "subject": "The wall holds one hundred",
-  "preheader": "After that, the oldest work leaves.",
-  "headline": "The wall holds one hundred",
-  "intro": "Every work takes skill, craft and time to make. I want each one to matter, and keeping them all on sale forever works against that. So I’m setting a limit.",
-  "intro2": "The wall will hold one hundred works. It has seventy. When the hundred-and-first is hung, the oldest comes down and its print closes, however many numbers are left. Then the next, and the next. No countdown clock, and no coming back. The greeting cards stay. These five are first in line.",
+  "subject": "Five prints are leaving",
+  "preheader": "Closed for good from the end of January.",
+  "headline": "Making room",
+  "intro": "Something new is coming to the store later this year, and I’m making space for it.",
+  "intro2": "From the end of January, five prints will leave the main store every month. Once a print leaves, it is closed for good: no more will be sold, in any size. These five go first. If one belongs on your wall, now is the time.",
   "items": [
     {
       "label": "First",
       "headline": "City Girls",
-      "copy": "Closes when work 101 is hung.",
+      "copy": "Closes at the end of January.",
       "image": "images/prints/web/city-girls.jpg",
       "alt": "City Girls — fine art print by Fola Adeleke",
       "link": "https://folaadeleke.com/prints/#city-girls",
@@ -18,7 +18,7 @@
     {
       "label": "Second",
       "headline": "Mother of a Nation",
-      "copy": "Closes with work 102.",
+      "copy": "Closes at the end of January.",
       "image": "images/prints/web/mother-of-a-nation.jpg",
       "alt": "Mother of a Nation — fine art print by Fola Adeleke",
       "link": "https://folaadeleke.com/prints/#mother-of-a-nation",
@@ -27,7 +27,7 @@
     {
       "label": "Third",
       "headline": "Girl Dad",
-      "copy": "Closes with work 103.",
+      "copy": "Closes at the end of January.",
       "image": "images/prints/web/girl-dad.jpg",
       "alt": "Girl Dad — fine art print by Fola Adeleke",
       "link": "https://folaadeleke.com/prints/#girl-dad",
@@ -36,7 +36,7 @@
     {
       "label": "Fourth",
       "headline": "Brotherhood",
-      "copy": "Closes with work 104.",
+      "copy": "Closes at the end of January.",
       "image": "images/prints/web/brotherhood.jpg",
       "alt": "Brotherhood — fine art print by Fola Adeleke",
       "link": "https://folaadeleke.com/prints/#brotherhood",
@@ -45,7 +45,7 @@
     {
       "label": "Fifth",
       "headline": "One Vow",
-      "copy": "Closes with work 105.",
+      "copy": "Closes at the end of January.",
       "image": "images/prints/web/one-vow.jpg",
       "alt": "One Vow — fine art print by Fola Adeleke",
       "link": "https://folaadeleke.com/prints/#one-vow",
@@ -53,10 +53,10 @@
     }
   ],
   "band": {
-    "label": "The rule",
-    "headline": "If one belongs on your wall",
-    "copy": "You have until it closes. The next five to leave are always named.",
-    "link": "https://folaadeleke.com/hundred",
-    "button": "Read the rule"
+    "label": "What happens next",
+    "headline": "Five a month",
+    "copy": "The next five will always be named before they go. Prints you already own are unaffected, and their certificates remain valid. The artwork may still appear on greeting cards.",
+    "link": "https://folaadeleke.com/prints",
+    "button": "See the prints"
   }
 }
