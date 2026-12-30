@@ -28,23 +28,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <title>One Hundred &#8212; Fola Adeleke&#174;</title>
-  <meta name="description" content="The wall holds one hundred works. When it is full, each new work closes the oldest print." />
+  <title>Leaving the Wall &#8212; Fola Adeleke&#174;</title>
+  <meta name="description" content="From the end of January 2027, five prints leave the store every month, closed for good." />
   <link rel="canonical" href="https://folaadeleke.com/hundred" />
 
   <!-- Open Graph / social preview -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Fola Adeleke®" />
-  <meta property="og:title" content="One Hundred — Fola Adeleke®" />
-  <meta property="og:description" content="The wall holds one hundred works. When it is full, each new work closes the oldest print." />
+  <meta property="og:title" content="Leaving the Wall — Fola Adeleke®" />
+  <meta property="og:description" content="From the end of January 2027, five prints leave the store every month, closed for good." />
   <meta property="og:url" content="https://folaadeleke.com/hundred" />
   <meta property="og:image" content="https://folaadeleke.com/images/social/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="en_GB" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="One Hundred — Fola Adeleke®" />
-  <meta name="twitter:description" content="The wall holds one hundred works. When it is full, each new work closes the oldest print." />
+  <meta name="twitter:title" content="Leaving the Wall — Fola Adeleke®" />
+  <meta name="twitter:description" content="From the end of January 2027, five prints leave the store every month, closed for good." />
   <meta name="twitter:image" content="https://folaadeleke.com/images/social/og-image.jpg" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -154,15 +154,15 @@
   </div>
 
   <main class="legal">
-    <h1>One Hundred</h1>
-    <p class="updated"><span id="wallCount">70</span> works on the wall</p>
+    <h1>Leaving the Wall</h1>
+    <p class="updated">Five prints a month</p>
 
-    <p>The wall holds one hundred works.</p>
-    <p>When it is full, each new work takes the place of the oldest. The oldest print is closed: no more prints of it will be sold, in any size. It does not return as a print. The artwork may still appear on greeting cards.</p>
+    <p>Something new is coming to the store later this year, and I am making room for it.</p>
+    <p>From the end of January 2027, five prints leave the main store every month. Once a print leaves, it is closed: no more prints of it will be sold, in any size. It does not return as a print. The artwork may still appear on greeting cards.</p>
     <p>The next five to leave are always named, so you have notice.</p>
     <p>Prints already bought are unaffected. Their certificates remain valid.</p>
 
-    <h2 id="nextHeading">First to leave, when work 101 is hung</h2>
+    <h2 id="nextHeading">Closing at the end of January 2027</h2>
     <ol id="nextFive">
       <li><a href="/prints/#city-girls">City Girls</a></li>
       <li><a href="/prints/#mother-of-a-nation">Mother of a Nation</a></li>
@@ -201,26 +201,6 @@
       var isOpen = group.classList.toggle('open');
       group.querySelector('.drawer-group-toggle').setAttribute('aria-expanded', isOpen);
     }
-  </script>
-
-  <script>
-    // Count and next five come from the wall itself, so they stay true as works are hung.
-    // The markup above is the fallback if this fails.
-    fetch('/prints/').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (text) {
-      var works = Array.prototype.slice.call(new DOMParser().parseFromString(text, 'text/html').querySelectorAll('.hang[data-n]'));
-      if (works.length < 5) return;
-      works.sort(function (a, b) { return a.dataset.n - b.dataset.n; });
-      document.getElementById('wallCount').textContent = works.length;
-      if (works.length >= 100) document.getElementById('nextHeading').textContent = 'Next to leave';
-      var list = document.getElementById('nextFive');
-      list.textContent = '';
-      works.slice(0, 5).forEach(function (w) {
-        var a = document.createElement('a');
-        a.href = '/prints/#' + w.id;
-        a.textContent = w.dataset.title;
-        list.appendChild(document.createElement('li')).appendChild(a);
-      });
-    }).catch(function () {});
   </script>
 
 </body>
