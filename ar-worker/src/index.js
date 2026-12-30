@@ -25,7 +25,7 @@ const SQUARE_SIDES = { A0: 762, A1: 610, A2: 508, A3: 297 };
 const MAT = 40, MOULDING = 20, DEPTH_FRAMED = 30, DEPTH_BARE = 2, LIP = 6, LAYER = 0.5; // mm
 // Near-square works printed square (data-square on prints/index.html): slug → share of the spare
 // height trimmed off the top
-export const SQUARE = { 'husband-and-wife': 0.5, 'throne': 0.6, 'bound': 0.78, 'on-point': 0.83, 'spotlight': 0.5, 'drowned-in-native': 0.5, 'funke-plays-the-harp': 0.5, 'right-of-way': 0.5, 'spray-life': 0.5 };
+export const SQUARE = { 'husband-and-wife': 0.5, 'throne': 0.6, 'bound': 0.78, 'on-point': 0.83, 'spotlight': 0.5, 'drowned-in-native': 0.5, 'funke-plays-the-harp': 0.5, 'right-of-way': 0.5, 'spray-life': 0.5, 'loud-celebration': 0.5 };
 const ROTATIONS = new Set([-90, 0, 90, 180]);
 const ROUTE = /^\/usdz\/([a-z0-9][a-z0-9-]{0,79})\/(A[0123])(?:-(framed|black|white))?\.usdz$/;
 // Moulding finishes: [linear diffuse rgb, roughness]
