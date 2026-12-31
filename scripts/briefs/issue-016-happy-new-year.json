@@ -1,0 +1,18 @@
+{
+  "number": 16,
+  "subject": "Happy New Year",
+  "preheader": "Thank you for last year. Here is to what this one bears.",
+  "hero": { "work": "bearing-fruit", "link": "https://folaadeleke.com/prints#bearing-fruit" },
+  "headline": "Happy New Year",
+  "intro": "Before the year gets busy, I want to say thank you. You read these notes, you gave the work a place on your walls, and you passed it on to people you love.",
+  "intro2": "I hope 2027 is generous to you: good health, full tables, and something you have been working towards finally bearing fruit.",
+  "items": [
+    {
+      "label": "The year ahead",
+      "headline": "Something new",
+      "copy": "There is something new coming later this year, and I am making room for it. You will hear about it here first.",
+      "link": "https://folaadeleke.com/prints",
+      "linkText": "Walk the wall"
+    }
+  ]
+}
