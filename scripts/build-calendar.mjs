@@ -145,7 +145,7 @@ ${MONTHS.map(month).join('\n')}
 
   <footer>
     <p><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/verify/">Certificates</a></p>
-    <p>&#169; 2026 Fola Adeleke&#174;. All rights reserved.</p>
+    <p>&#169; 2027 Fola Adeleke&#174;. All rights reserved.</p>
   </footer>
 
   <script>
