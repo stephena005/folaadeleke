@@ -1,4 +1,4 @@
-// The Black Calendar. Edit this file, then run: node scripts/build-calendar.mjs
+// Dates for the Diaspora. Edit this file, then run: node scripts/build-calendar.mjs
 //
 // Each row is [MM-DD, kind, title, note].
 // Kinds: I independence and national days, B birthdays, H history,
