@@ -1,7 +1,7 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//Fola Adeleke//The Black Calendar//EN
-X-WR-CALNAME:The Black Calendar
+PRODID:-//Fola Adeleke//Dates for the Diaspora//EN
+X-WR-CALNAME:Dates for the Diaspora
 BEGIN:VEVENT
 UID:01-01-I-haiti@folaadeleke.com
 DTSTAMP:20261229T000000Z

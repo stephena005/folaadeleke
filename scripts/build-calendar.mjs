@@ -76,12 +76,12 @@ const html = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <title>The Black Calendar — Fola Adeleke®</title>
+  <title>Dates for the Diaspora — Fola Adeleke®</title>
   <meta name="description" content="${DESCRIPTION}" />
   <link rel="canonical" href="https://folaadeleke.com/calendar" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Fola Adeleke®" />
-  <meta property="og:title" content="The Black Calendar — Fola Adeleke®" />
+  <meta property="og:title" content="Dates for the Diaspora — Fola Adeleke®" />
   <meta property="og:description" content="${DESCRIPTION}" />
   <meta property="og:url" content="https://folaadeleke.com/calendar" />
   <meta property="og:image" content="https://folaadeleke.com/images/social/og-image.jpg" />
@@ -128,7 +128,7 @@ const html = `<!DOCTYPE html>
   </nav>
 
   <main>
-    <h1>The Black Calendar</h1>
+    <h1>Dates for the Diaspora</h1>
     <p class="intro">${DESCRIPTION}</p>
     <div class="actions">
       <a href="/calendar/black-calendar.ics" download>Add to your calendar</a>
@@ -209,8 +209,8 @@ const movingStart = ({ month: m, weekday, nth }) => {
 const ics = [
   'BEGIN:VCALENDAR',
   'VERSION:2.0',
-  'PRODID:-//Fola Adeleke//The Black Calendar//EN',
-  'X-WR-CALNAME:The Black Calendar',
+  'PRODID:-//Fola Adeleke//Dates for the Diaspora//EN',
+  'X-WR-CALNAME:Dates for the Diaspora',
   ...events.flatMap(([date, kind, title, note]) => vevent(
     `${date}-${kind}-${slug(title)}`,
     `${YEAR}${date.replace('-', '')}`,
