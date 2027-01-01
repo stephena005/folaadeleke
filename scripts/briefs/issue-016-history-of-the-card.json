@@ -1,0 +1,51 @@
+{
+  "number": 16,
+  "subject": "The first valentine was sent from prison",
+  "preheader": "A short history of the greeting card.",
+  "hero": {
+    "image": "images/cards/anniversary.jpg",
+    "link": "https://folaadeleke.com/products/greeting-cards",
+    "title": "Anniversary",
+    "meta": "Greeting card · digital mock-up",
+    "alt": "Anniversary greeting card with envelope"
+  },
+  "headline": "A short history of the card",
+  "intro": "Long before there were card shops, people put their feelings on paper and sent them. Some of it survived.",
+  "intro2": "Three moments turned a private note into something millions of us send: a poem, a stamp and a busy man in December.",
+  "items": [
+    {
+      "label": "1415",
+      "headline": "A poem from the Tower",
+      "copy": "Charles, Duke of Orléans, was taken prisoner at Agincourt and held in England, including in the Tower of London. A poem he wrote to his wife is often called the oldest surviving valentine. Still the best reason to send a card: someone is not in the room.",
+      "image": "images/cards/i-do.jpg",
+      "alt": "I Do greeting card, captioned Congratulations, you two, with envelope",
+      "link": "https://folaadeleke.com/products/greeting-cards",
+      "linkText": "See I Do"
+    },
+    {
+      "label": "1840",
+      "headline": "The penny post",
+      "copy": "On 10 January 1840 Britain brought in uniform penny postage. Writing to someone far away became something ordinary people could afford, and valentines followed in their hundreds of thousands.",
+      "image": "images/cards/sisterhood.jpg",
+      "alt": "Sisterhood greeting card, captioned Happy birthday, sis, with envelope",
+      "link": "https://folaadeleke.com/products/greeting-cards",
+      "linkText": "See Sisterhood"
+    },
+    {
+      "label": "1843",
+      "headline": "The first Christmas card",
+      "copy": "Henry Cole had too many letters to answer, so he asked the artist John Callcott Horsley to draw one greeting he could send to everyone. About 1,000 were printed and hand-coloured, showing a family raising a glass. The spares sold at a shilling each. An artist’s picture, in the post: that was the card.",
+      "image": "images/cards/celebration.jpg",
+      "alt": "Celebration greeting card, captioned Cheers to you, with envelope",
+      "link": "https://folaadeleke.com/products/greeting-cards",
+      "linkText": "See Celebration"
+    }
+  ],
+  "band": {
+    "label": "Mothering Sunday · 7 March",
+    "headline": "Your turn",
+    "copy": "Mother of a Nation, captioned For Mum, is one of nine works from the wall now made as 7 × 5 in folded cards, blank inside, with an envelope. 3 or more cards save 15%, 5 or more save 20%, 10 or more save 25%.",
+    "link": "https://folaadeleke.com/products/greeting-cards",
+    "button": "Choose your cards"
+  }
+}
